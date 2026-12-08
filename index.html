@@ -223,28 +223,7 @@
     }
 
     .avatar-3d[hidden] { display: none; }
-
-    /* حركة رقص مرئية تعمل حتى لو كان ملف GLB لا يحتوي على مقطع حركة. */
-    .avatar-3d.dance-active {
-      animation: avatarDance .9s cubic-bezier(.36,.07,.19,.97) 2;
-      will-change: transform;
-    }
-
-    @keyframes avatarDance {
-      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
-      12% { transform: translateY(-9px) rotate(-8deg) scale(1.025); }
-      25% { transform: translateY(1px) rotate(8deg) scale(1.015); }
-      38% { transform: translateY(-13px) rotate(-7deg) scale(1.035); }
-      52% { transform: translateY(0) rotate(7deg) scale(1.015); }
-      68% { transform: translateY(-8px) rotate(-5deg) scale(1.025); }
-      84% { transform: translateY(0) rotate(5deg) scale(1.01); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .avatar-3d.dance-active { animation-duration: .01ms; }
-    }
-
-    .pop-hint {
+.pop-hint {
       font-size: 0.9rem;
       font-weight: 700;
       color: #93c5fd;
@@ -983,7 +962,6 @@ button:focus-visible {
           id="boyModel"
           class="avatar-3d boy-idle"
           src="https://models.vinish.dev/animations/mannequin-man.glb"
-          data-fallback-src="https://cdn.mint.gg/owned-artifacts/016b1561bf5632db28d07b2cb896bb3f1db6599916836ea73409f3f22215bc4b"
           alt="شخصية ثلاثية الأبعاد متحركة لفريق الشباب"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
@@ -1003,7 +981,6 @@ button:focus-visible {
           id="girlModel"
           class="avatar-3d girl-idle"
           src="https://models.vinish.dev/animations/mannequin-woman.glb"
-          data-fallback-src="https://cdn.mint.gg/owned-artifacts/66e2c9b3078ec18a6d13e050da17e2ae2d26496ead6a54cd25b0e6bf119a56bc"
           alt="شخصية ثلاثية الأبعاد متحركة لفريق البنات"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
@@ -1022,7 +999,7 @@ button:focus-visible {
         </model-viewer>
       </button>
 
-      <div class="pop-hint" id="popHint">اضغط على الولد لدعم الشباب!</div>
+      <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص لدعم الشباب!</div>
 
       <div class="stats-row">
         <div class="my-stats">ضغطاتك المحفوظة: <span id="myClicks">0</span></div>
@@ -1295,59 +1272,64 @@ button:focus-visible {
       // الشخصيات ثلاثية الأبعاد الحالية لا تحتوي على تحريك للفم.
     }
 
-    function restartVisualDance(model) {
-      if (!model) return;
-      model.classList.remove('dance-active');
-      // إعادة تشغيل حركة CSS مع كل ضغطة حتى لو كانت الشخصية محمّلة مسبقاً.
-      void model.offsetWidth;
-      model.classList.add('dance-active');
-    }
-
     function resetModelAnimation(model) {
       if (!model) return;
       model.dataset.pendingDance = '0';
       model.dataset.returnToIdle = '0';
+
       if (!model.loaded || !model.availableAnimations.length) return;
-      const idleClip = model.availableAnimations.find(name => /\bidle\b/i.test(name))
-        || model.availableAnimations[0];
+
+      const clips = model.availableAnimations;
+      const idleClip = clips.find(name => /^idle$/i.test(name))
+        || clips.find(name => /idle/i.test(name));
+
+      if (!idleClip) {
+        model.pause();
+        return;
+      }
+
       try {
+        model.pause();
         model.animationName = idleClip;
         model.currentTime = 0;
         model.play();
       } catch (error) {
-        console.warn('تعذر إعادة حركة الشخصية للوضع الطبيعي:', error);
+        console.warn('تعذر إعادة الشخصية لوضع الوقوف:', error);
       }
     }
 
     function playModelDance(model) {
       if (!model) return;
 
-      // هذه الحركة المرئية تعمل حتى مع المجسمات الثابتة أو عند تعذر تحميل أنيميشن GLB.
-      restartVisualDance(model);
-
-      if (!model.loaded || !model.availableAnimations.length) {
+      if (!model.loaded) {
         model.dataset.pendingDance = '1';
         return;
       }
 
-      const clips = model.availableAnimations;
-      const danceClip = clips.find(name => /dance/i.test(name))
-        || clips.find(name => /cheer|celebrat/i.test(name))
-        || clips.find(name => /clap|wave/i.test(name))
-        || clips.find(name => !/idle|t[ -]?pose|bind/i.test(name));
+      const clips = model.availableAnimations || [];
+      // ملف الشخصيات يحتوي على مقطع Dance حقيقي يحرك الذراعين والجذع والساقين.
+      // لا نختار حركة عشوائية مثل Idle أو Walk إذا لم نجد الرقص.
+      const danceClip = clips.find(name => /^dance$/i.test(name))
+        || clips.find(name => /dance/i.test(name))
+        || clips.find(name => /cheer|clapping/i.test(name));
 
-      if (!danceClip) return;
+      if (!danceClip) {
+        console.warn('لا توجد حركة Dance داخل هذا المجسم:', clips);
+        return;
+      }
+
       try {
+        model.pause();
         model.dataset.returnToIdle = '1';
         model.animationName = danceClip;
         model.currentTime = 0;
         model.play({ repetitions: 2 });
       } catch (error) {
-        console.warn('تعذر تشغيل حركة GLB، ستستمر حركة الرقص المرئية:', error);
+        console.warn('تعذر تشغيل حركة الرقص ثلاثية الأبعاد:', error);
       }
     }
 
-    ['boyModel', 'girlModel'].forEach((id) => {
+        ['boyModel', 'girlModel'].forEach((id) => {
       const model = document.getElementById(id);
       model.addEventListener('load', () => {
         model.dataset.modelLoaded = '1';
@@ -1359,23 +1341,13 @@ button:focus-visible {
         }
       });
       model.addEventListener('error', () => {
-        const fallback = model.dataset.fallbackSrc;
-        if (fallback && model.dataset.fallbackTried !== '1') {
-          model.dataset.fallbackTried = '1';
-          model.removeAttribute('animation-name');
-          model.removeAttribute('autoplay');
-          model.setAttribute('auto-rotate', '');
-          model.setAttribute('src', fallback);
-        }
+        console.error('تعذر تحميل المجسم ثلاثي الأبعاد المتحرك:', model.id, model.src);
       });
       model.addEventListener('finished', () => {
         if (model.dataset.returnToIdle === '1') {
           model.dataset.returnToIdle = '0';
           resetModelAnimation(model);
         }
-      });
-      model.addEventListener('animationend', (event) => {
-        if (event.target === model) model.classList.remove('dance-active');
       });
     });
 
@@ -1400,7 +1372,7 @@ button:focus-visible {
         popBtn.classList.remove('girls-mode');
         boyModel.hidden = false;
         girlModel.hidden = true;
-        popHint.textContent = 'اضغط على الولد لدعم الشباب!';
+        popHint.textContent = 'اضغط على الولد وخله يرقص لدعم الشباب!';
         popHint.classList.remove('girls-text');
       } else {
         pickGirls.classList.add('active');
