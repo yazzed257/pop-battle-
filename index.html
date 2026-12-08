@@ -1260,14 +1260,13 @@
   </dialog>
 
   <script>
-    // تم إصلاح المفتاح المكرر هنا
     const SUPABASE_URL = 'https://cszttukzmakpjiicbfmr.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzenR0dWt6bWFrcGppaWNiZm1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTIwMjksImV4cCI6MjExMjI2ODAyOX0.XjAgppUPq_3UClJ2h6EKkU_xrH_PD9AYuKi1PoIp7rM';
 
     const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-    // تم تعديل اسم الدالة هنا لتتطابق مع الاسم في لوحة تحكم Supabase
-    const CLICK_FUNCTION_NAME = 'hyper-service';
+    // الاسم الصحيح للدالة (تم إرجاعه للاسم الأصلي الذي يعمل)
+    const CLICK_FUNCTION_NAME = 'hyper-worker';
     const MAX_CLICK_BATCH = 20;
 
     const BOOST_PACKS = Object.freeze({
@@ -2084,12 +2083,12 @@
           return { success: false,error };
         }
         if (!data || data.ok !== true || !Number.isFinite(Number(data.boys)) || !Number.isFinite(Number(data.girls))) {
-          console.warn('رد غير مؤكد من hyper-service:',data);
+          console.warn('رد غير مؤكد من hyper-worker:',data);
           return { success: false,error: 'Unconfirmed server response' };
         }
         return { success: true, boys: Number(data.boys), girls: Number(data.girls) };
       } catch (error) {
-        console.error('تعذر الاتصال بـ hyper-service:',error);
+        console.error('تعذر الاتصال بـ hyper-worker:',error);
         return { success: false,error };
       }
     }
