@@ -118,23 +118,49 @@
       font-size: .84rem;
     }
 
-    /* زر قائمة VIP */
-    .vip-btn {
+    /* أزرار النوافذ في رأس الموقع */
+    .header-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-top: 14px;
-      padding: 11px 22px;
-      border-radius: 14px;
-      border: 1px solid #e8b84f;
-      background: linear-gradient(135deg,#755018,#d6a43c);
+    }
+
+    .header-actions button {
+      margin-top: 0;
+      padding: 11px 13px;
+      border-radius: 13px;
       color: #fff;
       font-family: inherit;
-      font-size: .88rem;
+      font-size: .79rem;
       font-weight: 900;
       cursor: pointer;
+      transition: transform .15s ease;
+      white-space: nowrap;
+    }
+
+    .header-actions button:active {
+      transform: scale(.95);
+    }
+
+    .vip-btn {
+      border: 1px solid #e8b84f;
+      background: linear-gradient(135deg,#755018,#d6a43c);
       box-shadow: 0 5px 18px rgba(214,164,60,.2);
     }
 
-    .vip-btn:active {
-      transform: scale(.96);
+    .board-btn {
+      border: 1px solid #579bff;
+      background: linear-gradient(135deg,#174c91,#287cf0);
+      box-shadow: 0 5px 18px rgba(40,124,240,.2);
+    }
+
+    .achievements-btn {
+      border: 1px solid #bd8aff;
+      background: linear-gradient(135deg,#57318a,#9257d6);
+      box-shadow: 0 5px 18px rgba(146,87,214,.2);
     }
 
     .scoreboard {
@@ -804,7 +830,7 @@
       line-height: 1.6;
     }
 
-    /* تنسيق نافذة وقائمة VIP */
+    /* تنسيق نوافذ VIP والمتصدرين والإنجازات */
     .vip-dialog {
       max-height: 82dvh;
       overflow-y: auto;
@@ -942,6 +968,15 @@
       .achievement-item { padding: 10px 3px; }
       .sound-btn { padding: 9px 8px; }
       .share-btn { padding: 9px 10px; }
+
+      .header-actions {
+        gap: 6px;
+      }
+
+      .header-actions button {
+        padding: 10px 9px;
+        font-size: .72rem;
+      }
     }
 
     @media(prefers-reduced-motion:reduce) {
@@ -971,9 +1006,19 @@
       <h1>🔥 POP BATTLE</h1>
       <p>الشباب ضد البنات • اختر فريقك واضغط بأسرع ما عندك</p>
 
-      <button class="vip-btn" type="button" onclick="openVipList()">
-        👑 قائمة VIP
-      </button>
+      <div class="header-actions">
+        <button class="vip-btn" type="button" onclick="openVipList()">
+          👑 قائمة VIP
+        </button>
+
+        <button class="board-btn" type="button" onclick="openLeaderboard()">
+          🏆 المتصدرون
+        </button>
+
+        <button class="achievements-btn" type="button" onclick="openAchievements()">
+          🏅 الإنجازات
+        </button>
+      </div>
     </div>
 
     <div class="scoreboard">
@@ -1073,58 +1118,6 @@
       </div>
     </div>
 
-    <div class="board-card">
-      <div class="section-heading">
-        <span>🏆 لوحة المتصدرين</span>
-        <span class="section-kicker">أفضل 10 لاعبين</span>
-      </div>
-
-      <div class="board-tabs">
-        <button class="tab-btn active" id="tabClicks" onclick="switchBoardTab('clicks')">🏆 الأكثر ضغطاً</button>
-        <button class="tab-btn" id="tabBoosts" onclick="switchBoardTab('boosts')">⚡ الأكثر شحناً</button>
-      </div>
-
-      <div class="my-rank-box">
-        <div class="my-rank-top">
-          <span id="myRankLabel">ترتيبك الحالي: --</span>
-          <span class="rank-badge" id="myScoreBadge">0</span>
-        </div>
-        <div class="next-target" id="nextRankTarget">ابدأ الضغط لتسجيل ترتيبك</div>
-      </div>
-
-      <div class="leader-list" id="leaderList"></div>
-    </div>
-
-    <section class="achievements-card">
-      <div class="section-heading">
-        <span>🏅 إنجازاتك</span>
-        <span class="section-kicker">تُحدّث تلقائياً</span>
-      </div>
-
-      <div class="achievement-grid">
-        <div class="achievement-item" id="achievement100">
-          <span class="achievement-icon">🥉</span>
-          <div class="achievement-name">بداية البطل</div>
-          <span class="achievement-desc">100 ضغطة</span>
-          <div class="achievement-status" id="achievement100Status">مقفل</div>
-        </div>
-
-        <div class="achievement-item" id="achievement1000">
-          <span class="achievement-icon">🥇</span>
-          <div class="achievement-name">أسطورة الضغط</div>
-          <span class="achievement-desc">1,000 ضغطة</span>
-          <div class="achievement-status" id="achievement1000Status">مقفل</div>
-        </div>
-
-        <div class="achievement-item" id="achievementTop">
-          <span class="achievement-icon">👑</span>
-          <div class="achievement-name">الأكثر نشاطاً</div>
-          <span class="achievement-desc">المركز الأول</span>
-          <div class="achievement-status" id="achievementTopStatus">مقفل</div>
-        </div>
-      </div>
-    </section>
-
     <div class="boost-card">
       <div class="boost-head">
         <span>⚡ شحنة ضغط سريعة (Boost)</span>
@@ -1177,6 +1170,74 @@
     </footer>
   </div>
 
+  <!-- نافذة المتصدرين -->
+  <dialog id="leaderboardDialog" class="vip-dialog">
+    <div class="board-card">
+      <div class="section-heading">
+        <span>🏆 لوحة المتصدرين</span>
+        <span class="section-kicker">أفضل 10 لاعبين</span>
+      </div>
+
+      <div class="board-tabs">
+        <button class="tab-btn active" id="tabClicks" onclick="switchBoardTab('clicks')">🏆 الأكثر ضغطاً</button>
+        <button class="tab-btn" id="tabBoosts" onclick="switchBoardTab('boosts')">⚡ الأكثر شحناً</button>
+      </div>
+
+      <div class="my-rank-box">
+        <div class="my-rank-top">
+          <span id="myRankLabel">ترتيبك الحالي: --</span>
+          <span class="rank-badge" id="myScoreBadge">0</span>
+        </div>
+        <div class="next-target" id="nextRankTarget">ابدأ الضغط لتسجيل ترتيبك</div>
+      </div>
+
+      <div class="leader-list" id="leaderList"></div>
+    </div>
+
+    <button class="close-btn" type="button"
+      onclick="document.getElementById('leaderboardDialog').close()">
+      إغلاق
+    </button>
+  </dialog>
+
+  <!-- نافذة الإنجازات -->
+  <dialog id="achievementsDialog" class="vip-dialog">
+    <section class="achievements-card">
+      <div class="section-heading">
+        <span>🏅 إنجازاتك</span>
+        <span class="section-kicker">تُحدّث تلقائياً</span>
+      </div>
+
+      <div class="achievement-grid">
+        <div class="achievement-item" id="achievement100">
+          <span class="achievement-icon">🥉</span>
+          <div class="achievement-name">بداية البطل</div>
+          <span class="achievement-desc">100 ضغطة</span>
+          <div class="achievement-status" id="achievement100Status">مقفل</div>
+        </div>
+
+        <div class="achievement-item" id="achievement1000">
+          <span class="achievement-icon">🥇</span>
+          <div class="achievement-name">أسطورة الضغط</div>
+          <span class="achievement-desc">1,000 ضغطة</span>
+          <div class="achievement-status" id="achievement1000Status">مقفل</div>
+        </div>
+
+        <div class="achievement-item" id="achievementTop">
+          <span class="achievement-icon">👑</span>
+          <div class="achievement-name">الأكثر نشاطاً</div>
+          <span class="achievement-desc">المركز الأول</span>
+          <div class="achievement-status" id="achievementTopStatus">مقفل</div>
+        </div>
+      </div>
+    </section>
+
+    <button class="close-btn" type="button"
+      onclick="document.getElementById('achievementsDialog').close()">
+      إغلاق
+    </button>
+  </dialog>
+
   <dialog id="vipDialog" class="vip-dialog">
     <h3>👑 قائمة كبار الشاحنين VIP</h3>
     <p class="vip-dialog-desc">
@@ -1201,7 +1262,7 @@
 
   <script>
     const SUPABASE_URL = 'https://cszttukzmakpjiicbfmr.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzenR0dWt6bWFrcGppaWNiZm1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTIwMjksImV4cCI6MjExMjI2ODAyOX0.XjAgppUPq_3UClJ2h6EKkU_xrH_PD9AYuKi1PoIp7rM';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6ImNzenR0dWt6bWFrcGppaWNiZm1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTIwMjksImV4cCI6MjExMjI2ODAyOX0.XjAgppUPq_3UClJ2h6EKkU_xrH_PD9AYuKi1PoIp7rM';
 
     const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
@@ -1265,16 +1326,73 @@
     let purchasesInitialized = false;
     const knownPurchaseIds = new Set();
 
+    /*
+      إنشاء AudioContext دون محاولة تشغيله تلقائياً.
+      يتم استئنافه عند تفاعل المستخدم مع الصفحة.
+    */
     function getAudioContext() {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
+        const AudioContextClass =
+          window.AudioContext || window.webkitAudioContext;
 
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+        if (!AudioContextClass) {
+          throw new Error('AudioContext غير مدعوم في هذا المتصفح');
+        }
+
+        audioCtx = new AudioContextClass();
       }
 
       return audioCtx;
+    }
+
+    /*
+      فتح الصوت بعد تفاعل المستخدم.
+      بعض المتصفحات، خصوصاً iOS Safari، تمنع الصوت
+      حتى يحدث تفاعل مباشر من المستخدم.
+    */
+    function unlockAudio() {
+      if (!soundEnabled) return;
+
+      try {
+        const ctx = getAudioContext();
+
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(error => {
+            console.warn('تعذر تفعيل الصوت:',error);
+          });
+        }
+      } catch (error) {
+        console.warn('تعذر تهيئة الصوت:',error);
+      }
+    }
+
+    /*
+      تشغيل المؤثر بعد التأكد أن AudioContext يعمل.
+      يمنع محاولة إنشاء الأصوات داخل سياق متوقف.
+    */
+    function runWhenAudioReady(callback) {
+      if (!soundEnabled) return;
+
+      try {
+        const ctx = getAudioContext();
+
+        if (ctx.state === 'running') {
+          callback(ctx);
+          return;
+        }
+
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(() => {
+            if (soundEnabled && ctx.state === 'running') {
+              callback(ctx);
+            }
+          }).catch(error => {
+            console.warn('تعذر استئناف الصوت:',error);
+          });
+        }
+      } catch (error) {
+        console.warn('تعذر تشغيل الصوت:',error);
+      }
     }
 
     function updateSoundButton() {
@@ -1294,9 +1412,7 @@
       updateSoundButton();
 
       if (soundEnabled) {
-        try {
-          getAudioContext();
-        } catch (_) {}
+        unlockAudio();
       }
     }
 
@@ -1304,8 +1420,7 @@
     function playPopSound() {
       if (!soundEnabled) return;
 
-      try {
-        const ctx = getAudioContext();
+      runWhenAudioReady(ctx => {
         const now = ctx.currentTime;
 
         const osc = ctx.createOscillator();
@@ -1351,12 +1466,13 @@
 
         noise.start(now);
         noise.stop(now + .04);
-      } catch (_) {}
+      });
     }
 
     function playBoostEntranceSound(team) {
-      try {
-        const ctx = getAudioContext();
+      if (!soundEnabled) return;
+
+      runWhenAudioReady(ctx => {
         const notes = team === 'boys'
           ? [392,523.25,659.25,783.99]
           : [440,554.37,659.25,880];
@@ -1377,12 +1493,13 @@
           osc.start(startAt);
           osc.stop(startAt + .17);
         });
-      } catch (_) {}
+      });
     }
 
     function playTop10VipSound() {
-      try {
-        const ctx = getAudioContext();
+      if (!soundEnabled) return;
+
+      runWhenAudioReady(ctx => {
         const chord = [523.25,659.25,783.99,1046.5];
 
         chord.forEach((freq,idx) => {
@@ -1401,7 +1518,7 @@
           osc.start(startAt);
           osc.stop(startAt + .25);
         });
-      } catch (_) {}
+      });
     }
 
     function animateCenterBanner(options) {
@@ -1990,6 +2107,7 @@
     }
 
     // تحميل إجمالي الشحن لكل لاعب من عرض VIP في Supabase.
+    // الترتيب الدائم حسب إجمالي المبلغ من الأعلى إلى الأقل.
     async function fetchVipLeaderboard() {
       const { data,error } = await db
         .from('vip_spenders')
@@ -2068,6 +2186,31 @@
       }
 
       await fetchVipLeaderboard();
+    }
+
+    // فتح نافذة المتصدرين وتحديث بياناتها عند الفتح.
+    function openLeaderboard() {
+      const dialog = document.getElementById('leaderboardDialog');
+
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+
+      renderLeaderboard();
+      fetchLeaderboard();
+      fetchPurchases();
+    }
+
+    // فتح نافذة الإنجازات وتحديث حالة الإنجازات.
+    function openAchievements() {
+      const dialog = document.getElementById('achievementsDialog');
+
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+
+      renderAchievements(getMergedPlayers());
+      fetchLeaderboard();
     }
 
     function render() {
@@ -2312,6 +2455,10 @@
       if (now - state.lastTapTime < 45) return;
 
       state.lastTapTime = now;
+
+      // تفعيل الصوت من نفس تفاعل المستخدم على iOS والمتصفحات الأخرى.
+      unlockAudio();
+
       popBtn.classList.add('pressed');
       setMouthOpen(true);
 
