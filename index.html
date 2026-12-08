@@ -961,8 +961,8 @@ button:focus-visible {
         <model-viewer
           id="boyModel"
           class="avatar-3d boy-idle"
-          src="https://models.vinish.dev/animations/mannequin-man.glb"
-          alt="شخصية ثلاثية الأبعاد متحركة لفريق الشباب"
+          src="models/mannequin-man.glb"
+          alt="شخصية ثلاثية الأبعاد لفريق الشباب"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
           field-of-view="36deg"
@@ -980,8 +980,8 @@ button:focus-visible {
         <model-viewer
           id="girlModel"
           class="avatar-3d girl-idle"
-          src="https://models.vinish.dev/animations/mannequin-woman.glb"
-          alt="شخصية ثلاثية الأبعاد متحركة لفريق البنات"
+          src="models/mannequin-woman.glb"
+          alt="شخصية ثلاثية الأبعاد لفريق البنات"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
           field-of-view="36deg"
@@ -1341,7 +1341,7 @@ button:focus-visible {
         }
       });
       model.addEventListener('error', () => {
-        console.error('تعذر تحميل المجسم ثلاثي الأبعاد المتحرك:', model.id, model.src);
+        console.error('تعذر تحميل ملف الشخصية المحلي. تأكد من وجود مجلد models بجانب index.html:', model.id, model.src);
       });
       model.addEventListener('finished', () => {
         if (model.dataset.returnToIdle === '1') {
@@ -1750,5 +1750,9 @@ button:focus-visible {
     selectTeam(state.team);
     initRealtime();
   </script>
+  <div style="width:100%;text-align:center;padding:10px 12px 18px;color:#94a3b8;font-size:10px;opacity:.8">
+    3D characters: “Mannequin Man” and “Mannequin Woman” by vinish.dev
+    (<a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener noreferrer" style="color:inherit">source</a>), CC BY 4.0.
+  </div>
 </body>
 </html>
