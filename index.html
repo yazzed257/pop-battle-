@@ -5,9 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>تحدي الضغط | الشباب vs البنات</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="importmap">
-    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"}}
-  </script>
+  <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
   <style>
     :root {
       --bg: #0b0f17;
@@ -960,8 +958,45 @@ button:focus-visible {
 
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <canvas id="boyModel" class="avatar-3d boy-idle" width="436" height="436" aria-label="شخصية بشرية ثلاثية الأبعاد لفريق الشباب"></canvas>
-        <canvas id="girlModel" class="avatar-3d girl-idle" width="436" height="436" aria-label="شخصية بشرية ثلاثية الأبعاد لفريق البنات" hidden></canvas>
+        <model-viewer
+          id="boyModel"
+          class="avatar-3d boy-idle"
+          src="./mannequin-man.glb"
+          alt="شخصية ثلاثية الأبعاد لفريق الشباب"
+          camera-target="0m 0.95m 0m"
+          camera-orbit="0deg 75deg 3.35m"
+          field-of-view="36deg"
+          shadow-intensity="1"
+          exposure="1.15"
+          environment-image="neutral"
+          interaction-prompt="none"
+          animation-name="Idle"
+          animation-crossfade-duration="250"
+          autoplay
+          loading="eager"
+          disable-zoom
+          disable-pan>
+        </model-viewer>
+        <model-viewer
+          id="girlModel"
+          class="avatar-3d girl-idle"
+          src="./mannequin-woman.glb"
+          alt="شخصية ثلاثية الأبعاد لفريق البنات"
+          camera-target="0m 0.95m 0m"
+          camera-orbit="0deg 75deg 3.35m"
+          field-of-view="36deg"
+          shadow-intensity="1"
+          exposure="1.15"
+          environment-image="neutral"
+          interaction-prompt="none"
+          animation-name="Idle"
+          animation-crossfade-duration="250"
+          autoplay
+          loading="eager"
+          disable-zoom
+          disable-pan
+          hidden>
+        </model-viewer>
       </button>
 
       <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص لدعم الشباب!</div>
@@ -972,7 +1007,7 @@ button:focus-visible {
       </div>
     </div>
 
-    <!-- شخصيات بشرية ثلاثية الأبعاد مرخصة CC0، وحركتها تُدار داخل الصفحة -->
+    <!-- ملفات الشخصيات GLB موجودة بجانب index.html مباشرة في جذر المشروع -->
     <!-- لوحة الترتيب -->
     <div class="board-card">
       <div class="board-tabs">
@@ -1240,14 +1275,101 @@ button:focus-visible {
 
     function resetModelAnimation(model) {
       if (!model) return;
-      if (window.popSetIdle) window.popSetIdle(model.id);
+      model.dataset.pendingDance = '0';
+      model.dataset.returnToIdle = '0';
+      model.dataset.activeDance = '';
+
+      if (!model.loaded || !model.availableAnimations.length) return;
+
+      const clips = model.availableAnimations;
+      const idleClip = clips.find(name => /^idle$/i.test(name))
+        || clips.find(name => /idle/i.test(name));
+
+      if (!idleClip) {
+        model.pause();
+        return;
+      }
+
+      try {
+        model.pause();
+        model.animationName = idleClip;
+        model.currentTime = 0;
+        model.play();
+      } catch (error) {
+        console.warn('تعذر إعادة الشخصية لوضع الوقوف:', error);
+      }
     }
 
     function playModelDance(model) {
       if (!model) return;
-      if (window.popDance) window.popDance(model.id);
-      else model.dataset.pendingDance = '1';
+
+      if (!model.loaded) {
+        model.dataset.pendingDance = '1';
+        return;
+      }
+
+      const clips = model.availableAnimations || [];
+      // ملف الشخصيات يحتوي على مقطع Dance حقيقي يحرك الذراعين والجذع والساقين.
+      // لا نختار حركة عشوائية مثل Idle أو Walk إذا لم نجد الرقص.
+      const danceClip = clips.find(name => /^dance$/i.test(name))
+        || clips.find(name => /dance/i.test(name))
+        || clips.find(name => /cheer|clapping/i.test(name));
+
+      if (!danceClip) {
+        console.warn('لا توجد حركة Dance داخل هذا المجسم:', clips);
+        return;
+      }
+
+      try {
+        // Start the dance once. Repeated taps must not rewind the animation.
+        // model-viewer repeats the selected animation indefinitely by default.
+        if (model.dataset.activeDance === danceClip && model.animationName === danceClip) {
+          return;
+        }
+
+        model.pause();
+        model.dataset.returnToIdle = '0';
+        model.dataset.activeDance = danceClip;
+        model.animationName = danceClip;
+        model.currentTime = 0;
+        model.play();
+      } catch (error) {
+        console.warn('تعذر تشغيل حركة الرقص ثلاثية الأبعاد:', error);
+      }
     }
+
+        ['boyModel', 'girlModel'].forEach((id) => {
+      const model = document.getElementById(id);
+      model.addEventListener('load', () => {
+        model.dataset.modelLoaded = '1';
+        if (model.dataset.pendingDance === '1') {
+          model.dataset.pendingDance = '0';
+          playModelDance(model);
+        } else {
+          resetModelAnimation(model);
+        }
+      });
+      model.addEventListener('error', () => {
+        // If the animated asset host is unavailable, restore the original model.
+        const fallback = model.dataset.fallbackSrc;
+        if (fallback && !model.dataset.fallbackTried) {
+          model.dataset.fallbackTried = '1';
+          model.removeAttribute('animation-name');
+          model.removeAttribute('autoplay');
+          model.removeAttribute('animation-crossfade-duration');
+          model.src = fallback;
+          console.warn('تم التحويل إلى المجسم الاحتياطي:', model.id);
+          return;
+        }
+        console.error('تعذر تحميل المجسم ثلاثي الأبعاد:', model.id, model.src);
+      });
+      model.addEventListener('finished', () => {
+        if (model.dataset.returnToIdle === '1') {
+          model.dataset.returnToIdle = '0';
+          resetModelAnimation(model);
+        }
+      });
+    });
 
     function selectTeam(team) {
       state.team = team;
@@ -1648,171 +1770,5 @@ button:focus-visible {
     selectTeam(state.team);
     initRealtime();
   </script>
-
-<script type="module">
-  import * as THREE from 'three';
-  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-
-  // Human character meshes: Quaternius Universal Base Characters (CC0 1.0).
-  const MODEL_BASE = 'https://raw.githubusercontent.com/clintcan/3d-fighter/main/assets/characters/base/';
-  const characterConfigs = [
-    { id: 'boyModel', file: 'Superhero_Male_FullBody.gltf', turn: 0 },
-    { id: 'girlModel', file: 'Superhero_Female_FullBody.gltf', turn: 0 }
-  ];
-  const characters = new Map();
-  const pendingDance = new Set();
-  const loader = new GLTFLoader();
-
-  function createRenderer(canvas) {
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(canvas.clientWidth || 218, canvas.clientHeight || 218, false);
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.15;
-    return renderer;
-  }
-
-  function applyPose(character, time, dancing) {
-    const p = dancing ? time * 2.25 : time * 0.8;
-    const sin = Math.sin;
-    const cos = Math.cos;
-    const tau = Math.PI * 2;
-    const phase = dancing ? p : p * 0.55;
-    const pose = {
-      spine_01: dancing ? [0.035*sin(phase), 0.11*sin(phase), 0.045*cos(phase)] : [0.008*sin(phase), 0, 0],
-      spine_02: dancing ? [0.025*sin(phase+0.4), 0.14*sin(phase+0.4), 0.055*sin(phase)] : [0.015*sin(phase), 0, 0],
-      spine_03: dancing ? [0.035*sin(phase+0.8), 0.16*sin(phase+0.8), 0.07*sin(phase+0.3)] : [0.01*sin(phase), 0, 0],
-      neck_01: dancing ? [0.035*sin(phase+0.5), 0.05*sin(phase+0.2), 0] : [0.006*sin(phase), 0, 0],
-      Head: dancing ? [0.025*sin(phase+1), 0.07*sin(phase+0.4), 0] : [0.008*sin(phase+0.5), 0.01*sin(phase), 0],
-      upperarm_l: dancing ? [0.38+0.22*sin(phase), 0.18*sin(phase*2), 0.55+0.18*cos(phase)] : [0.015*sin(phase), 0, 0],
-      upperarm_r: dancing ? [0.38-0.22*sin(phase), -0.18*sin(phase*2), -0.55-0.18*cos(phase)] : [0.015*sin(phase+Math.PI), 0, 0],
-      lowerarm_l: dancing ? [0.45+0.25*(1+sin(phase+0.7)), 0, 0.06] : [0,0,0],
-      lowerarm_r: dancing ? [0.45+0.25*(1+sin(phase+Math.PI+0.7)), 0, -0.06] : [0,0,0],
-      thigh_l: dancing ? [0.32*sin(phase), 0, 0.04*cos(phase)] : [0.008*sin(phase),0,0],
-      thigh_r: dancing ? [0.32*sin(phase+Math.PI), 0, 0.04*cos(phase+Math.PI)] : [0.008*sin(phase+Math.PI),0,0],
-      foot_l: dancing ? [0.12*sin(phase+Math.PI),0,0] : [0,0,0],
-      foot_r: dancing ? [0.12*sin(phase),0,0] : [0,0,0]
-    };
-
-    for (const [name, bone] of Object.entries(character.bones)) {
-      const base = character.rest[name];
-      const e = pose[name] || [0,0,0];
-      const delta = new THREE.Quaternion().setFromEuler(new THREE.Euler(e[0], e[1], e[2], 'XYZ'));
-      bone.quaternion.copy(base).multiply(delta);
-    }
-
-    const bounce = dancing ? Math.abs(sin(phase * 2)) * 0.055 : Math.abs(sin(phase)) * 0.008;
-    character.root.position.y = character.groundY + bounce;
-    character.root.rotation.y = character.baseYaw + (dancing ? 0.09*sin(phase) : 0.015*sin(phase));
-    character.root.rotation.z = dancing ? 0.035*sin(phase*2) : 0;
-  }
-
-  async function loadCharacter(config) {
-    const canvas = document.getElementById(config.id);
-    if (!canvas) return;
-    const renderer = createRenderer(canvas);
-    const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x59627b, 2.0));
-    const key = new THREE.DirectionalLight(0xffffff, 2.5);
-    key.position.set(-3, 5, 4);
-    scene.add(key);
-    const fill = new THREE.DirectionalLight(0x9fc8ff, 1.15);
-    fill.position.set(3, 2, -3);
-    scene.add(fill);
-
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 30);
-    camera.position.set(0, 1.05, 4.2);
-    camera.lookAt(0, 0.95, 0);
-
-    try {
-      const gltf = await loader.loadAsync(MODEL_BASE + config.file);
-      const root = gltf.scene;
-      root.traverse(object => {
-        if (object.isMesh) {
-          object.frustumCulled = false;
-          object.castShadow = true;
-          object.receiveShadow = true;
-          if (object.material) {
-            object.material.side = THREE.FrontSide;
-            object.material.needsUpdate = true;
-          }
-        }
-      });
-      const bounds = new THREE.Box3().setFromObject(root);
-      const size = bounds.getSize(new THREE.Vector3());
-      const center = bounds.getCenter(new THREE.Vector3());
-      root.position.x -= center.x;
-      root.position.z -= center.z;
-      root.position.y -= bounds.min.y;
-      root.rotation.y = config.turn;
-      scene.add(root);
-
-      const bones = {};
-      root.traverse(object => {
-        if (object.isSkinnedMesh && object.skeleton) {
-          for (const bone of object.skeleton.bones) bones[bone.name] = bone;
-        }
-      });
-      const rest = {};
-      for (const [name, bone] of Object.entries(bones)) rest[name] = bone.quaternion.clone();
-
-      const height = Math.max(size.y, 1.5);
-      camera.position.set(0, height * 0.58, height * 2.5);
-      camera.lookAt(0, height * 0.52, 0);
-
-      const character = { canvas, renderer, scene, camera, root, bones, rest, groundY: root.position.y, baseYaw: config.turn, dancing: false, start: performance.now() / 1000 };
-      characters.set(config.id, character);
-      if (pendingDance.has(config.id) || canvas.dataset.pendingDance === '1') {
-        character.dancing = true;
-        character.start = performance.now() / 1000;
-        pendingDance.delete(config.id);
-        canvas.dataset.pendingDance = '0';
-      }
-
-      const resize = () => {
-        const w = Math.max(1, canvas.clientWidth || 218);
-        const h = Math.max(1, canvas.clientHeight || 218);
-        renderer.setSize(w, h, false);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-      };
-      window.addEventListener('resize', resize);
-      resize();
-
-      const animate = () => {
-        requestAnimationFrame(animate);
-        const now = performance.now() / 1000;
-        applyPose(character, now - character.start, character.dancing);
-        renderer.render(scene, camera);
-      };
-      animate();
-    } catch (error) {
-      console.error('تعذر تحميل الشخصية ثلاثية الأبعاد:', config.id, error);
-      canvas.dataset.loadError = '1';
-    }
-  }
-
-  window.popDance = (id) => {
-    const character = characters.get(id);
-    if (!character) { pendingDance.add(id); return; }
-    if (character.dancing) return;
-    character.dancing = true;
-    character.start = performance.now() / 1000;
-  };
-
-  window.popSetIdle = (id) => {
-    const character = characters.get(id);
-    if (!character) { pendingDance.delete(id); return; }
-    character.dancing = false;
-    character.start = performance.now() / 1000;
-    character.root.position.y = character.groundY;
-    character.root.rotation.y = character.baseYaw;
-    character.root.rotation.z = 0;
-  };
-
-  characterConfigs.forEach(loadCharacter);
-</script>
-
 </body>
 </html>
