@@ -224,7 +224,25 @@
 
     .avatar-3d[hidden] { display: none; }
 
-    /* حركة الجسم تأتي من عظام الشخصية وملفات الحركة داخل GLB، وليست دوران CSS. */
+    /* حركة رقص مرئية تعمل حتى لو كان ملف GLB لا يحتوي على مقطع حركة. */
+    .avatar-3d.dance-active {
+      animation: avatarDance .9s cubic-bezier(.36,.07,.19,.97) 2;
+      will-change: transform;
+    }
+
+    @keyframes avatarDance {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      12% { transform: translateY(-9px) rotate(-8deg) scale(1.025); }
+      25% { transform: translateY(1px) rotate(8deg) scale(1.015); }
+      38% { transform: translateY(-13px) rotate(-7deg) scale(1.035); }
+      52% { transform: translateY(0) rotate(7deg) scale(1.015); }
+      68% { transform: translateY(-8px) rotate(-5deg) scale(1.025); }
+      84% { transform: translateY(0) rotate(5deg) scale(1.01); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .avatar-3d.dance-active { animation-duration: .01ms; }
+    }
 
     .pop-hint {
       font-size: 0.9rem;
@@ -1277,33 +1295,56 @@ button:focus-visible {
       // الشخصيات ثلاثية الأبعاد الحالية لا تحتوي على تحريك للفم.
     }
 
+    function restartVisualDance(model) {
+      if (!model) return;
+      model.classList.remove('dance-active');
+      // إعادة تشغيل حركة CSS مع كل ضغطة حتى لو كانت الشخصية محمّلة مسبقاً.
+      void model.offsetWidth;
+      model.classList.add('dance-active');
+    }
+
     function resetModelAnimation(model) {
       if (!model) return;
       model.dataset.pendingDance = '0';
       model.dataset.returnToIdle = '0';
-      if (!model.loaded || !model.availableAnimations.includes('Idle')) return;
-      model.animationName = 'Idle';
-      model.currentTime = 0;
-      model.play();
+      if (!model.loaded || !model.availableAnimations.length) return;
+      const idleClip = model.availableAnimations.find(name => /\bidle\b/i.test(name))
+        || model.availableAnimations[0];
+      try {
+        model.animationName = idleClip;
+        model.currentTime = 0;
+        model.play();
+      } catch (error) {
+        console.warn('تعذر إعادة حركة الشخصية للوضع الطبيعي:', error);
+      }
     }
 
     function playModelDance(model) {
       if (!model) return;
+
+      // هذه الحركة المرئية تعمل حتى مع المجسمات الثابتة أو عند تعذر تحميل أنيميشن GLB.
+      restartVisualDance(model);
+
       if (!model.loaded || !model.availableAnimations.length) {
         model.dataset.pendingDance = '1';
         return;
       }
 
-      const danceClip = model.availableAnimations.includes('Dance')
-        ? 'Dance'
-        : model.availableAnimations.includes('Cheering')
-          ? 'Cheering'
-          : 'Wave';
+      const clips = model.availableAnimations;
+      const danceClip = clips.find(name => /dance/i.test(name))
+        || clips.find(name => /cheer|celebrat/i.test(name))
+        || clips.find(name => /clap|wave/i.test(name))
+        || clips.find(name => !/idle|t[ -]?pose|bind/i.test(name));
 
-      model.dataset.returnToIdle = '1';
-      model.animationName = danceClip;
-      model.currentTime = 0;
-      model.play({ repetitions: 2 });
+      if (!danceClip) return;
+      try {
+        model.dataset.returnToIdle = '1';
+        model.animationName = danceClip;
+        model.currentTime = 0;
+        model.play({ repetitions: 2 });
+      } catch (error) {
+        console.warn('تعذر تشغيل حركة GLB، ستستمر حركة الرقص المرئية:', error);
+      }
     }
 
     ['boyModel', 'girlModel'].forEach((id) => {
@@ -1313,6 +1354,8 @@ button:focus-visible {
         if (model.dataset.pendingDance === '1') {
           model.dataset.pendingDance = '0';
           playModelDance(model);
+        } else {
+          resetModelAnimation(model);
         }
       });
       model.addEventListener('error', () => {
@@ -1330,6 +1373,9 @@ button:focus-visible {
           model.dataset.returnToIdle = '0';
           resetModelAnimation(model);
         }
+      });
+      model.addEventListener('animationend', (event) => {
+        if (event.target === model) model.classList.remove('dance-active');
       });
     });
 
