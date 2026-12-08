@@ -39,6 +39,8 @@
     /* شريط الكود السري */
     .recovery-box { background: rgba(255,255,255,.05); border: 1px dashed #ffc857; border-radius: 10px; padding: 8px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: .8rem; }
     .recovery-code { font-family: monospace; font-size: 1.1rem; font-weight: 900; letter-spacing: 2px; color: #ffc857; }
+    .recovery-actions { display: flex; gap: 4px; }
+    .icon-btn { background: #333; color: #fff; border: 1px solid #555; padding: 4px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: .75rem; }
     .copy-btn { background: #ffc857; color: #000; border: 0; padding: 4px 8px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: .7rem; }
 
     .scoreboard { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -171,9 +173,13 @@
         <button class="restore-btn" type="button" onclick="openRestoreDialog()">🔑 استعادة</button>
       </div>
 
+      <!-- صندوق الكود السري المخفي -->
       <div class="recovery-box">
-        <span>كود حسابك: <strong class="recovery-code" id="myRecoveryCode">...</strong></span>
-        <button class="copy-btn" onclick="copyRecoveryCode()">نسخ</button>
+        <span>كودك السري: <strong class="recovery-code" id="myRecoveryCode">••••••</strong></span>
+        <div class="recovery-actions">
+          <button class="icon-btn" onclick="toggleRecoveryCode()" id="toggleCodeBtn">👁️</button>
+          <button class="copy-btn" onclick="copyRecoveryCode()">نسخ</button>
+        </div>
       </div>
     </div>
 
@@ -321,7 +327,20 @@
       localStorage.setItem('pop_recovery_code', recoveryCode);
     }
 
-    document.getElementById('myRecoveryCode').textContent = recoveryCode;
+    // إخفاء الكود افتراضياً
+    let isCodeVisible = false;
+    const codeDisplay = document.getElementById('myRecoveryCode');
+
+    function toggleRecoveryCode() {
+      isCodeVisible = !isCodeVisible;
+      if (isCodeVisible) {
+        codeDisplay.textContent = recoveryCode;
+        document.getElementById('toggleCodeBtn').textContent = '🙈';
+      } else {
+        codeDisplay.textContent = '••••••';
+        document.getElementById('toggleCodeBtn').textContent = '👁️';
+      }
+    }
 
     function copyRecoveryCode() {
       navigator.clipboard.writeText(recoveryCode);
