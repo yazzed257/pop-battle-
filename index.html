@@ -215,8 +215,10 @@
 
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <model-viewer id="boyModel" class="avatar-3d" src="./mannequin-man.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan></model-viewer>
-        <model-viewer id="girlModel" class="avatar-3d" src="./mannequin-woman.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden></model-viewer>
+        <!-- تم تغيير اسم ملف الولد إلى boy.glb -->
+        <model-viewer id="boyModel" class="avatar-3d" src="./boy.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan></model-viewer>
+        <!-- تم تغيير اسم ملف البنت إلى girl.glb -->
+        <model-viewer id="girlModel" class="avatar-3d" src="./girl.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden></model-viewer>
       </button>
       <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص!</div>
       <div class="stats-row">
@@ -370,7 +372,6 @@
           msg.textContent = 'الكود غير صحيح أو غير موجود'; msg.style.color = '#f87171'; return;
         }
 
-        // حفظ البيانات الجديدة
         localStorage.setItem('pop_player_id', data.player.player_id);
         localStorage.setItem('pop_recovery_code', code);
         localStorage.setItem('pop_team', data.player.team);
