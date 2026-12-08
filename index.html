@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -282,7 +283,7 @@
       flex-direction: column;
       align-items: center;
       gap: 15px;
-      overflow: hidden;
+      overflow: visible;
     }
 
     .character-btn {
@@ -298,6 +299,7 @@
       align-items: center;
       justify-content: center;
       padding: 0;
+      overflow: visible;
       transition: transform .07s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease;
       touch-action: manipulation;
     }
@@ -1599,22 +1601,34 @@
       render();
     }
 
+    // علامة +1 تظهر الآن داخل زر الشخصية وفي مكان الضغطة نفسها.
     function spawnPlusOne(e) {
-      const stage = document.getElementById('clickStage');
-      const rect = stage.getBoundingClientRect();
+      const popBtn = document.getElementById('popBtn');
+      const rect = popBtn.getBoundingClientRect();
       const plus = document.createElement('div');
 
       plus.className = 'float-plus';
       plus.textContent = '+1';
       plus.style.color = state.team === 'boys' ? '#60a5fa' : '#f472b6';
 
-      const x = e.clientX ? e.clientX - rect.left : rect.width / 2;
-      const y = e.clientY ? e.clientY - rect.top : rect.height / 2;
+      const hasPointerPosition =
+        Number.isFinite(e.clientX) &&
+        Number.isFinite(e.clientY) &&
+        (e.clientX !== 0 || e.clientY !== 0);
+
+      const x = hasPointerPosition
+        ? e.clientX - rect.left
+        : rect.width / 2;
+
+      const y = hasPointerPosition
+        ? e.clientY - rect.top
+        : rect.height / 2;
 
       plus.style.left = x + 'px';
       plus.style.top = y + 'px';
 
-      stage.appendChild(plus);
+      popBtn.appendChild(plus);
+
       setTimeout(() => plus.remove(),650);
     }
 
