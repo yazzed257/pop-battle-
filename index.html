@@ -648,6 +648,299 @@
       font-weight: 700;
       cursor: pointer;
     }
+
+/* =================================
+   POP BATTLE - PREMIUM DESIGN
+   ================================= */
+
+:root {
+  --bg: #080b16;
+  --card: #11182a;
+  --text: #f8faff;
+  --muted: #a6b2c9;
+  --boys: #398cff;
+  --girls: #ff4fa3;
+  --accent: #ffc857;
+  --border: rgba(255,255,255,.12);
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 10% 5%, #142b55 0%, transparent 38%),
+    radial-gradient(ellipse at 90% 15%, #481b43 0%, transparent 35%),
+    linear-gradient(145deg,#080b16,#101426 55%,#090d19);
+  padding: 18px 13px;
+}
+
+.container {
+  max-width: 540px;
+  gap: 16px;
+}
+
+.header,
+.team-box,
+.click-stage,
+.board-card,
+.boost-card {
+  background: linear-gradient(145deg,
+    rgba(27,37,60,.96),
+    rgba(13,19,34,.98));
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 23px;
+  box-shadow:
+    0 14px 35px rgba(0,0,0,.28),
+    inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+.header {
+  padding: 22px 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg,
+    var(--boys),#a78bfa,var(--girls),var(--accent));
+}
+
+.header h1 {
+  font-size: 1.45rem;
+  font-weight: 900;
+  letter-spacing: -.5px;
+}
+
+.header p {
+  margin-top: 7px;
+  color: #b8c5dc;
+}
+
+.team-box {
+  padding: 17px 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.team-box.boys {
+  border-bottom: 3px solid var(--boys);
+  box-shadow: 0 8px 25px rgba(57,140,255,.12);
+}
+
+.team-box.girls {
+  border-bottom: 3px solid var(--girls);
+  box-shadow: 0 8px 25px rgba(255,79,163,.12);
+}
+
+.team-title {
+  font-size: .98rem;
+  font-weight: 800;
+  color: #e4eaff;
+}
+
+.team-count {
+  font-size: 1.65rem;
+  font-weight: 950;
+  margin-top: 5px;
+  text-shadow: 0 0 18px rgba(255,255,255,.13);
+}
+
+.bar-wrap {
+  height: 19px;
+  padding: 3px;
+  background: #080d19;
+  border: 1px solid var(--border);
+  box-shadow: inset 0 2px 6px #0008;
+}
+
+.bar-boys {
+  border-radius: 20px;
+  background: linear-gradient(90deg,#1768ef,#62b5ff);
+  box-shadow: 0 0 14px #398cff88;
+}
+
+.bar-girls {
+  border-radius: 20px;
+  background: linear-gradient(90deg,#e72c89,#ff91c5);
+  box-shadow: 0 0 14px #ff4fa388;
+}
+
+.pick-btn {
+  min-height: 53px;
+  border-radius: 16px;
+  background: linear-gradient(145deg,#1c2942,#111a2d);
+  border: 1px solid rgba(255,255,255,.13);
+  font-size: 1rem;
+  font-weight: 850;
+  box-shadow: 0 7px 15px #0004;
+  transition: .2s ease;
+}
+
+.pick-btn.active.boys {
+  background: linear-gradient(135deg,#1769e9,#398cff);
+  border-color: #7bbaff;
+  color: white;
+  box-shadow: 0 0 22px #398cff66;
+}
+
+.pick-btn.active.girls {
+  background: linear-gradient(135deg,#d92b82,#ff4fa3);
+  border-color: #ff9bc9;
+  color: white;
+  box-shadow: 0 0 22px #ff4fa366;
+}
+
+.click-stage {
+  padding: 25px 15px 18px;
+  gap: 15px;
+}
+
+.character-btn {
+  width: 238px;
+  height: 238px;
+  border-width: 5px;
+  border-color: #398cff;
+  background:
+    radial-gradient(circle at 35% 25%,#285da9,#101b36 72%);
+  box-shadow:
+    0 0 0 8px rgba(57,140,255,.08),
+    0 0 35px rgba(57,140,255,.3),
+    inset 0 0 30px rgba(57,140,255,.2);
+}
+
+.character-btn.girls-mode {
+  border-color: #ff65ad;
+  background:
+    radial-gradient(circle at 35% 25%,#a52e72,#30132e 72%);
+  box-shadow:
+    0 0 0 8px rgba(255,79,163,.08),
+    0 0 35px rgba(255,79,163,.3),
+    inset 0 0 30px rgba(255,79,163,.2);
+}
+
+.avatar-svg {
+  width: 190px;
+  height: 190px;
+  filter: drop-shadow(0 9px 10px #0008);
+}
+
+.character-btn:active {
+  transform: scale(.93);
+}
+
+.pop-hint {
+  font-size: 1rem;
+  font-weight: 900;
+  color: #8fc5ff;
+}
+
+.pop-hint.girls-text {
+  color: #ff9bc9;
+}
+
+.stats-row {
+  padding-top: 13px;
+}
+
+.share-btn,
+.tab-btn,
+.pack-btn {
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,.13);
+  background: linear-gradient(145deg,#202d47,#131d31);
+  color: #f8faff;
+  font-weight: 800;
+  transition: .2s ease;
+}
+
+.share-btn {
+  padding: 10px 15px;
+}
+
+.tab-btn {
+  padding: 12px 8px;
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg,#a66b19,#e6a832);
+  color: #fff;
+  border-color: #ffd77b;
+  box-shadow: 0 0 16px #ffc85744;
+}
+
+.leader-row {
+  background: linear-gradient(100deg,#18243a,#101827);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 13px;
+  padding: 11px 12px;
+}
+
+.leader-row.is-me {
+  border-color: #ffc857;
+  background: linear-gradient(100deg,#45351b,#1b2332);
+}
+
+.name-input {
+  background: #090f1e;
+  border: 1px solid #344563;
+  border-radius: 13px;
+  padding: 13px;
+}
+
+.name-input:focus {
+  border-color: #ffc857;
+  box-shadow: 0 0 0 3px #ffc85722;
+}
+
+.pack-btn {
+  padding: 13px 6px;
+  background: linear-gradient(145deg,#202d47,#111a2c);
+}
+
+.pack-btn strong {
+  color: #ffd16b;
+  font-size: 1rem;
+}
+
+.pack-btn:hover,
+.share-btn:hover {
+  transform: translateY(-2px);
+  border-color: #ffc857;
+}
+
+.close-btn {
+  border-radius: 13px;
+  background: linear-gradient(135deg,#287cf0,#1554bd);
+  padding: 13px;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible {
+  outline: 3px solid #ffc857;
+  outline-offset: 3px;
+}
+
+@media(max-width:380px) {
+  .character-btn {
+    width: 205px;
+    height: 205px;
+  }
+
+  .avatar-svg {
+    width: 165px;
+    height: 165px;
+  }
+
+  .header h1 {
+    font-size: 1.25rem;
+  }
+}
+
   </style>
 </head>
 <body>
