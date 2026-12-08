@@ -317,7 +317,7 @@
       100% { opacity: 0; transform: translate(-50%, -65px) scale(1.25); }
     }
 
-    /* شعار الشحن في منتصف الشاشة مع الدخولية */
+    /* شعار الشحن ودخولية التوب 10 في منتصف الشاشة */
     .center-banner {
       position: fixed;
       inset: 0;
@@ -331,20 +331,26 @@
     }
 
     .center-banner.active {
-      animation: bannerLifecycle 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: bannerLifecycle 3.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .banner-card {
       position: relative;
       width: 100%;
-      max-width: 390px;
-      background: linear-gradient(135deg, rgba(24, 34, 54, 0.96), rgba(13, 19, 32, 0.98));
+      max-width: 395px;
+      background: linear-gradient(135deg, rgba(24, 34, 54, 0.97), rgba(13, 19, 32, 0.99));
       border: 2px solid var(--accent);
       border-radius: 22px;
       padding: 18px 20px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 32px rgba(245, 158, 11, 0.35);
       overflow: hidden;
+    }
+
+    .banner-card.vip-top10 {
+      background: linear-gradient(145deg, rgba(42, 29, 10, 0.98), rgba(16, 21, 34, 0.99));
+      border: 2px solid #fbbf24;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.8), 0 0 42px rgba(251, 191, 36, 0.5);
     }
 
     .banner-card.boys-theme {
@@ -357,6 +363,16 @@
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 34px rgba(236, 72, 153, 0.45);
     }
 
+    .banner-card.vip-top10.boys-theme {
+      border-color: #fbbf24;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.8), 0 0 38px rgba(59, 130, 246, 0.4), 0 0 26px rgba(251, 191, 36, 0.4);
+    }
+
+    .banner-card.vip-top10.girls-theme {
+      border-color: #fbbf24;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.8), 0 0 38px rgba(236, 72, 153, 0.4), 0 0 26px rgba(251, 191, 36, 0.4);
+    }
+
     .banner-card::before {
       content: "";
       position: absolute;
@@ -364,21 +380,21 @@
       left: -120%;
       width: 80%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
       transform: skewX(-22deg);
     }
 
     .center-banner.active .banner-card::before {
-      animation: shineSweep 0.85s ease-out 0.12s forwards;
+      animation: shineSweep 0.9s ease-out 0.12s forwards;
     }
 
     .banner-tag {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       font-weight: 800;
       padding: 4px 12px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.18);
+      background: rgba(245, 158, 11, 0.2);
       color: #fbbf24;
       margin-bottom: 8px;
     }
@@ -402,7 +418,7 @@
       0% { opacity: 0; transform: scale(0.55) translateY(28px); }
       14% { opacity: 1; transform: scale(1.06) translateY(0); }
       22% { transform: scale(1) translateY(0); }
-      80% { opacity: 1; transform: scale(1) translateY(0); }
+      82% { opacity: 1; transform: scale(1) translateY(0); }
       100% { opacity: 0; transform: scale(0.92) translateY(-18px); }
     }
 
@@ -635,7 +651,7 @@
   </style>
 </head>
 <body>
-  <!-- شعار الشحن في منتصف الشاشة مع الدخولية -->
+  <!-- شعار الشحن ودخولية التوب 10 في منتصف الشاشة -->
   <div class="center-banner" id="centerBanner" aria-live="polite">
     <div class="banner-card" id="bannerCard">
       <div class="banner-tag" id="bannerTag">⚡ شحنة نارية!</div>
@@ -829,7 +845,8 @@
       lastTapTime: 0,
       isSyncing: false,
       boardTab: 'clicks',
-      players: []
+      players: [],
+      top10EntranceShown: false
     };
 
     const buyerInput = document.getElementById('buyerNameInput');
@@ -891,33 +908,103 @@
       } catch (_) {}
     }
 
-    function showCenterBoostBanner(buyerName, team, priceSar, clicksBonus) {
+    function playTop10VipSound() {
+      try {
+        const ctx = getAudioContext();
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        chord.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startAt = ctx.currentTime + idx * 0.08;
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, startAt);
+          gain.gain.setValueAtTime(0.001, startAt);
+          gain.gain.linearRampToValueAtTime(0.065, startAt + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 0.25);
+        });
+      } catch (_) {}
+    }
+
+    function animateCenterBanner(options) {
       const banner = document.getElementById('centerBanner');
       const card = document.getElementById('bannerCard');
       const tag = document.getElementById('bannerTag');
       const title = document.getElementById('bannerTitle');
       const sub = document.getElementById('bannerSub');
 
-      const displayName = buyerName && buyerName.trim() ? buyerName.trim() : 'بطل التحدي';
-      const teamLabel = team === 'boys' ? '💙 فريق الشباب' : '💗 فريق البنات';
+      card.classList.remove('boys-theme', 'girls-theme', 'vip-top10');
+      card.classList.add(options.team === 'boys' ? 'boys-theme' : 'girls-theme');
+      if (options.isVip) {
+        card.classList.add('vip-top10');
+      }
 
-      card.classList.remove('boys-theme', 'girls-theme');
-      card.classList.add(team === 'boys' ? 'boys-theme' : 'girls-theme');
-
-      tag.textContent = clicksBonus >= 35000 ? '🔥 شحنة أسطورية!' : clicksBonus >= 15000 ? '⚡ شحنة خارقة!' : '🚀 شحنة سريعة!';
-      title.textContent = `اشترى ${displayName} باقة ${priceSar} ريال`;
-      sub.textContent = `+${clicksBonus.toLocaleString('en-US')} ضغطة لصالح ${teamLabel}`;
+      tag.textContent = options.tagText;
+      title.textContent = options.titleText;
+      sub.textContent = options.subText;
 
       banner.classList.remove('active');
       void banner.offsetWidth;
       banner.classList.add('active');
 
-      playBoostEntranceSound(team);
+      if (options.soundType === 'vip') {
+        playTop10VipSound();
+      } else {
+        playBoostEntranceSound(options.team);
+      }
 
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => {
         banner.classList.remove('active');
-      }, 2850);
+      }, 3150);
+    }
+
+    function showCenterBoostBanner(buyerName, team, priceSar, clicksBonus) {
+      const displayName = buyerName && buyerName.trim() ? buyerName.trim() : 'بطل التحدي';
+      const teamLabel = team === 'boys' ? '💙 فريق الشباب' : '💗 فريق البنات';
+      animateCenterBanner({
+        team,
+        isVip: false,
+        tagText: clicksBonus >= 35000 ? '🔥 شحنة أسطورية!' : clicksBonus >= 15000 ? '⚡ شحنة خارقة!' : '🚀 شحنة سريعة!',
+        titleText: `اشترى ${displayName} باقة ${priceSar} ريال`,
+        subText: `+${clicksBonus.toLocaleString('en-US')} ضغطة لصالح ${teamLabel}`,
+        soundType: 'boost'
+      });
+    }
+
+    function checkTop10EntranceBanner() {
+      if (state.top10EntranceShown) return;
+
+      const sortedBoosters = [...state.players]
+        .map(p => ({
+          player_id: p.player_id,
+          player_name: p.player_name || 'بطل التحدي',
+          team: p.team || 'boys',
+          boost_points: Number(p.boost_points) || 0
+        }))
+        .filter(p => p.boost_points > 0)
+        .sort((a, b) => b.boost_points - a.boost_points)
+        .slice(0, 10);
+
+      const rankIdx = sortedBoosters.findIndex(p => p.player_id === playerId);
+      if (rankIdx === -1) return;
+
+      state.top10EntranceShown = true;
+      const entry = sortedBoosters[rankIdx];
+      const rankNum = rankIdx + 1;
+      const displayName = buyerInput.value.trim() || entry.player_name || 'بطل التحدي';
+
+      animateCenterBanner({
+        team: entry.team,
+        isVip: true,
+        tagText: `👑 دخولية أكثر 10 شحناً • المركز #${rankNum}`,
+        titleText: `أهلاً ${displayName} في التحدي!`,
+        subText: `رصيد شحنك: ${entry.boost_points.toLocaleString('en-US')} نقطة شحن`,
+        soundType: 'vip'
+      });
     }
 
     function setMouthOpen(isOpen) {
@@ -1054,7 +1141,7 @@
       }
 
       const listEl = document.getElementById('leaderList');
-      const topList = sorted.filter(p => p.score > 0).slice(0, 5);
+      const topList = sorted.filter(p => p.score > 0).slice(0, isBoost ? 10 : 5);
 
       if (topList.length === 0) {
         listEl.innerHTML = `<div class="leader-row"><span>لا توجد أرقام مسجلة بعد — كن أول المتصدرين!</span></div>`;
@@ -1097,6 +1184,7 @@
             localStorage.setItem('pop_my_clicks', String(state.myClicks));
           }
         }
+        checkTop10EntranceBanner();
         renderLeaderboard();
       }
     }
