@@ -961,7 +961,8 @@ button:focus-visible {
         <model-viewer
           id="boyModel"
           class="avatar-3d boy-idle"
-          src="https://models.vinish.dev/animations/mannequin-man.glb"
+          src="https://cdn.mint.gg/owned-artifacts/016b1561bf5632db28d07b2cb896bb3f1db6599916836ea73409f3f22215bc4b"
+          data-fallback-src="https://models.vinish.dev/animations/mannequin-man.glb"
           alt="شخصية ثلاثية الأبعاد متحركة لفريق الشباب"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
@@ -980,7 +981,8 @@ button:focus-visible {
         <model-viewer
           id="girlModel"
           class="avatar-3d girl-idle"
-          src="https://models.vinish.dev/animations/mannequin-woman.glb"
+          src="https://cdn.mint.gg/owned-artifacts/66e2c9b3078ec18a6d13e050da17e2ae2d26496ead6a54cd25b0e6bf119a56bc"
+          data-fallback-src="https://models.vinish.dev/animations/mannequin-woman.glb"
           alt="شخصية ثلاثية الأبعاد متحركة لفريق البنات"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
@@ -1341,7 +1343,16 @@ button:focus-visible {
         }
       });
       model.addEventListener('error', () => {
-        console.error('تعذر تحميل المجسم ثلاثي الأبعاد المتحرك:', model.id, model.src);
+        // ابدأ بالمجسمات الأصلية التي كانت تظهر في الموقع، ثم جرّب المجسم المتحرك البديل.
+        const fallback = model.dataset.fallbackSrc;
+        if (fallback && model.dataset.fallbackTried !== '1') {
+          model.dataset.fallbackTried = '1';
+          model.removeAttribute('animation-name');
+          model.removeAttribute('autoplay');
+          model.src = fallback;
+          return;
+        }
+        console.error('تعذر تحميل المجسم من المصدرين:', model.id, model.src);
       });
       model.addEventListener('finished', () => {
         if (model.dataset.returnToIdle === '1') {
