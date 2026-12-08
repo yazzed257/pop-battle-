@@ -37,35 +37,28 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 18px 13px;
+      padding: 10px; /* تقليل الحواف */
       overflow-x: hidden;
     }
 
     .container {
       width: 100%;
-      max-width: 540px;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 10px; /* تقليل المسافات بين الكروت */
     }
 
-    .header,
-    .team-box,
-    .click-stage,
-    .board-card,
-    .boost-card,
-    .advantage-card,
-    .achievements-card,
-    .purchase-card {
+    .header, .team-box, .click-stage, .board-card, .boost-card, .advantage-card, .achievements-card, .purchase-card {
       background: linear-gradient(145deg,rgba(27,37,60,.96),rgba(13,19,34,.98));
       border: 1px solid rgba(255,255,255,.13);
-      border-radius: 23px;
-      box-shadow: 0 14px 35px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+      border-radius: 18px; /* زوايا أنعم */
+      box-shadow: 0 10px 25px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
     }
 
     .header {
       text-align: center;
-      padding: 22px 15px;
+      padding: 15px 10px; /* تقليل المساحة */
       position: relative;
       overflow: hidden;
     }
@@ -84,16 +77,16 @@
       gap: 6px;
       font-size: .72rem;
       font-weight: 700;
-      padding: 4px 11px;
+      padding: 3px 9px;
       border-radius: 999px;
       background: rgba(16,185,129,.14);
       color: #34d399;
-      margin-bottom: 7px;
+      margin-bottom: 5px;
     }
 
     .live-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: #10b981;
       animation: pulseDot 1.4s infinite;
@@ -104,884 +97,189 @@
       50% { opacity: .4; transform: scale(.8); }
     }
 
-    .header h1 {
-      margin: 0;
-      font-size: 1.45rem;
-      font-weight: 900;
-      letter-spacing: -.5px;
-    }
-
-    .header p {
-      margin: 7px 0 0;
-      color: #b8c5dc;
-      font-size: .84rem;
-    }
+    .header h1 { margin: 0; font-size: 1.3rem; font-weight: 900; }
+    .header p { margin: 4px 0 0; color: #b8c5dc; font-size: .75rem; }
 
     .header-actions {
       display: flex;
       justify-content: center;
       align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px;
+      gap: 6px;
+      margin-top: 10px;
     }
 
     .header-actions button {
-      margin-top: 0;
-      padding: 11px 13px;
-      border-radius: 13px;
+      padding: 8px 10px;
+      border-radius: 10px;
       color: #fff;
       font-family: inherit;
-      font-size: .79rem;
+      font-size: .72rem;
       font-weight: 900;
       cursor: pointer;
-      transition: transform .15s ease;
       white-space: nowrap;
     }
 
-    .header-actions button:active {
-      transform: scale(.95);
-    }
+    .header-actions button:active { transform: scale(.95); }
 
-    .vip-btn {
-      border: 1px solid #e8b84f;
-      background: linear-gradient(135deg,#755018,#d6a43c);
-      box-shadow: 0 5px 18px rgba(214,164,60,.2);
-    }
+    .vip-btn { border: 1px solid #e8b84f; background: linear-gradient(135deg,#755018,#d6a43c); }
+    .board-btn { border: 1px solid #579bff; background: linear-gradient(135deg,#174c91,#287cf0); }
+    .achievements-btn { border: 1px solid #bd8aff; background: linear-gradient(135deg,#57318a,#9257d6); }
 
-    .board-btn {
-      border: 1px solid #579bff;
-      background: linear-gradient(135deg,#174c91,#287cf0);
-      box-shadow: 0 5px 18px rgba(40,124,240,.2);
-    }
-
-    .achievements-btn {
-      border: 1px solid #bd8aff;
-      background: linear-gradient(135deg,#57318a,#9257d6);
-      box-shadow: 0 5px 18px rgba(146,87,214,.2);
-    }
-
+    /* لوحة النتائج */
     .scoreboard {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .team-box {
-      padding: 17px 10px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
+    .team-box { padding: 12px 8px; text-align: center; position: relative; overflow: hidden; }
+    .team-box.boys { border-bottom: 2px solid var(--boys); }
+    .team-box.girls { border-bottom: 2px solid var(--girls); }
 
-    .team-box.boys {
-      border-bottom: 3px solid var(--boys);
-      box-shadow: 0 8px 25px rgba(57,140,255,.12);
-    }
-
-    .team-box.girls {
-      border-bottom: 3px solid var(--girls);
-      box-shadow: 0 8px 25px rgba(255,79,163,.12);
-    }
-
-    .team-title {
-      font-size: .98rem;
-      font-weight: 800;
-      color: #e4eaff;
-    }
-
-    .team-count {
-      font-size: 1.65rem;
-      font-weight: 950;
-      margin-top: 5px;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 18px rgba(255,255,255,.13);
-    }
+    .team-title { font-size: .85rem; font-weight: 800; color: #e4eaff; }
+    .team-count { font-size: 1.3rem; font-weight: 950; margin-top: 3px; text-shadow: 0 0 15px rgba(255,255,255,.13); }
 
     .bar-wrap {
-      height: 19px;
-      padding: 3px;
+      height: 14px;
+      padding: 2px;
       background: #080d19;
       border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
       display: flex;
-      box-shadow: inset 0 2px 6px #0008;
     }
+    .bar-boys { background: linear-gradient(90deg,#1768ef,#62b5ff); width: 50%; border-radius: 20px; transition: width .35s ease; }
+    .bar-girls { background: linear-gradient(90deg,#e72c89,#ff91c5); width: 50%; border-radius: 20px; transition: width .35s ease; }
 
-    .bar-boys {
-      background: linear-gradient(90deg,#1768ef,#62b5ff);
-      width: 50%;
-      border-radius: 20px;
-      box-shadow: 0 0 14px #398cff88;
-      transition: width .35s ease;
-    }
-
-    .bar-girls {
-      background: linear-gradient(90deg,#e72c89,#ff91c5);
-      width: 50%;
-      border-radius: 20px;
-      box-shadow: 0 0 14px #ff4fa388;
-      transition: width .35s ease;
-    }
-
-    .advantage-card {
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .section-heading {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: .96rem;
-      font-weight: 900;
-    }
-
-    .section-kicker {
-      color: var(--muted);
-      font-size: .72rem;
-      font-weight: 700;
-    }
-
-    .advantage-result {
-      text-align: center;
-      padding: 12px 8px;
-      border-radius: 15px;
-      background: rgba(255,255,255,.035);
-      border: 1px solid var(--border);
-    }
-
-    .advantage-team {
-      font-size: 1.2rem;
-      font-weight: 950;
-      margin-bottom: 5px;
-    }
-
-    .advantage-difference {
-      color: #cbd5e1;
-      font-size: .82rem;
-      font-weight: 700;
-    }
-
-    .advantage-percentages {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .percentage-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: .82rem;
-      font-weight: 800;
-      padding: 9px 11px;
-      border-radius: 11px;
-      background: #0d1525;
-    }
-
+    /* مؤشر التفوق - مصغر */
+    .advantage-card { padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; font-size: .85rem; font-weight: 900; }
+    .section-kicker { color: var(--muted); font-size: .65rem; }
+    .advantage-result { text-align: center; padding: 8px 5px; border-radius: 12px; background: rgba(255,255,255,.035); border: 1px solid var(--border); }
+    .advantage-team { font-size: 1rem; font-weight: 950; margin-bottom: 3px; }
+    .advantage-difference { color: #cbd5e1; font-size: .75rem; font-weight: 700; }
+    .advantage-percentages { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .percentage-item { display: flex; justify-content: space-between; align-items: center; font-size: .75rem; font-weight: 800; padding: 6px 9px; border-radius: 8px; background: #0d1525; }
     .percentage-item.boys { color: #80bbff; }
     .percentage-item.girls { color: #ff9bc9; }
 
-    .selector {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .selector { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pick-btn { min-height: 45px; border-radius: 12px; background: linear-gradient(145deg,#1c2942,#111a2d); border: 1px solid rgba(255,255,255,.13); color: var(--text); font-size: .9rem; font-weight: 850; cursor: pointer; transition: .2s ease; }
+    .pick-btn.active.boys { background: linear-gradient(135deg,#1769e9,#398cff); border-color: #7bbaff; color: white; box-shadow: 0 0 15px #398cff66; }
+    .pick-btn.active.girls { background: linear-gradient(135deg,#d92b82,#ff4fa3); border-color: #ff9bc9; color: white; box-shadow: 0 0 15px #ff4fa366; }
 
-    .pick-btn {
-      min-height: 53px;
-      border-radius: 16px;
-      background: linear-gradient(145deg,#1c2942,#111a2d);
-      border: 1px solid rgba(255,255,255,.13);
-      color: var(--text);
-      font-size: 1rem;
-      font-weight: 850;
-      cursor: pointer;
-      box-shadow: 0 7px 15px #0004;
-      transition: .2s ease;
-    }
-
-    .pick-btn.active.boys {
-      background: linear-gradient(135deg,#1769e9,#398cff);
-      border-color: #7bbaff;
-      color: white;
-      box-shadow: 0 0 22px #398cff66;
-    }
-
-    .pick-btn.active.girls {
-      background: linear-gradient(135deg,#d92b82,#ff4fa3);
-      border-color: #ff9bc9;
-      color: white;
-      box-shadow: 0 0 22px #ff4fa366;
-    }
-
-    .click-stage {
-      padding: 25px 15px 18px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 15px;
-      overflow: visible;
-    }
-
+    /* قسم الضغط */
+    .click-stage { padding: 15px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .character-btn {
       position: relative;
-      width: 238px;
-      height: 238px;
+      width: 190px; /* تصغير الحجم */
+      height: 190px;
       border-radius: 50%;
-      border: 5px solid #398cff;
+      border: 4px solid #398cff;
       background: radial-gradient(circle at 35% 25%,#285da9,#101b36 72%);
-      box-shadow: 0 0 0 8px rgba(57,140,255,.08),0 0 35px rgba(57,140,255,.3),inset 0 0 30px rgba(57,140,255,.2);
+      box-shadow: 0 0 0 6px rgba(57,140,255,.08),0 0 25px rgba(57,140,255,.3);
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 0;
-      overflow: visible;
-      transition: transform .07s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease;
       touch-action: manipulation;
     }
-
     .character-btn.girls-mode {
       border-color: #ff65ad;
       background: radial-gradient(circle at 35% 25%,#a52e72,#30132e 72%);
-      box-shadow: 0 0 0 8px rgba(255,79,163,.08),0 0 35px rgba(255,79,163,.3),inset 0 0 30px rgba(255,79,163,.2);
+      box-shadow: 0 0 0 6px rgba(255,79,163,.08),0 0 25px rgba(255,79,163,.3);
     }
-
-    .character-btn.pressed,
-    .character-btn:active {
-      transform: scale(.93);
-    }
+    .character-btn.pressed, .character-btn:active { transform: scale(.93); }
 
     .avatar-3d {
-      width: 218px;
-      height: 218px;
-      display: block;
+      width: 170px; /* تصغير الشخصية */
+      height: 170px;
       pointer-events: none;
-      background: transparent;
-      --poster-color: transparent;
-      filter: drop-shadow(0 12px 14px #0009);
+      filter: drop-shadow(0 10px 12px #0009);
       transform-origin: 50% 82%;
     }
-
     .avatar-3d[hidden] { display: none; }
 
-    #popBtn:not(.girls-mode) .avatar-3d {
-      filter: drop-shadow(0 0 10px rgba(57,140,255,.32)) drop-shadow(0 14px 16px rgba(0,0,0,.42));
-    }
-
-    #popBtn.girls-mode .avatar-3d {
-      filter: drop-shadow(0 0 10px rgba(255,79,163,.32)) drop-shadow(0 14px 16px rgba(0,0,0,.42));
-    }
-
-    .pop-hint {
-      font-size: 1rem;
-      font-weight: 900;
-      color: #8fc5ff;
-      text-align: center;
-    }
-
+    .pop-hint { font-size: .85rem; font-weight: 900; color: #8fc5ff; text-align: center; margin-top: 5px; }
     .pop-hint.girls-text { color: #ff9bc9; }
 
-    .stats-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 13px;
-      border-top: 1px solid var(--border);
-    }
+    .stats-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .my-stats { font-size: .78rem; color: var(--muted); }
+    .my-stats span { color: var(--text); font-weight: 800; }
+    .share-btn, .sound-btn { background: linear-gradient(145deg,#202d47,#131d31); color: var(--text); border: 1px solid rgba(255,255,255,.13); border-radius: 10px; padding: 8px 10px; font-size: .75rem; font-weight: 800; cursor: pointer; }
+    .sound-btn.muted { color: #94a3b8; }
 
-    .my-stats {
-      font-size: .85rem;
-      color: var(--muted);
-    }
+    /* قسم الشحن - مصغر */
+    .boost-card { padding: 12px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 15px; }
+    .boost-head { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; font-weight: 700; }
+    .boost-badge { background: rgba(245,158,11,.15); color: #fbbf24; padding: 2px 8px; border-radius: 999px; font-size: .65rem; }
+    
+    .name-input { width: 100%; background: #090f1e; border: 1px solid #344563; border-radius: 10px; padding: 10px; color: var(--text); font-family: inherit; font-size: .8rem; outline: none; }
+    .name-input:focus { border-color: #ffc857; }
 
-    .my-stats span {
-      color: var(--text);
-      font-weight: 800;
-    }
-
-    .share-btn {
-      background: linear-gradient(145deg,#202d47,#131d31);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,.13);
-      border-radius: 14px;
-      padding: 10px 15px;
-      font-size: .82rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .share-btn:active { transform: scale(.96); }
-
-    .sound-btn {
-      background: linear-gradient(145deg,#202d47,#131d31);
-      color: var(--text);
-      border: 1px solid rgba(255,255,255,.13);
-      border-radius: 14px;
-      padding: 10px 12px;
-      font-size: .82rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .sound-btn.muted {
-      color: #94a3b8;
-      border-color: rgba(148,163,184,.3);
-    }
-
-    .float-plus {
-      position: absolute;
-      font-weight: 900;
-      font-size: 1.25rem;
-      pointer-events: none;
-      animation: floatUp .65s ease-out forwards;
-      text-shadow: 0 2px 10px rgba(0,0,0,.6);
-      z-index: 10;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translate(-50%,0) scale(.8); }
-      100% { opacity: 0; transform: translate(-50%,-65px) scale(1.25); }
-    }
-
-    .center-banner {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      pointer-events: none;
-      z-index: 999;
-      opacity: 0;
-    }
-
-    .center-banner.active {
-      animation: bannerLifecycle 3.1s cubic-bezier(.22,1,.36,1) forwards;
-    }
-
-    .banner-card {
-      position: relative;
-      width: 100%;
-      max-width: 395px;
-      background: linear-gradient(135deg,rgba(24,34,54,.97),rgba(13,19,32,.99));
-      border: 2px solid var(--accent);
-      border-radius: 22px;
-      padding: 18px 20px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,.75),0 0 32px rgba(245,158,11,.35);
-      overflow: hidden;
-    }
-
-    .banner-card.vip-top10 {
-      background: linear-gradient(145deg,rgba(42,29,10,.98),rgba(16,21,34,.99));
-      border: 2px solid #fbbf24;
-      box-shadow: 0 22px 55px rgba(0,0,0,.8),0 0 42px rgba(251,191,36,.5);
-    }
-
-    .banner-card.boys-theme { border-color: #60a5fa; }
-    .banner-card.girls-theme { border-color: #f472b6; }
-
-    .banner-card::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 80%;
-      height: 100%;
-      background: linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
-      transform: skewX(-22deg);
-    }
-
-    .center-banner.active .banner-card::before {
-      animation: shineSweep .9s ease-out .12s forwards;
-    }
-
-    .banner-tag {
-      display: inline-block;
-      font-size: .76rem;
-      font-weight: 800;
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(245,158,11,.2);
-      color: #fbbf24;
-      margin-bottom: 8px;
-    }
-
-    .banner-title {
-      font-size: 1.15rem;
-      font-weight: 900;
-      line-height: 1.45;
-      margin: 0 0 6px;
-      color: #fff;
-    }
-
-    .banner-sub {
-      font-size: .92rem;
-      font-weight: 700;
-      color: #fde68a;
-      margin: 0;
-    }
-
-    @keyframes bannerLifecycle {
-      0% { opacity: 0; transform: scale(.55) translateY(28px); }
-      14% { opacity: 1; transform: scale(1.06) translateY(0); }
-      22% { transform: scale(1) translateY(0); }
-      82% { opacity: 1; transform: scale(1) translateY(0); }
-      100% { opacity: 0; transform: scale(.92) translateY(-18px); }
-    }
-
-    @keyframes shineSweep {
-      0% { left: -120%; }
-      100% { left: 160%; }
-    }
-
-    .board-card,
-    .boost-card,
-    .achievements-card,
-    .purchase-card {
-      padding: 15px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .board-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      padding: 12px 8px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,.13);
-      background: linear-gradient(145deg,#202d47,#131d31);
-      color: var(--muted);
-      font-weight: 800;
-      font-size: .85rem;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg,#a66b19,#e6a832);
-      color: #fff;
-      border-color: #ffd77b;
-      box-shadow: 0 0 16px #ffc85744;
-    }
-
-    .my-rank-box {
-      background: rgba(255,255,255,.04);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .my-rank-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: .88rem;
-      font-weight: 800;
-    }
-
-    .rank-badge {
-      background: rgba(59,130,246,.2);
-      color: #93c5fd;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: .78rem;
-    }
-
-    .next-target {
-      font-size: .8rem;
-      color: #fbbf24;
-      font-weight: 700;
-    }
-
-    .leader-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .leader-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: linear-gradient(100deg,#18243a,#101827);
-      border: 1px solid rgba(255,255,255,.08);
-      border-radius: 13px;
-      padding: 10px 11px;
-      font-size: .84rem;
-    }
-
-    .leader-row.is-me {
-      border-color: #ffc857;
-      background: linear-gradient(100deg,#45351b,#1b2332);
-    }
-
-    .leader-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 700;
-      min-width: 0;
-    }
-
-    .leader-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 145px;
-    }
-
-    .leader-score {
-      flex-shrink: 0;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      color: #e2e8f0;
-    }
-
-    .player-avatar {
-      width: 34px;
-      height: 34px;
-      min-width: 34px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: .78rem;
-      font-weight: 950;
-      color: white;
-      border: 1px solid rgba(255,255,255,.2);
-      box-shadow: inset 0 0 12px rgba(255,255,255,.1);
-    }
-
-    .player-avatar.boys {
-      background: linear-gradient(145deg,#398cff,#123b82);
-    }
-
-    .player-avatar.girls {
-      background: linear-gradient(145deg,#ff4fa3,#812052);
-    }
-
-    .leader-medal {
-      width: 23px;
-      text-align: center;
-      font-size: 1rem;
-      flex-shrink: 0;
-    }
-
-    .achievements-card { overflow: hidden; }
-
-    .achievement-grid {
-      display: grid;
-      grid-template-columns: repeat(3,1fr);
-      gap: 8px;
-    }
-
-    .achievement-item {
-      min-width: 0;
-      text-align: center;
-      padding: 12px 5px;
-      border-radius: 14px;
-      background: linear-gradient(145deg,#18243a,#0e1728);
-      border: 1px solid rgba(255,255,255,.1);
-      opacity: .48;
-      filter: grayscale(.8);
-      transition: .25s ease;
-    }
-
-    .achievement-item.unlocked {
-      opacity: 1;
-      filter: none;
-      border-color: rgba(255,200,87,.55);
-      background: linear-gradient(145deg,#45351b,#1b2332);
-      box-shadow: 0 0 18px rgba(255,200,87,.1);
-    }
-
-    .achievement-icon {
-      font-size: 1.55rem;
-      display: block;
-      margin-bottom: 6px;
-    }
-
-    .achievement-name {
-      font-size: .72rem;
-      font-weight: 900;
-      color: #fff;
-      line-height: 1.4;
-    }
-
-    .achievement-desc {
-      display: block;
-      color: var(--muted);
-      font-size: .62rem;
-      margin-top: 4px;
-    }
-
-    .achievement-status {
-      color: #fbbf24;
-      font-size: .62rem;
-      font-weight: 800;
-      margin-top: 5px;
-    }
-
-    .boost-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: .92rem;
-      font-weight: 700;
-    }
-
-    .boost-badge {
-      background: rgba(245,158,11,.15);
-      color: #fbbf24;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: .74rem;
-    }
-
-    .name-input {
-      width: 100%;
-      background: #090f1e;
-      border: 1px solid #344563;
-      border-radius: 13px;
-      padding: 13px;
-      color: var(--text);
-      font-family: inherit;
-      font-size: .85rem;
-      outline: none;
-      user-select: text;
-    }
-
-    .name-input:focus {
-      border-color: #ffc857;
-      box-shadow: 0 0 0 3px #ffc85722;
-    }
-
-    .boost-desc {
-      margin: 0;
-      font-size: .8rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .packs {
-      display: grid;
-      grid-template-columns: repeat(3,1fr);
-      gap: 8px;
-    }
-
-    .pack-btn {
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,.13);
-      background: linear-gradient(145deg,#202d47,#111a2c);
-      padding: 13px 6px;
-      color: var(--text);
-      cursor: pointer;
-      text-align: center;
-      transition: transform .1s ease,border-color .2s ease;
-    }
-
+    .boost-desc { margin: 0; font-size: .72rem; color: var(--muted); line-height: 1.4; }
+    .packs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 5px; }
+    .pack-btn { border-radius: 10px; border: 1px solid rgba(255,255,255,.13); background: linear-gradient(145deg,#202d47,#111a2c); padding: 10px 4px; color: var(--text); cursor: pointer; text-align: center; transition: .1s; }
     .pack-btn:active { transform: scale(.96); }
+    .pack-btn strong { display: block; color: #ffd16b; font-size: .9rem; }
+    .pack-btn small { display: block; color: var(--muted); font-size: .65rem; margin-top: 2px; }
+    .status-msg { font-size: .75rem; color: #34d399; min-height: 16px; text-align: center; }
 
-    .pack-btn strong {
-      display: block;
-      color: #ffd16b;
-      font-size: 1rem;
-    }
+    /* باقي النوافذ (المتصدرين، VIP، إلخ) */
+    .vip-dialog { max-height: 82dvh; overflow-y: auto; border-radius: 16px; border: 1px solid var(--border); background: var(--card); color: var(--text); width: 92%; padding: 16px; }
+    .vip-dialog h3 { text-align: center; color: #ffd16b; margin: 0 0 6px; }
+    .vip-dialog-desc { color: var(--muted); font-size: .78rem; text-align: center; margin: 0 0 14px; }
+    .vip-list { display: flex; flex-direction: column; gap: 8px; }
+    .vip-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px; border-radius: 13px; background: linear-gradient(100deg,#28243a,#111827); border: 1px solid rgba(255,200,87,.18); }
+    .vip-player-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .vip-rank { width: 27px; text-align: center; color: #ffd16b; font-weight: 950; }
+    .vip-player-name { font-size: .84rem; font-weight: 900; }
+    .vip-total { color: #ffd16b; font-size: .84rem; font-weight: 950; direction: ltr; }
+    .vip-empty { padding: 20px; text-align: center; color: var(--muted); font-size: .84rem; border: 1px dashed rgba(255,255,255,.15); border-radius: 13px; }
 
-    .pack-btn small {
-      display: block;
-      color: var(--muted);
-      font-size: .73rem;
-      margin-top: 2px;
-    }
+    .leader-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: linear-gradient(100deg,#18243a,#101827); border: 1px solid rgba(255,255,255,.08); border-radius: 10px; padding: 9px 10px; font-size: .8rem; margin-bottom: 6px; }
+    .leader-row.is-me { border-color: #ffc857; background: linear-gradient(100deg,#45351b,#1b2332); }
+    .leader-left { display: flex; align-items: center; gap: 8px; font-weight: 700; min-width: 0; }
+    .leader-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px; }
+    .leader-score { font-weight: 900; color: #e2e8f0; }
+    .player-avatar { width: 30px; height: 30px; min-width: 30px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: .7rem; font-weight: 950; color: white; border: 1px solid rgba(255,255,255,.2); }
+    .player-avatar.boys { background: linear-gradient(145deg,#398cff,#123b82); }
+    .player-avatar.girls { background: linear-gradient(145deg,#ff4fa3,#812052); }
+    .leader-medal { width: 20px; text-align: center; font-size: .9rem; }
+    .close-btn { margin-top: 12px; width: 100%; padding: 12px; border-radius: 10px; border: 0; background: linear-gradient(135deg,#287cf0,#1554bd); color: #fff; font-weight: 700; cursor: pointer; }
 
-    .pack-btn:hover,
-    .share-btn:hover {
-      transform: translateY(-2px);
-      border-color: #ffc857;
-    }
+    .board-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .tab-btn { padding: 10px 6px; border-radius: 10px; border: 1px solid rgba(255,255,255,.13); background: linear-gradient(145deg,#202d47,#131d31); color: var(--muted); font-weight: 800; font-size: .8rem; cursor: pointer; }
+    .tab-btn.active { background: linear-gradient(135deg,#a66b19,#e6a832); color: #fff; border-color: #ffd77b; }
+    .my-rank-box { background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .my-rank-top { display: flex; justify-content: space-between; align-items: center; font-size: .8rem; font-weight: 800; }
+    .rank-badge { background: rgba(59,130,246,.2); color: #93c5fd; padding: 2px 8px; border-radius: 999px; font-size: .7rem; }
+    .next-target { font-size: .75rem; color: #fbbf24; font-weight: 700; }
 
-    .status-msg {
-      font-size: .78rem;
-      color: #34d399;
-      min-height: 16px;
-      text-align: center;
-      line-height: 1.6;
-    }
+    .achievement-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
+    .achievement-item { text-align: center; padding: 10px 4px; border-radius: 10px; background: linear-gradient(145deg,#18243a,#0e1728); border: 1px solid rgba(255,255,255,.1); opacity: .48; transition: .2s; }
+    .achievement-item.unlocked { opacity: 1; border-color: rgba(255,200,87,.55); background: linear-gradient(145deg,#45351b,#1b2332); }
+    .achievement-icon { font-size: 1.3rem; display: block; margin-bottom: 4px; }
+    .achievement-name { font-size: .65rem; font-weight: 900; color: #fff; }
+    .achievement-desc { display: block; color: var(--muted); font-size: .55rem; margin-top: 2px; }
+    .achievement-status { color: #fbbf24; font-size: .55rem; font-weight: 800; margin-top: 3px; }
 
-    .vip-dialog {
-      max-height: 82dvh;
-      overflow-y: auto;
-    }
+    footer { margin-top: auto; padding-top: 10px; text-align: center; font-size: .7rem; color: var(--muted); }
+    footer a { color: var(--muted); text-decoration: none; margin: 0 4px; }
+    
+    .float-plus { position: absolute; font-weight: 900; font-size: 1.2rem; pointer-events: none; animation: floatUp .65s ease-out forwards; z-index: 10; }
+    @keyframes floatUp { 0% { opacity: 1; transform: translate(-50%,0) scale(.8); } 100% { opacity: 0; transform: translate(-50%,-60px) scale(1.2); } }
 
-    .vip-dialog h3 {
-      text-align: center;
-      color: #ffd16b;
-      margin: 0 0 6px;
-    }
+    .center-banner { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 15px; pointer-events: none; z-index: 999; opacity: 0; }
+    .center-banner.active { animation: bannerLifecycle 3.1s cubic-bezier(.22,1,.36,1) forwards; }
+    .banner-card { background: linear-gradient(135deg,rgba(24,34,54,.97),rgba(13,19,32,.99)); border: 2px solid var(--accent); border-radius: 16px; padding: 15px; text-align: center; box-shadow: 0 15px 40px rgba(0,0,0,.75); max-width: 350px; width: 100%; }
+    .banner-tag { font-size: .7rem; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: rgba(245,158,11,.2); color: #fbbf24; margin-bottom: 6px; display: inline-block; }
+    .banner-title { font-size: 1rem; font-weight: 900; margin: 0 0 4px; }
+    .banner-sub { font-size: .85rem; font-weight: 700; color: #fde68a; margin: 0; }
+    @keyframes bannerLifecycle { 0% { opacity: 0; transform: scale(.55); } 14% { opacity: 1; transform: scale(1.05); } 22% { transform: scale(1); } 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
 
-    .vip-dialog-desc {
-      color: var(--muted);
-      font-size: .78rem;
-      text-align: center;
-      margin: 0 0 14px;
-    }
-
-    .vip-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .vip-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 11px;
-      border-radius: 13px;
-      background: linear-gradient(100deg,#28243a,#111827);
-      border: 1px solid rgba(255,200,87,.18);
-    }
-
-    .vip-player-info {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .vip-rank {
-      width: 27px;
-      flex-shrink: 0;
-      text-align: center;
-      color: #ffd16b;
-      font-weight: 950;
-    }
-
-    .vip-player-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: .84rem;
-      font-weight: 900;
-    }
-
-    .vip-total {
-      flex-shrink: 0;
-      color: #ffd16b;
-      font-size: .84rem;
-      font-weight: 950;
-      direction: ltr;
-    }
-
-    .vip-empty {
-      padding: 20px 10px;
-      text-align: center;
-      color: var(--muted);
-      font-size: .84rem;
-      border: 1px dashed rgba(255,255,255,.15);
-      border-radius: 13px;
-    }
-
-    footer {
-      margin-top: auto;
-      padding-top: 10px;
-      text-align: center;
-      font-size: .76rem;
-      color: var(--muted);
-    }
-
-    footer a {
-      color: var(--muted);
-      text-decoration: none;
-      margin: 0 6px;
-    }
-
-    dialog {
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      background: var(--card);
-      color: var(--text);
-      max-width: 420px;
-      width: 92%;
-      padding: 16px;
-    }
-
-    dialog::backdrop { background: rgba(0,0,0,.7); }
-
-    .close-btn {
-      margin-top: 12px;
-      width: 100%;
-      padding: 13px;
-      border-radius: 13px;
-      border: 0;
-      background: linear-gradient(135deg,#287cf0,#1554bd);
-      color: #fff;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    button { -webkit-tap-highlight-color: transparent; }
-
-    button:focus-visible {
-      outline: 3px solid #ffc857;
-      outline-offset: 3px;
-    }
-
-    @media(max-width:380px) {
-      .character-btn {
-        width: 205px;
-        height: 205px;
-      }
-
-      .avatar-3d {
-        width: 188px;
-        height: 188px;
-      }
-
-      .header h1 { font-size: 1.25rem; }
-      .leader-name { max-width: 105px; }
-      .achievement-grid { gap: 5px; }
-      .achievement-item { padding: 10px 3px; }
-      .sound-btn { padding: 9px 8px; }
-      .share-btn { padding: 9px 10px; }
-
-      .header-actions {
-        gap: 6px;
-      }
-
-      .header-actions button {
-        padding: 10px 9px;
-        font-size: .72rem;
-      }
-    }
-
-    @media(prefers-reduced-motion:reduce) {
-      *,*::before,*::after {
-        animation-duration: .01ms !important;
-        transition-duration: .01ms !important;
-      }
-    }
   </style>
 </head>
 
@@ -1001,20 +299,12 @@
         <span id="liveStatus">مباشر • متصل</span>
       </div>
       <h1>🔥 POP BATTLE</h1>
-      <p>الشباب ضد البنات • اختر فريقك واضغط بأسرع ما عندك</p>
+      <p>الشباب ضد البنات • اختر فريقك واضغط</p>
 
       <div class="header-actions">
-        <button class="vip-btn" type="button" onclick="openVipList()">
-          👑 قائمة VIP
-        </button>
-
-        <button class="board-btn" type="button" onclick="openLeaderboard()">
-          🏆 المتصدرون
-        </button>
-
-        <button class="achievements-btn" type="button" onclick="openAchievements()">
-          🏅 الإنجازات
-        </button>
+        <button class="vip-btn" type="button" onclick="openVipList()">👑 VIP</button>
+        <button class="board-btn" type="button" onclick="openLeaderboard()">🏆 المتصدرون</button>
+        <button class="achievements-btn" type="button" onclick="openAchievements()">🏅 الإنجازات</button>
       </div>
     </div>
 
@@ -1036,220 +326,100 @@
 
     <section class="advantage-card">
       <div class="section-heading">
-        <span>⚔️ مؤشر تفوق الفريق</span>
+        <span>⚔️ مؤشر التفوق</span>
         <span class="section-kicker">تحديث مباشر</span>
       </div>
-
       <div class="advantage-result">
         <div class="advantage-team" id="leadingTeam">بانتظار النتائج</div>
         <div class="advantage-difference" id="teamDifference">ستظهر الأفضلية عند بدء الضغط</div>
       </div>
-
       <div class="advantage-percentages">
-        <div class="percentage-item boys">
-          <span>💙 الشباب</span>
-          <span id="boysPercent">50%</span>
-        </div>
-        <div class="percentage-item girls">
-          <span>💗 البنات</span>
-          <span id="girlsPercent">50%</span>
-        </div>
+        <div class="percentage-item boys"><span>💙</span><span id="boysPercent">50%</span></div>
+        <div class="percentage-item girls"><span>💗</span><span id="girlsPercent">50%</span></div>
       </div>
     </section>
 
     <div class="selector">
-      <button class="pick-btn boys active" id="pickBoys" onclick="selectTeam('boys')">💙 فريق الشباب</button>
-      <button class="pick-btn girls" id="pickGirls" onclick="selectTeam('girls')">💗 فريق البنات</button>
+      <button class="pick-btn boys active" id="pickBoys" onclick="selectTeam('boys')">💙 الشباب</button>
+      <button class="pick-btn girls" id="pickGirls" onclick="selectTeam('girls')">💗 البنات</button>
     </div>
 
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <model-viewer
-          id="boyModel"
-          class="avatar-3d boy-idle"
-          src="./mannequin-man.glb"
-          alt="شخصية ثلاثية الأبعاد لفريق الشباب"
-          camera-target="0m 0.95m 0m"
-          camera-orbit="0deg 75deg 3.35m"
-          field-of-view="36deg"
-          shadow-intensity="1"
-          exposure="1.15"
-          environment-image="neutral"
-          interaction-prompt="none"
-          animation-name="Idle"
-          animation-crossfade-duration="250"
-          autoplay
-          loading="eager"
-          disable-zoom
-          disable-pan>
-        </model-viewer>
-
-        <model-viewer
-          id="girlModel"
-          class="avatar-3d girl-idle"
-          src="./mannequin-woman.glb"
-          alt="شخصية ثلاثية الأبعاد لفريق البنات"
-          camera-target="0m 0.95m 0m"
-          camera-orbit="0deg 75deg 3.35m"
-          field-of-view="36deg"
-          shadow-intensity="1"
-          exposure="1.15"
-          environment-image="neutral"
-          interaction-prompt="none"
-          animation-name="Idle"
-          animation-crossfade-duration="250"
-          autoplay
-          loading="eager"
-          disable-zoom
-          disable-pan
-          hidden>
-        </model-viewer>
+        <model-viewer id="boyModel" class="avatar-3d" src="./mannequin-man.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan></model-viewer>
+        <model-viewer id="girlModel" class="avatar-3d" src="./mannequin-woman.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden></model-viewer>
       </button>
 
-      <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص لدعم الشباب!</div>
+      <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص!</div>
 
       <div class="stats-row">
-        <div class="my-stats">ضغطاتك المحفوظة: <span id="myClicks">0</span></div>
-        <button class="sound-btn" id="soundToggleBtn" type="button" onclick="togglePopSound()" aria-label="إيقاف صوت الضغط">🔊 الصوت يعمل</button>
-        <button class="share-btn" onclick="shareBattle()">📤 مشاركة التحدي</button>
+        <div class="my-stats">ضغطاتك: <span id="myClicks">0</span></div>
+        <button class="sound-btn" id="soundToggleBtn" type="button" onclick="togglePopSound()">🔊 الصوت</button>
+        <button class="share-btn" onclick="shareBattle()">📤 مشاركة</button>
       </div>
     </div>
 
     <div class="boost-card">
       <div class="boost-head">
-        <span>⚡ شحنة ضغط سريعة (Boost)</span>
-        <span class="boost-badge">معاينة تفاعلية</span>
+        <span>⚡ شحنة سريعة (Boost)</span>
+        <span class="boost-badge">تجريبي</span>
       </div>
 
-      <input
-        type="text"
-        id="buyerNameInput"
-        class="name-input"
-        maxlength="24"
-        placeholder="اسمك (اختياري) ليظهر في الترتيب وشعار الشحن..."
-      />
-
-      <p class="boost-desc">
-        أزرار الشحن هنا للتجربة فقط؛ لا يوجد دفع أو خصم أموال حقيقي.
-        عند التجربة سيظهر إشعار الشراء للجميع، ويُضاف إجمالي شحنك إلى قائمة VIP.
-      </p>
+      <input type="text" id="buyerNameInput" class="name-input" maxlength="24" placeholder="اسمك (اختياري)..." />
+      <p class="boost-desc">أزرار الشحن للتجربة فقط؛ لا يوجد دفع حقيقي. الإشعار سيظهر للجميع.</p>
 
       <div class="packs">
-        <button class="pack-btn" onclick="triggerBoost(10,5000)">
-          <strong>10 ريال</strong>
-          <small>+5,000 ضغطة</small>
-        </button>
-
-        <button class="pack-btn" onclick="triggerBoost(25,15000)">
-          <strong>25 ريال</strong>
-          <small>+15,000 ضغطة</small>
-        </button>
-
-        <button class="pack-btn" onclick="triggerBoost(50,35000)">
-          <strong>50 ريال</strong>
-          <small>+35,000 ضغطة</small>
-        </button>
+        <button class="pack-btn" onclick="triggerBoost(10,5000)"><strong>10 ريال</strong><small>+5,000</small></button>
+        <button class="pack-btn" onclick="triggerBoost(25,15000)"><strong>25 ريال</strong><small>+15,000</small></button>
+        <button class="pack-btn" onclick="triggerBoost(50,35000)"><strong>50 ريال</strong><small>+35,000</small></button>
       </div>
-
       <div class="status-msg" id="statusMsg"></div>
     </div>
 
     <footer>
-      <a href="#" onclick="openInfo('terms');return false;">الشروط والأحكام</a> |
-      <a href="#" onclick="openInfo('privacy');return false;">سياسة الخصوصية</a> |
-      <a href="#" onclick="openInfo('contact');return false;">تواصل معنا</a>
-
-      <div style="margin-top:8px;font-size:.68rem;color:#94a3b8;">
-        الشخصيات والحركات من
-        <a href="https://vinish.dev/free-3d-models/character-animations" target="_blank" rel="noopener noreferrer">vinish.dev</a>
-        — CC BY 4.0
-      </div>
+      <a href="#" onclick="openInfo('terms');return false;">الشروط</a> |
+      <a href="#" onclick="openInfo('privacy');return false;">الخصوصية</a> |
+      <a href="#" onclick="openInfo('contact');return false;">تواصل</a>
+      <div style="margin-top:5px;font-size:.6rem;color:#94a3b8;">شخصيات من vinish.dev — CC BY 4.0</div>
     </footer>
   </div>
 
   <dialog id="leaderboardDialog" class="vip-dialog">
     <div class="board-card">
-      <div class="section-heading">
-        <span>🏆 لوحة المتصدرين</span>
-        <span class="section-kicker">أفضل 10 لاعبين</span>
-      </div>
-
+      <div class="section-heading"><span>🏆 المتصدرون</span><span class="section-kicker">أفضل 10</span></div>
       <div class="board-tabs">
         <button class="tab-btn active" id="tabClicks" onclick="switchBoardTab('clicks')">🏆 الأكثر ضغطاً</button>
         <button class="tab-btn" id="tabBoosts" onclick="switchBoardTab('boosts')">⚡ الأكثر شحناً</button>
       </div>
-
       <div class="my-rank-box">
-        <div class="my-rank-top">
-          <span id="myRankLabel">ترتيبك الحالي: --</span>
-          <span class="rank-badge" id="myScoreBadge">0</span>
-        </div>
+        <div class="my-rank-top"><span id="myRankLabel">ترتيبك: --</span><span class="rank-badge" id="myScoreBadge">0</span></div>
         <div class="next-target" id="nextRankTarget">ابدأ الضغط لتسجيل ترتيبك</div>
       </div>
-
       <div class="leader-list" id="leaderList"></div>
     </div>
-
-    <button class="close-btn" type="button"
-      onclick="document.getElementById('leaderboardDialog').close()">
-      إغلاق
-    </button>
+    <button class="close-btn" type="button" onclick="document.getElementById('leaderboardDialog').close()">إغلاق</button>
   </dialog>
 
   <dialog id="achievementsDialog" class="vip-dialog">
     <section class="achievements-card">
-      <div class="section-heading">
-        <span>🏅 إنجازاتك</span>
-        <span class="section-kicker">تُحدّث تلقائياً</span>
-      </div>
-
+      <div class="section-heading"><span>🏅 إنجازاتك</span><span class="section-kicker">تلقائي</span></div>
       <div class="achievement-grid">
-        <div class="achievement-item" id="achievement100">
-          <span class="achievement-icon">🥉</span>
-          <div class="achievement-name">بداية البطل</div>
-          <span class="achievement-desc">100 ضغطة</span>
-          <div class="achievement-status" id="achievement100Status">مقفل</div>
-        </div>
-
-        <div class="achievement-item" id="achievement1000">
-          <span class="achievement-icon">🥇</span>
-          <div class="achievement-name">أسطورة الضغط</div>
-          <span class="achievement-desc">1,000 ضغطة</span>
-          <div class="achievement-status" id="achievement1000Status">مقفل</div>
-        </div>
-
-        <div class="achievement-item" id="achievementTop">
-          <span class="achievement-icon">👑</span>
-          <div class="achievement-name">الأكثر نشاطاً</div>
-          <span class="achievement-desc">المركز الأول</span>
-          <div class="achievement-status" id="achievementTopStatus">مقفل</div>
-        </div>
+        <div class="achievement-item" id="achievement100"><span class="achievement-icon">🥉</span><div class="achievement-name">بداية البطل</div><span class="achievement-desc">100 ضغطة</span><div class="achievement-status" id="achievement100Status">مقفل</div></div>
+        <div class="achievement-item" id="achievement1000"><span class="achievement-icon">🥇</span><div class="achievement-name">أسطورة</div><span class="achievement-desc">1,000 ضغطة</span><div class="achievement-status" id="achievement1000Status">مقفل</div></div>
+        <div class="achievement-item" id="achievementTop"><span class="achievement-icon">👑</span><div class="achievement-name">الأكثر نشاطاً</div><span class="achievement-desc">المركز الأول</span><div class="achievement-status" id="achievementTopStatus">مقفل</div></div>
       </div>
     </section>
-
-    <button class="close-btn" type="button"
-      onclick="document.getElementById('achievementsDialog').close()">
-      إغلاق
-    </button>
+    <button class="close-btn" type="button" onclick="document.getElementById('achievementsDialog').close()">إغلاق</button>
   </dialog>
 
   <dialog id="vipDialog" class="vip-dialog">
-    <h3>👑 قائمة كبار الشاحنين VIP</h3>
-    <p class="vip-dialog-desc">
-      الترتيب حسب إجمالي مبالغ الشحن المسجلة لكل لاعب
-    </p>
-
-    <div class="vip-list" id="vipList">
-      <div class="vip-empty">جارٍ تحميل قائمة VIP...</div>
-    </div>
-
-    <button class="close-btn" type="button"
-      onclick="document.getElementById('vipDialog').close()">
-      إغلاق
-    </button>
+    <h3>👑 كبار الشاحنين VIP</h3>
+    <p class="vip-dialog-desc">الترتيب حسب إجمالي الشحن</p>
+    <div class="vip-list" id="vipList"><div class="vip-empty">جارٍ التحميل...</div></div>
+    <button class="close-btn" type="button" onclick="document.getElementById('vipDialog').close()">إغلاق</button>
   </dialog>
 
-  <dialog id="infoDialog">
+  <dialog id="infoDialog" class="vip-dialog">
     <h3 id="dialogTitle" style="margin-top:0;"></h3>
     <p id="dialogBody" style="font-size:.88rem;line-height:1.6;color:#cbd5e1;"></p>
     <button class="close-btn" onclick="document.getElementById('infoDialog').close()">إغلاق</button>
@@ -1261,15 +431,10 @@
 
     const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-    // تقليل حجم الدفعة والوقت لمنع أخطاء Rate Limit
     const CLICK_FUNCTION_NAME = 'hyper-worker';
     const MAX_CLICK_BATCH = 10; 
 
-    const BOOST_PACKS = Object.freeze({
-      10: 5000,
-      25: 15000,
-      50: 35000
-    });
+    const BOOST_PACKS = Object.freeze({ 10: 5000, 25: 15000, 50: 35000 });
 
     function getOrCreatePlayerId() {
       let id = localStorage.getItem('pop_player_id');
@@ -1284,26 +449,16 @@
     const savedTeam = localStorage.getItem('pop_team') || 'boys';
     const savedClicks = parseInt(localStorage.getItem('pop_my_clicks') || '0',10);
     const savedBuyerName = localStorage.getItem('pop_buyer_name') || '';
-    
     const savedPendingBoys = parseInt(localStorage.getItem('pop_pending_boys') || '0', 10);
     const savedPendingGirls = parseInt(localStorage.getItem('pop_pending_girls') || '0', 10);
 
     let state = {
-      team: savedTeam,
-      serverBoys: 0,
-      serverGirls: 0,
+      team: savedTeam, serverBoys: 0, serverGirls: 0,
       pendingBoys: isNaN(savedPendingBoys) ? 0 : savedPendingBoys,
       pendingGirls: isNaN(savedPendingGirls) ? 0 : savedPendingGirls,
-      myClicks: isNaN(savedClicks) ? 0 : savedClicks,
-      myBoosts: 0,
-      loaded: false,
-      lastTapTime: 0,
-      isSyncing: false,
-      boardTab: 'clicks',
-      players: [],
-      purchases: [],
-      vipPlayers: [],
-      top10EntranceShown: false
+      myClicks: isNaN(savedClicks) ? 0 : savedClicks, myBoosts: 0,
+      loaded: false, lastTapTime: 0, isSyncing: false, boardTab: 'clicks',
+      players: [], purchases: [], vipPlayers: [], top10EntranceShown: false
     };
 
     let soundEnabled = localStorage.getItem('pop_sound_enabled') !== 'false';
@@ -1329,7 +484,7 @@
     function getAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) throw new Error('AudioContext غير مدعوم في هذا المتصفح');
+        if (!AudioContextClass) throw new Error('AudioContext غير مدعوم');
         audioCtx = new AudioContextClass();
       }
       return audioCtx;
@@ -1340,36 +495,26 @@
       try {
         const ctx = getAudioContext();
         if (ctx.state === 'suspended') {
-          ctx.resume().catch(error => console.warn('تعذر تفعيل الصوت:',error));
+          ctx.resume().catch(e => console.warn(e));
         }
-      } catch (error) {
-        console.warn('تعذر تهيئة الصوت:',error);
-      }
+      } catch (error) { console.warn('تعذر تهيئة الصوت:',error); }
     }
 
     function runWhenAudioReady(callback) {
       if (!soundEnabled) return;
       try {
         const ctx = getAudioContext();
-        if (ctx.state === 'running') {
-          callback(ctx);
-          return;
-        }
+        if (ctx.state === 'running') { callback(ctx); return; }
         if (ctx.state === 'suspended') {
-          ctx.resume().then(() => {
-            if (soundEnabled && ctx.state === 'running') callback(ctx);
-          }).catch(error => console.warn('تعذر استئناف الصوت:',error));
+          ctx.resume().then(() => { if (soundEnabled && ctx.state === 'running') callback(ctx); }).catch(e => console.warn(e));
         }
-      } catch (error) {
-        console.warn('تعذر تشغيل الصوت:',error);
-      }
+      } catch (error) { console.warn('تعذر تشغيل الصوت:',error); }
     }
 
     function updateSoundButton() {
       const button = document.getElementById('soundToggleBtn');
-      button.textContent = soundEnabled ? '🔊 الصوت يعمل' : '🔇 الصوت مغلق';
+      button.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
       button.classList.toggle('muted',!soundEnabled);
-      button.setAttribute('aria-label', soundEnabled ? 'إيقاف صوت الضغط' : 'تشغيل صوت الضغط');
     }
 
     function togglePopSound() {
@@ -1391,32 +536,8 @@
         oscGain.gain.setValueAtTime(.0001,now);
         oscGain.gain.exponentialRampToValueAtTime(.19,now + .008);
         oscGain.gain.exponentialRampToValueAtTime(.0001,now + .105);
-        osc.connect(oscGain);
-        oscGain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + .11);
-
-        const bufferSize = Math.floor(ctx.sampleRate * .035);
-        const buffer = ctx.createBuffer(1,bufferSize,ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-        }
-        const noise = ctx.createBufferSource();
-        const filter = ctx.createBiquadFilter();
-        const noiseGain = ctx.createGain();
-        noise.buffer = buffer;
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(1800,now);
-        filter.frequency.exponentialRampToValueAtTime(350,now + .035);
-        noiseGain.gain.setValueAtTime(.0001,now);
-        noiseGain.gain.exponentialRampToValueAtTime(.07,now + .003);
-        noiseGain.gain.exponentialRampToValueAtTime(.0001,now + .035);
-        noise.connect(filter);
-        filter.connect(noiseGain);
-        noiseGain.connect(ctx.destination);
-        noise.start(now);
-        noise.stop(now + .04);
+        osc.connect(oscGain); oscGain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + .11);
       });
     }
 
@@ -1425,18 +546,12 @@
       runWhenAudioReady(ctx => {
         const notes = team === 'boys' ? [392,523.25,659.25,783.99] : [440,554.37,659.25,880];
         notes.forEach((freq,idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
           const startAt = ctx.currentTime + idx * .075;
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq,startAt);
-          gain.gain.setValueAtTime(.001,startAt);
-          gain.gain.linearRampToValueAtTime(.11,startAt + .02);
-          gain.gain.exponentialRampToValueAtTime(.001,startAt + .16);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(startAt);
-          osc.stop(startAt + .17);
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq,startAt);
+          gain.gain.setValueAtTime(.001,startAt); gain.gain.linearRampToValueAtTime(.11,startAt + .02); gain.gain.exponentialRampToValueAtTime(.001,startAt + .16);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(startAt); osc.stop(startAt + .17);
         });
       });
     }
@@ -1446,18 +561,12 @@
       runWhenAudioReady(ctx => {
         const chord = [523.25,659.25,783.99,1046.5];
         chord.forEach((freq,idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
+          const osc = ctx.createOscillator(); const gain = ctx.createGain();
           const startAt = ctx.currentTime + idx * .08;
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(freq,startAt);
-          gain.gain.setValueAtTime(.001,startAt);
-          gain.gain.linearRampToValueAtTime(.065,startAt + .025);
-          gain.gain.exponentialRampToValueAtTime(.001,startAt + .24);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(startAt);
-          osc.stop(startAt + .25);
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq,startAt);
+          gain.gain.setValueAtTime(.001,startAt); gain.gain.linearRampToValueAtTime(.065,startAt + .025); gain.gain.exponentialRampToValueAtTime(.001,startAt + .24);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(startAt); osc.stop(startAt + .25);
         });
       });
     }
@@ -1473,16 +582,11 @@
       card.classList.add(options.team === 'boys' ? 'boys-theme' : 'girls-theme');
       if (options.isVip) card.classList.add('vip-top10');
 
-      tag.textContent = options.tagText;
-      title.textContent = options.titleText;
-      sub.textContent = options.subText;
+      tag.textContent = options.tagText; title.textContent = options.titleText; sub.textContent = options.subText;
 
-      banner.classList.remove('active');
-      void banner.offsetWidth;
-      banner.classList.add('active');
+      banner.classList.remove('active'); void banner.offsetWidth; banner.classList.add('active');
 
-      if (options.soundType === 'vip') playTop10VipSound();
-      else playBoostEntranceSound(options.team);
+      if (options.soundType === 'vip') playTop10VipSound(); else playBoostEntranceSound(options.team);
 
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => banner.classList.remove('active'),3150);
@@ -1491,188 +595,93 @@
     function showCenterBoostBanner(buyerName,team,priceSar,clicksBonus) {
       const displayName = buyerName && buyerName.trim() ? buyerName.trim() : 'بطل التحدي';
       const teamLabel = team === 'boys' ? '💙 فريق الشباب' : '💗 فريق البنات';
-
-      animateCenterBanner({
-        team,
-        isVip: false,
-        tagText: '🛍️ عملية شراء جديدة',
-        titleText: `${displayName} اشترى باقة بقيمة ${Number(priceSar).toLocaleString('en-US')} ريال`,
-        subText: `${teamLabel} • +${Number(clicksBonus).toLocaleString('en-US')} نقطة شحن`,
-        soundType: 'boost'
-      });
+      animateCenterBanner({ team, isVip: false, tagText: '🛍️ عملية شراء جديدة', titleText: `${displayName} اشترى باقة ${Number(priceSar)} ريال`, subText: `${teamLabel} • +${Number(clicksBonus).toLocaleString('en-US')}`, soundType: 'boost' });
     }
 
     function checkTop10EntranceBanner() {
       if (state.top10EntranceShown) return;
       const totals = new Map();
       for (const purchase of state.purchases) {
-        const id = purchase.player_id;
-        if (!id) continue;
-        const existing = totals.get(id) || { player_id: id, player_name: purchase.player_name || 'بطل التحدي', team: purchase.team || 'boys', boost_points: 0 };
+        const id = purchase.player_id; if (!id) continue;
+        const existing = totals.get(id) || { player_id: id, player_name: purchase.player_name, team: purchase.team, boost_points: 0 };
         existing.boost_points += Number(purchase.boost_points) || 0;
         if (purchase.created_at && (!existing.latestDate || purchase.created_at > existing.latestDate)) {
-          existing.player_name = purchase.player_name || existing.player_name;
-          existing.team = purchase.team || existing.team;
-          existing.latestDate = purchase.created_at;
+          existing.player_name = purchase.player_name || existing.player_name; existing.team = purchase.team || existing.team; existing.latestDate = purchase.created_at;
         }
         totals.set(id,existing);
       }
-
       const sortedBoosters = Array.from(totals.values()).sort((a,b) => b.boost_points - a.boost_points).slice(0,10);
-      const rankIdx = sortedBoosters.findIndex(p => p.player_id === playerId);
-      if (rankIdx === -1) return;
-
+      const rankIdx = sortedBoosters.findIndex(p => p.player_id === playerId); if (rankIdx === -1) return;
       state.top10EntranceShown = true;
       const entry = sortedBoosters[rankIdx];
-      const displayName = buyerInput.value.trim() || entry.player_name || 'بطل التحدي';
-
-      animateCenterBanner({
-        team: entry.team,
-        isVip: true,
-        tagText: `👑 دخولية أكثر 10 شحناً • المركز #${rankIdx + 1}`,
-        titleText: `أهلاً ${displayName} في التحدي!`,
-        subText: `رصيد شحنك: ${entry.boost_points.toLocaleString('en-US')} نقطة شحن`,
-        soundType: 'vip'
-      });
+      animateCenterBanner({ team: entry.team, isVip: true, tagText: `👑 دخولية VIP • #${rankIdx + 1}`, titleText: `أهلاً ${buyerInput.value.trim() || entry.player_name}!`, subText: `رصيدك: ${entry.boost_points.toLocaleString('en-US')}`, soundType: 'vip' });
     }
-
-    function setMouthOpen(isOpen) {}
 
     function resetModelAnimation(model) {
       if (!model) return;
-      model.dataset.pendingDance = '0';
-      model.dataset.returnToIdle = '0';
-      model.dataset.activeDance = '';
+      model.dataset.pendingDance = '0'; model.dataset.returnToIdle = '0'; model.dataset.activeDance = '';
       if (!model.loaded || !model.availableAnimations.length) return;
-      
       const clips = model.availableAnimations;
       const idleClip = clips.find(name => /^idle$/i.test(name)) || clips.find(name => /idle/i.test(name));
-      if (!idleClip) {
-        model.pause();
-        return;
-      }
-      try {
-        model.pause();
-        model.animationName = idleClip;
-        model.currentTime = 0;
-        model.play();
-      } catch (error) {
-        console.warn('تعذر إعادة الشخصية لوضع الوقوف:',error);
-      }
+      if (!idleClip) { model.pause(); return; }
+      try { model.pause(); model.animationName = idleClip; model.currentTime = 0; model.play(); } catch (e) {}
     }
 
     function playModelDance(model) {
       if (!model) return;
-      if (!model.loaded) {
-        model.dataset.pendingDance = '1';
-        return;
-      }
+      if (!model.loaded) { model.dataset.pendingDance = '1'; return; }
       const clips = model.availableAnimations || [];
       const danceClip = clips.find(name => /^dance$/i.test(name)) || clips.find(name => /dance/i.test(name)) || clips.find(name => /cheer|clapping/i.test(name));
-      
-      if (!danceClip) {
-        console.warn('لا توجد حركة Dance داخل هذا المجسم:',clips);
-        return;
-      }
+      if (!danceClip) return;
       try {
         if (model.dataset.activeDance === danceClip && model.animationName === danceClip) return;
-        model.pause();
-        model.dataset.returnToIdle = '0';
-        model.dataset.activeDance = danceClip;
-        model.animationName = danceClip;
-        model.currentTime = 0;
-        model.play();
-      } catch (error) {
-        console.warn('تعذر تشغيل حركة الرقص ثلاثية الأبعاد:',error);
-      }
+        model.pause(); model.dataset.returnToIdle = '0'; model.dataset.activeDance = danceClip; model.animationName = danceClip; model.currentTime = 0; model.play();
+      } catch (e) {}
     }
 
     ['boyModel','girlModel'].forEach(id => {
       const model = document.getElementById(id);
       model.addEventListener('load',() => {
         model.dataset.modelLoaded = '1';
-        if (model.dataset.pendingDance === '1') {
-          model.dataset.pendingDance = '0';
-          playModelDance(model);
-        } else {
-          resetModelAnimation(model);
-        }
+        if (model.dataset.pendingDance === '1') { model.dataset.pendingDance = '0'; playModelDance(model); } else { resetModelAnimation(model); }
       });
-
       model.addEventListener('error',() => {
         const fallback = model.dataset.fallbackSrc;
         if (fallback && !model.dataset.fallbackTried) {
-          model.dataset.fallbackTried = '1';
-          model.removeAttribute('animation-name');
-          model.removeAttribute('autoplay');
-          model.removeAttribute('animation-crossfade-duration');
-          model.src = fallback;
-          console.warn('تم التحويل إلى المجسم الاحتياطي:',model.id);
-          return;
+          model.dataset.fallbackTried = '1'; model.removeAttribute('animation-name'); model.removeAttribute('autoplay'); model.removeAttribute('animation-crossfade-duration'); model.src = fallback; return;
         }
-        console.error('تعذر تحميل المجسم ثلاثي الأبعاد:',model.id,model.src);
       });
-
       model.addEventListener('finished',() => {
-        if (model.dataset.returnToIdle === '1') {
-          model.dataset.returnToIdle = '0';
-          resetModelAnimation(model);
-        }
+        if (model.dataset.returnToIdle === '1') { model.dataset.returnToIdle = '0'; resetModelAnimation(model); }
       });
     });
 
     function selectTeam(team) {
       if (team !== 'boys' && team !== 'girls') return;
-      state.team = team;
-      localStorage.setItem('pop_team',team);
-
-      const pickBoys = document.getElementById('pickBoys');
-      const pickGirls = document.getElementById('pickGirls');
-      const popBtn = document.getElementById('popBtn');
-      const popHint = document.getElementById('popHint');
-      const boyModel = document.getElementById('boyModel');
-      const girlModel = document.getElementById('girlModel');
-
-      setMouthOpen(false);
-      resetModelAnimation(boyModel);
-      resetModelAnimation(girlModel);
-
+      state.team = team; localStorage.setItem('pop_team',team);
+      const pickBoys = document.getElementById('pickBoys'); const pickGirls = document.getElementById('pickGirls');
+      const popBtn = document.getElementById('popBtn'); const popHint = document.getElementById('popHint');
+      const boyModel = document.getElementById('boyModel'); const girlModel = document.getElementById('girlModel');
+      resetModelAnimation(boyModel); resetModelAnimation(girlModel);
       if (team === 'boys') {
-        pickBoys.classList.add('active');
-        pickGirls.classList.remove('active');
-        popBtn.classList.remove('girls-mode');
-        boyModel.hidden = false;
-        girlModel.hidden = true;
-        popHint.textContent = 'اضغط على الولد وخله يرقص لدعم الشباب!';
-        popHint.classList.remove('girls-text');
+        pickBoys.classList.add('active'); pickGirls.classList.remove('active'); popBtn.classList.remove('girls-mode');
+        boyModel.hidden = false; girlModel.hidden = true; popHint.textContent = 'اضغط على الولد وخله يرقص!'; popHint.classList.remove('girls-text');
       } else {
-        pickGirls.classList.add('active');
-        pickBoys.classList.remove('active');
-        popBtn.classList.add('girls-mode');
-        boyModel.hidden = true;
-        girlModel.hidden = false;
-        popHint.textContent = 'اضغطي على البنت وخليها ترقص لدعم البنات!';
-        popHint.classList.add('girls-text');
+        pickGirls.classList.add('active'); pickBoys.classList.remove('active'); popBtn.classList.add('girls-mode');
+        boyModel.hidden = true; girlModel.hidden = false; popHint.textContent = 'اضغطي على البنت وخليها ترقص!'; popHint.classList.add('girls-text');
       }
       render();
     }
 
     function spawnPlusOne(e) {
-      const popBtn = document.getElementById('popBtn');
-      const rect = popBtn.getBoundingClientRect();
-      const plus = document.createElement('div');
-      plus.className = 'float-plus';
-      plus.textContent = '+1';
+      const popBtn = document.getElementById('popBtn'); const rect = popBtn.getBoundingClientRect();
+      const plus = document.createElement('div'); plus.className = 'float-plus'; plus.textContent = '+1';
       plus.style.color = state.team === 'boys' ? '#60a5fa' : '#f472b6';
-      
       const hasPointerPosition = Number.isFinite(e.clientX) && Number.isFinite(e.clientY) && (e.clientX !== 0 || e.clientY !== 0);
       const x = hasPointerPosition ? e.clientX - rect.left : rect.width / 2;
       const y = hasPointerPosition ? e.clientY - rect.top : rect.height / 2;
-
-      plus.style.left = x + 'px';
-      plus.style.top = y + 'px';
-      popBtn.appendChild(plus);
-      setTimeout(() => plus.remove(),650);
+      plus.style.left = x + 'px'; plus.style.top = y + 'px';
+      popBtn.appendChild(plus); setTimeout(() => plus.remove(),650);
     }
 
     function switchBoardTab(tab) {
@@ -1683,136 +692,64 @@
     }
 
     function getMergedPlayers() {
-      const isBoost = state.boardTab === 'boosts';
-      const currentName = buyerInput.value.trim() || 'بطل التحدي';
-      const map = new Map();
-
+      const isBoost = state.boardTab === 'boosts'; const currentName = buyerInput.value.trim() || 'بطل التحدي'; const map = new Map();
       if (isBoost) {
         for (const purchase of state.purchases) {
-          const id = purchase.player_id;
-          if (!id) continue;
-          const existing = map.get(id) || { player_id: id, player_name: purchase.player_name || 'بطل التحدي', team: purchase.team || 'boys', score: 0, isMe: id === playerId };
+          const id = purchase.player_id; if (!id) continue;
+          const existing = map.get(id) || { player_id: id, player_name: purchase.player_name, team: purchase.team, score: 0, isMe: id === playerId };
           existing.score += Number(purchase.boost_points) || 0;
-          if (purchase.created_at && (!existing.latestDate || purchase.created_at > existing.latestDate)) {
-            existing.player_name = purchase.player_name || existing.player_name;
-            existing.team = purchase.team || existing.team;
-            existing.latestDate = purchase.created_at;
-          }
           map.set(id,existing);
         }
         const myEntry = map.get(playerId);
-        if (myEntry) {
-          myEntry.isMe = true;
-          myEntry.player_name = currentName;
-          myEntry.team = state.team;
-        }
+        if (myEntry) { myEntry.isMe = true; myEntry.player_name = currentName; myEntry.team = state.team; }
       } else {
-        for (const p of state.players) {
-          const isMe = p.player_id === playerId;
-          map.set(p.player_id,{
-            player_id: p.player_id,
-            player_name: p.player_name || 'بطل التحدي',
-            team: p.team || 'boys',
-            score: Number(p.clicks) || 0,
-            isMe
-          });
-        }
-        const existingMe = map.get(playerId);
-        const myLiveVal = Math.max(state.myClicks, Number(existingMe?.score) || 0);
-        
-        map.set(playerId,{
-          player_id: playerId,
-          player_name: currentName,
-          team: state.team,
-          score: myLiveVal,
-          isMe: true
-        });
+        for (const p of state.players) { map.set(p.player_id,{ player_id: p.player_id, player_name: p.player_name, team: p.team, score: Number(p.clicks) || 0, isMe: p.player_id === playerId }); }
+        const existingMe = map.get(playerId); const myLiveVal = Math.max(state.myClicks, Number(existingMe?.score) || 0);
+        map.set(playerId,{ player_id: playerId, player_name: currentName, team: state.team, score: myLiveVal, isMe: true });
       }
-
       return Array.from(map.values()).filter(item => item.score > 0 || item.isMe).sort((a,b) => b.score - a.score);
     }
 
     function getPlayerInitials(name) {
-      const cleanName = String(name || 'بطل التحدي').trim();
-      const parts = cleanName.split(/\s+/).filter(Boolean);
-      if (parts.length > 1) {
-        return (Array.from(parts[0])[0] || '') + (Array.from(parts[1])[0] || '');
-      }
+      const cleanName = String(name || 'بطل').trim(); const parts = cleanName.split(/\s+/).filter(Boolean);
+      if (parts.length > 1) return (Array.from(parts[0])[0] || '') + (Array.from(parts[1])[0] || '');
       return Array.from(cleanName).slice(0,2).join('');
     }
 
     function createPlayerAvatar(player) {
       const avatar = document.createElement('span');
       avatar.className = `player-avatar ${player.team === 'girls' ? 'girls' : 'boys'}`;
-      avatar.textContent = getPlayerInitials(player.player_name);
-      avatar.setAttribute('aria-label','الصورة الرمزية للاعب');
-      return avatar;
+      avatar.textContent = getPlayerInitials(player.player_name); return avatar;
     }
 
     function renderLeaderboard() {
-      const isBoost = state.boardTab === 'boosts';
-      const unitLabel = isBoost ? 'نقطة شحن' : 'ضغطة';
-      const sorted = getMergedPlayers();
-      const myIndex = sorted.findIndex(p => p.isMe);
-      const myEntry = myIndex >= 0 ? sorted[myIndex] : null;
-
-      const myRankLabel = document.getElementById('myRankLabel');
-      const myScoreBadge = document.getElementById('myScoreBadge');
-      const nextRankTarget = document.getElementById('nextRankTarget');
+      const isBoost = state.boardTab === 'boosts'; const unitLabel = isBoost ? 'نقطة' : 'ضغطة'; const sorted = getMergedPlayers();
+      const myIndex = sorted.findIndex(p => p.isMe); const myEntry = myIndex >= 0 ? sorted[myIndex] : null;
+      const myRankLabel = document.getElementById('myRankLabel'); const myScoreBadge = document.getElementById('myScoreBadge'); const nextRankTarget = document.getElementById('nextRankTarget');
 
       if (!myEntry || myEntry.score === 0) {
-        myRankLabel.textContent = 'ترتيبك الحالي: غير مصنف بعد';
-        myScoreBadge.textContent = `0 ${unitLabel}`;
-        nextRankTarget.textContent = isBoost ? 'سجّل عملية شحن تجريبية للظهور في ترتيب الشحن' : 'اضغط الآن لتسجيل ترتيبك ومنافسة المراكز';
+        myRankLabel.textContent = 'ترتيبك: غير مصنف'; myScoreBadge.textContent = `0 ${unitLabel}`; nextRankTarget.textContent = isBoost ? 'سجّل شحنة للظهور' : 'اضغط لتسجيل ترتيبك';
       } else {
-        const rankNum = myIndex + 1;
-        myRankLabel.textContent = `ترتيبك الحالي: #${rankNum} من ${sorted.length}`;
-        myScoreBadge.textContent = `${myEntry.score.toLocaleString('en-US')} ${unitLabel}`;
-
-        if (rankNum === 1) {
-          nextRankTarget.textContent = '👑 أنت في المركز الأول! حافظ على الصدارة';
-        } else {
-          const aboveEntry = sorted[myIndex - 1];
-          const diff = Math.max(1,aboveEntry.score - myEntry.score + 1);
-          nextRankTarget.textContent = `باقي لك ${diff.toLocaleString('en-US')} ${unitLabel} لتصعد للمركز #${rankNum - 1} (${aboveEntry.player_name})`;
+        const rankNum = myIndex + 1; myRankLabel.textContent = `ترتيبك: #${rankNum} من ${sorted.length}`; myScoreBadge.textContent = `${myEntry.score.toLocaleString('en-US')} ${unitLabel}`;
+        if (rankNum === 1) { nextRankTarget.textContent = '👑 أنت الأول!'; } else {
+          const aboveEntry = sorted[myIndex - 1]; const diff = Math.max(1,aboveEntry.score - myEntry.score + 1);
+          nextRankTarget.textContent = `باقي لك ${diff.toLocaleString('en-US')} ${unitLabel} لتصعد #${rankNum - 1}`;
         }
       }
 
-      const listEl = document.getElementById('leaderList');
-      const topList = sorted.filter(p => p.score > 0).slice(0,10);
-
-      if (topList.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'leader-row';
-        empty.textContent = 'لا توجد أرقام مسجلة بعد — كن أول المتصدرين!';
-        listEl.replaceChildren(empty);
-        renderAchievements(sorted);
-        return;
-      }
-
-      const medals = ['🥇','🥈','🥉'];
-      listEl.replaceChildren();
-
+      const listEl = document.getElementById('leaderList'); const topList = sorted.filter(p => p.score > 0).slice(0,10);
+      if (topList.length === 0) { listEl.innerHTML = '<div style="text-align:center;padding:10px;color:#a6b2c9">لا توجد أرقام بعد</div>'; renderAchievements(sorted); return; }
+      
+      listEl.replaceChildren(); const medals = ['🥇','🥈','🥉'];
       topList.forEach((item,idx) => {
-        const row = document.createElement('div');
-        row.className = `leader-row${item.isMe ? ' is-me' : ''}`;
-        const left = document.createElement('div');
-        left.className = 'leader-left';
-        const rank = document.createElement('span');
-        rank.className = 'leader-medal';
-        rank.textContent = medals[idx] || `#${idx + 1}`;
+        const row = document.createElement('div'); row.className = `leader-row${item.isMe ? ' is-me' : ''}`;
+        const left = document.createElement('div'); left.className = 'leader-left';
+        const rank = document.createElement('span'); rank.className = 'leader-medal'; rank.textContent = medals[idx] || `#${idx + 1}`;
         const avatar = createPlayerAvatar(item);
-        const playerName = document.createElement('span');
-        playerName.className = 'leader-name';
-        playerName.textContent = `${item.player_name || 'بطل التحدي'}${item.isMe ? ' (أنت)' : ''}`;
-        const score = document.createElement('div');
-        score.className = 'leader-score';
-        score.textContent = Number(item.score || 0).toLocaleString('en-US');
-        left.append(rank,avatar,playerName);
-        row.append(left,score);
-        listEl.appendChild(row);
+        const playerName = document.createElement('span'); playerName.className = 'leader-name'; playerName.textContent = `${item.player_name}${item.isMe ? ' (أنت)' : ''}`;
+        const score = document.createElement('div'); score.className = 'leader-score'; score.textContent = Number(item.score).toLocaleString('en-US');
+        left.append(rank,avatar,playerName); row.append(left,score); listEl.appendChild(row);
       });
-
       renderAchievements(sorted);
     }
 
@@ -1828,444 +765,186 @@
     }
 
     function setAchievement(cardId,statusId,unlocked) {
-      const card = document.getElementById(cardId);
-      const status = document.getElementById(statusId);
-      card.classList.toggle('unlocked',unlocked);
-      status.textContent = unlocked ? '✓ تم الإنجاز' : 'مقفل';
+      document.getElementById(cardId).classList.toggle('unlocked',unlocked);
+      document.getElementById(statusId).textContent = unlocked ? '✓ تم' : 'مقفل';
     }
 
     async function fetchLeaderboard() {
       const { data,error } = await db.from('player_stats').select('player_id, player_name, team, clicks').order('clicks',{ ascending: false }).limit(100);
-      if (error || !Array.isArray(data)) {
-        console.error('تعذر تحميل لوحة الضغطات:',error);
-        return;
-      }
+      if (error || !Array.isArray(data)) return;
       state.players = data;
       const me = data.find(p => p.player_id === playerId);
-      if (me) {
-        const dbClicks = Number(me.clicks) || 0;
-        if (dbClicks > state.myClicks) {
-          state.myClicks = dbClicks;
-          localStorage.setItem('pop_my_clicks',String(state.myClicks));
-        }
-      }
+      if (me) { const dbClicks = Number(me.clicks) || 0; if (dbClicks > state.myClicks) { state.myClicks = dbClicks; localStorage.setItem('pop_my_clicks',String(state.myClicks)); } }
       renderLeaderboard();
     }
 
     async function fetchPurchases() {
-      if (purchaseFetchInProgress) {
-        purchaseFetchQueued = true;
-        return;
-      }
+      if (purchaseFetchInProgress) { purchaseFetchQueued = true; return; }
       purchaseFetchInProgress = true;
       try {
         do {
           purchaseFetchQueued = false;
           const { data,error } = await db.from('purchases').select('id, player_id, player_name, team, price_sar, boost_points, created_at').order('created_at',{ ascending: false }).limit(100);
-          if (error) {
-            console.error('تعذر تحميل سجل المشتريات:',error);
-            break;
-          }
-          const incomingPurchases = Array.isArray(data) ? data : [];
-          const newPurchases = [];
-
-          if (!purchasesInitialized) {
-            incomingPurchases.forEach(purchase => {
-              if (purchase.id !== null && purchase.id !== undefined) {
-                knownPurchaseIds.add(String(purchase.id));
-              }
-            });
-            purchasesInitialized = true;
-          } else {
-            incomingPurchases.forEach(purchase => {
-              if (purchase.id === null || purchase.id === undefined) return;
-              const purchaseId = String(purchase.id);
-              if (!knownPurchaseIds.has(purchaseId)) {
-                newPurchases.push(purchase);
-                knownPurchaseIds.add(purchaseId);
-              }
-            });
-          }
-
-          state.purchases = incomingPurchases;
-          renderLeaderboard();
-          checkTop10EntranceBanner();
-
+          if (error) break;
+          const incomingPurchases = Array.isArray(data) ? data : []; const newPurchases = [];
+          if (!purchasesInitialized) { incomingPurchases.forEach(p => { if (p.id) knownPurchaseIds.add(String(p.id)); }); purchasesInitialized = true; } 
+          else { incomingPurchases.forEach(p => { if (p.id) { const pid = String(p.id); if (!knownPurchaseIds.has(pid)) { newPurchases.push(p); knownPurchaseIds.add(pid); } } }); }
+          state.purchases = incomingPurchases; renderLeaderboard(); checkTop10EntranceBanner();
           if (newPurchases.length > 0) {
             newPurchases.sort((a,b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
-            const latestPurchase = newPurchases[newPurchases.length - 1];
-            showCenterBoostBanner(latestPurchase.player_name, latestPurchase.team, latestPurchase.price_sar, latestPurchase.boost_points);
+            const latest = newPurchases[newPurchases.length - 1];
+            showCenterBoostBanner(latest.player_name, latest.team, latest.price_sar, latest.boost_points);
           }
         } while (purchaseFetchQueued);
-      } catch (error) {
-        console.error('حدث خطأ أثناء قراءة المشتريات:',error);
-      } finally {
-        purchaseFetchInProgress = false;
-        if (purchaseFetchQueued) {
-          purchaseFetchQueued = false;
-          fetchPurchases();
-        }
-      }
+      } catch (error) {} finally { purchaseFetchInProgress = false; if (purchaseFetchQueued) { purchaseFetchQueued = false; fetchPurchases(); } }
     }
 
     async function fetchVipLeaderboard() {
-      const { data,error } = await db.from('vip_spenders').select('player_id, player_name, team, total_spent_sar, total_boost_points, purchase_count').order('total_spent_sar',{ ascending: false }).limit(100);
-      if (error) {
-        console.error('تعذر تحميل قائمة VIP:',error);
-        const list = document.getElementById('vipList');
-        if (list) {
-          const message = document.createElement('div');
-          message.className = 'vip-empty';
-          message.textContent = 'تعذر تحميل قائمة VIP. تحقق من إنشاء vip_spenders وصلاحيات القراءة.';
-          list.replaceChildren(message);
-        }
-        return;
-      }
-      state.vipPlayers = Array.isArray(data) ? data : [];
-      renderVipList();
+      const { data,error } = await db.from('vip_spenders').select('*').order('total_spent_sar',{ ascending: false }).limit(100);
+      if (error) { document.getElementById('vipList').innerHTML = '<div class="vip-empty">تعذر التحميل</div>'; return; }
+      state.vipPlayers = Array.isArray(data) ? data : []; renderVipList();
     }
 
     function renderVipList() {
-      const list = document.getElementById('vipList');
-      if (!list) return;
-      if (!state.vipPlayers.length) {
-        const empty = document.createElement('div');
-        empty.className = 'vip-empty';
-        empty.textContent = 'لا توجد عمليات شحن مسجلة حتى الآن.';
-        list.replaceChildren(empty);
-        return;
-      }
-
-      const fragment = document.createDocumentFragment();
-      const medals = ['🥇','🥈','🥉'];
-
+      const list = document.getElementById('vipList'); if (!list) return;
+      if (!state.vipPlayers.length) { list.innerHTML = '<div class="vip-empty">لا توجد عمليات شحن</div>'; return; }
+      const fragment = document.createDocumentFragment(); const medals = ['🥇','🥈','🥉'];
       state.vipPlayers.forEach((player,index) => {
-        const row = document.createElement('div');
-        row.className = 'vip-row';
-        const info = document.createElement('div');
-        info.className = 'vip-player-info';
-        const rank = document.createElement('span');
-        rank.className = 'vip-rank';
-        rank.textContent = medals[index] || `#${index + 1}`;
-        const name = document.createElement('span');
-        name.className = 'vip-player-name';
-        name.textContent = player.player_name || 'بطل التحدي';
+        const row = document.createElement('div'); row.className = 'vip-row';
+        const info = document.createElement('div'); info.className = 'vip-player-info';
+        const rank = document.createElement('span'); rank.className = 'vip-rank'; rank.textContent = medals[index] || `#${index + 1}`;
+        const name = document.createElement('span'); name.className = 'vip-player-name'; name.textContent = player.player_name || 'بطل';
         info.append(rank,name);
-        const total = document.createElement('div');
-        total.className = 'vip-total';
-        total.textContent = `${Number(player.total_spent_sar || 0).toLocaleString('en-US')} ريال`;
-        row.append(info,total);
-        fragment.appendChild(row);
+        const total = document.createElement('div'); total.className = 'vip-total'; total.textContent = `${Number(player.total_spent_sar || 0)} ريال`;
+        row.append(info,total); fragment.appendChild(row);
       });
       list.replaceChildren(fragment);
     }
 
-    async function openVipList() {
-      const dialog = document.getElementById('vipDialog');
-      if (!dialog.open) dialog.showModal();
-      await fetchVipLeaderboard();
-    }
-
-    function openLeaderboard() {
-      const dialog = document.getElementById('leaderboardDialog');
-      if (!dialog.open) dialog.showModal();
-      renderLeaderboard();
-      fetchLeaderboard();
-      fetchPurchases();
-    }
-
-    function openAchievements() {
-      const dialog = document.getElementById('achievementsDialog');
-      if (!dialog.open) dialog.showModal();
-      renderAchievements(getMergedPlayers());
-      fetchLeaderboard();
-    }
+    async function openVipList() { const dialog = document.getElementById('vipDialog'); if (!dialog.open) dialog.showModal(); await fetchVipLeaderboard(); }
+    function openLeaderboard() { const dialog = document.getElementById('leaderboardDialog'); if (!dialog.open) dialog.showModal(); renderLeaderboard(); fetchLeaderboard(); fetchPurchases(); }
+    function openAchievements() { const dialog = document.getElementById('achievementsDialog'); if (!dialog.open) dialog.showModal(); renderAchievements(getMergedPlayers()); fetchLeaderboard(); }
 
     function render() {
-      const totalBoys = state.serverBoys + state.pendingBoys;
-      const totalGirls = state.serverGirls + state.pendingGirls;
-
-      if (state.loaded) {
-        document.getElementById('boysTotal').textContent = totalBoys.toLocaleString('en-US');
-        document.getElementById('girlsTotal').textContent = totalGirls.toLocaleString('en-US');
-      }
-
+      const totalBoys = state.serverBoys + state.pendingBoys; const totalGirls = state.serverGirls + state.pendingGirls;
+      if (state.loaded) { document.getElementById('boysTotal').textContent = totalBoys.toLocaleString('en-US'); document.getElementById('girlsTotal').textContent = totalGirls.toLocaleString('en-US'); }
       document.getElementById('myClicks').textContent = state.myClicks.toLocaleString('en-US');
 
-      const sum = Math.max(1,totalBoys + totalGirls);
-      const boysPct = Math.round((totalBoys / sum) * 100);
-      const girlsPct = 100 - boysPct;
+      const sum = Math.max(1,totalBoys + totalGirls); const boysPct = Math.round((totalBoys / sum) * 100); const girlsPct = 100 - boysPct;
+      document.getElementById('barBoys').style.width = boysPct + '%'; document.getElementById('barGirls').style.width = girlsPct + '%';
+      document.getElementById('boysPercent').textContent = boysPct + '%'; document.getElementById('girlsPercent').textContent = girlsPct + '%';
 
-      document.getElementById('barBoys').style.width = boysPct + '%';
-      document.getElementById('barGirls').style.width = girlsPct + '%';
-      document.getElementById('boysPercent').textContent = boysPct + '%';
-      document.getElementById('girlsPercent').textContent = girlsPct + '%';
-
-      const leadingTeam = document.getElementById('leadingTeam');
-      const teamDifference = document.getElementById('teamDifference');
-      const difference = Math.abs(totalBoys - totalGirls);
-
-      if (totalBoys === totalGirls) {
-        leadingTeam.textContent = '🤝 تعادل بين الفريقين';
-        leadingTeam.style.color = '#fbbf24';
-        teamDifference.textContent = 'المنافسة متساوية حتى الآن';
-      } else if (totalBoys > totalGirls) {
-        leadingTeam.textContent = '💙 الشباب في المقدمة';
-        leadingTeam.style.color = '#80bbff';
-        teamDifference.textContent = `يتقدم الشباب بفارق ${difference.toLocaleString('en-US')} ضغطة`;
-      } else {
-        leadingTeam.textContent = '💗 البنات في المقدمة';
-        leadingTeam.style.color = '#ff9bc9';
-        teamDifference.textContent = `تتقدم البنات بفارق ${difference.toLocaleString('en-US')} ضغطة`;
-      }
-
+      const leadingTeam = document.getElementById('leadingTeam'); const teamDifference = document.getElementById('teamDifference'); const difference = Math.abs(totalBoys - totalGirls);
+      if (totalBoys === totalGirls) { leadingTeam.textContent = '🤝 تعادل'; leadingTeam.style.color = '#fbbf24'; teamDifference.textContent = 'المنافسة متساوية'; } 
+      else if (totalBoys > totalGirls) { leadingTeam.textContent = '💙 الشباب متقدم'; leadingTeam.style.color = '#80bbff'; teamDifference.textContent = `بفارق ${difference.toLocaleString('en-US')}`; } 
+      else { leadingTeam.textContent = '💗 البنات متقدم'; leadingTeam.style.color = '#ff9bc9'; teamDifference.textContent = `بفارق ${difference.toLocaleString('en-US')}`; }
       renderLeaderboard();
     }
 
     async function initRealtime() {
       const { data,error } = await db.from('battle_scores').select('boys, girls').eq('id',1).single();
-      if (!error && data) {
-        state.serverBoys = Number(data.boys) || 0;
-        state.serverGirls = Number(data.girls) || 0;
-        state.loaded = true;
-        render();
-      } else {
-        document.getElementById('liveStatus').textContent = 'يعمل بدون اتصال';
-      }
+      if (!error && data) { state.serverBoys = Number(data.boys) || 0; state.serverGirls = Number(data.girls) || 0; state.loaded = true; render(); } 
+      else { document.getElementById('liveStatus').textContent = 'بدون اتصال'; }
 
-      await fetchLeaderboard();
-      await fetchPurchases();
-      await fetchVipLeaderboard();
+      await fetchLeaderboard(); await fetchPurchases(); await fetchVipLeaderboard();
 
       try {
         db.channel('battle-live')
-          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'battle_scores', filter: 'id=eq.1' }, payload => {
-            if (payload.new) {
-              state.serverBoys = Number(payload.new.boys) || 0;
-              state.serverGirls = Number(payload.new.girls) || 0;
-              state.loaded = true;
-              render();
-            }
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'player_stats' }, () => {
-            fetchLeaderboard();
-          })
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'purchases' }, () => {
-            fetchPurchases();
-            fetchVipLeaderboard();
-          })
-          .subscribe(status => {
-            const liveStatus = document.getElementById('liveStatus');
-            if (status === 'SUBSCRIBED') liveStatus.textContent = 'مباشر • متصل';
-            else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') liveStatus.textContent = 'إعادة الاتصال...';
-          });
-      } catch (err) {
-        console.warn('خطأ في الاتصال المباشر:', err);
-      }
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'battle_scores', filter: 'id=eq.1' }, payload => { if (payload.new) { state.serverBoys = Number(payload.new.boys) || 0; state.serverGirls = Number(payload.new.girls) || 0; state.loaded = true; render(); } })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'player_stats' }, () => { fetchLeaderboard(); })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'purchases' }, () => { fetchPurchases(); fetchVipLeaderboard(); })
+          .subscribe(status => { const liveStatus = document.getElementById('liveStatus'); if (status === 'SUBSCRIBED') liveStatus.textContent = 'مباشر'; else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') liveStatus.textContent = 'إعادة اتصال...'; });
+      } catch (err) {}
     }
 
     async function sendClickBatch(team,count,playerName) {
-      if (!Number.isInteger(count) || count < 1 || count > MAX_CLICK_BATCH) {
-        return { success: false,error: 'Invalid batch size' };
-      }
+      if (!Number.isInteger(count) || count < 1 || count > MAX_CLICK_BATCH) return { success: false };
       try {
-        const { data,error } = await db.functions.invoke(CLICK_FUNCTION_NAME,{
-          body: { action: 'clicks', player_id: playerId, player_name: playerName, team, count }
-        });
-        if (error) {
-          console.error('فشل إرسال دفعة الضغطات:',error);
-          return { success: false,error };
-        }
-        if (!data || data.ok !== true || !Number.isFinite(Number(data.boys)) || !Number.isFinite(Number(data.girls))) {
-          console.warn('رد غير مؤكد من hyper-worker:',data);
-          return { success: false,error: 'Unconfirmed server response' };
-        }
+        const { data,error } = await db.functions.invoke(CLICK_FUNCTION_NAME,{ body: { action: 'clicks', player_id: playerId, player_name: playerName, team, count } });
+        if (error || !data || data.ok !== true) return { success: false };
         return { success: true, boys: Number(data.boys), girls: Number(data.girls) };
-      } catch (error) {
-        console.error('تعذر الاتصال بـ hyper-worker:',error);
-        return { success: false,error };
-      }
+      } catch (error) { return { success: false }; }
     }
 
     async function flushTeamClicks(team,snapshotCount,playerName) {
       let sent = 0;
       while (sent < snapshotCount) {
-        const remaining = snapshotCount - sent;
-        const batchCount = Math.min(MAX_CLICK_BATCH,remaining);
+        const batchCount = Math.min(MAX_CLICK_BATCH,snapshotCount - sent);
         const result = await sendClickBatch(team,batchCount,playerName);
         if (!result.success) break;
-        
-        state.serverBoys = Math.max(state.serverBoys,result.boys);
-        state.serverGirls = Math.max(state.serverGirls,result.girls);
-
-        if (team === 'boys') {
-          state.pendingBoys = Math.max(0,state.pendingBoys - batchCount);
-          localStorage.setItem('pop_pending_boys', String(state.pendingBoys));
-        } else {
-          state.pendingGirls = Math.max(0,state.pendingGirls - batchCount);
-          localStorage.setItem('pop_pending_girls', String(state.pendingGirls));
-        }
-        sent += batchCount;
-        render();
+        state.serverBoys = Math.max(state.serverBoys,result.boys); state.serverGirls = Math.max(state.serverGirls,result.girls);
+        if (team === 'boys') { state.pendingBoys = Math.max(0,state.pendingBoys - batchCount); localStorage.setItem('pop_pending_boys', String(state.pendingBoys)); } 
+        else { state.pendingGirls = Math.max(0,state.pendingGirls - batchCount); localStorage.setItem('pop_pending_girls', String(state.pendingGirls)); }
+        sent += batchCount; render();
       }
       return sent;
     }
 
     async function flushClicks() {
-      if (state.isSyncing) return;
-      const boysSnapshot = state.pendingBoys;
-      const girlsSnapshot = state.pendingGirls;
+      if (state.isSyncing) return; const boysSnapshot = state.pendingBoys; const girlsSnapshot = state.pendingGirls;
       if (boysSnapshot === 0 && girlsSnapshot === 0) return;
-
-      state.isSyncing = true;
-      const nameToSend = buyerInput.value.trim() || 'بطل التحدي';
-
+      state.isSyncing = true; const nameToSend = buyerInput.value.trim() || 'بطل التحدي';
       try {
         if (boysSnapshot > 0) await flushTeamClicks('boys',boysSnapshot,nameToSend);
         if (girlsSnapshot > 0) await flushTeamClicks('girls',girlsSnapshot,nameToSend);
         await fetchLeaderboard();
-      } catch (error) {
-        console.error('حدث خطأ أثناء مزامنة الضغطات:',error);
-      } finally {
-        state.isSyncing = false;
-        render();
-      }
+      } finally { state.isSyncing = false; render(); }
     }
 
-    // محاولة مزامنة الضغطات المعلقة عند فتح الموقع
-    setTimeout(() => {
-      if (state.pendingBoys > 0 || state.pendingGirls > 0) {
-        flushClicks();
-      }
-    }, 2000);
+    setTimeout(() => { if (state.pendingBoys > 0 || state.pendingGirls > 0) flushClicks(); }, 2000);
+    setInterval(() => { flushClicks(); }, 3000); // إرسال كل 3 ثوانٍ لتخفيف الضغط
 
-    // تعديل وقت الإرسال إلى 3 ثوانٍ لتجنب Rate Limit
-    setInterval(() => { flushClicks(); }, 3000);
-
-    document.addEventListener('visibilitychange',() => {
-      if (document.visibilityState === 'hidden') flushClicks();
-    });
+    document.addEventListener('visibilitychange',() => { if (document.visibilityState === 'hidden') flushClicks(); });
 
     const popBtn = document.getElementById('popBtn');
     popBtn.addEventListener('pointerdown',e => {
-      e.preventDefault();
-      if (!e.isTrusted) return;
-      const now = performance.now();
-      if (now - state.lastTapTime < 45) return;
+      e.preventDefault(); if (!e.isTrusted) return;
+      const now = performance.now(); if (now - state.lastTapTime < 45) return;
       state.lastTapTime = now;
+      
+      // إبقاء الصوت مستيقظاً في كل ضغطة
       unlockAudio();
 
       popBtn.classList.add('pressed');
-      setMouthOpen(true);
+      state.myClicks += 1; localStorage.setItem('pop_my_clicks',String(state.myClicks));
 
-      state.myClicks += 1;
-      localStorage.setItem('pop_my_clicks',String(state.myClicks));
-
-      if (state.team === 'boys') {
-        state.pendingBoys += 1;
-        localStorage.setItem('pop_pending_boys', String(state.pendingBoys));
-        playModelDance(document.getElementById('boyModel'));
-      } else {
-        state.pendingGirls += 1;
-        localStorage.setItem('pop_pending_girls', String(state.pendingGirls));
-        playModelDance(document.getElementById('girlModel'));
-      }
-      spawnPlusOne(e);
-      playPopSound();
-      render();
+      if (state.team === 'boys') { state.pendingBoys += 1; localStorage.setItem('pop_pending_boys', String(state.pendingBoys)); playModelDance(document.getElementById('boyModel')); } 
+      else { state.pendingGirls += 1; localStorage.setItem('pop_pending_girls', String(state.pendingGirls)); playModelDance(document.getElementById('girlModel')); }
+      
+      spawnPlusOne(e); playPopSound(); render();
     });
 
-    ['pointerup','pointerleave','pointercancel'].forEach(evt => {
-      popBtn.addEventListener(evt,() => {
-        popBtn.classList.remove('pressed');
-        setMouthOpen(false);
-      });
-    });
+    ['pointerup','pointerleave','pointercancel'].forEach(evt => { popBtn.addEventListener(evt,() => { popBtn.classList.remove('pressed'); }); });
 
     async function shareBattle() {
-      const totalBoys = (state.serverBoys + state.pendingBoys).toLocaleString('en-US');
-      const totalGirls = (state.serverGirls + state.pendingGirls).toLocaleString('en-US');
+      const totalBoys = (state.serverBoys + state.pendingBoys).toLocaleString('en-US'); const totalGirls = (state.serverGirls + state.pendingGirls).toLocaleString('en-US');
       const teamLabel = state.team === 'boys' ? '💙 الشباب' : '💗 البنات';
-      const text = `🔥 POP BATTLE: الشباب vs البنات!\n` + `النتيجة الآن:\n` + `💙 الشباب: ${totalBoys}\n` + `💗 البنات: ${totalGirls}\n\n` + `أنا أدعم فريق ${teamLabel}، ادخل وشارك معنا الآن:\n` + `${window.location.href}`;
-      
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: 'POP BATTLE | الشباب vs البنات', text, url: window.location.href });
-          return;
-        } catch (_) {}
-      }
-      try {
-        await navigator.clipboard.writeText(text);
-        const msg = document.getElementById('statusMsg');
-        msg.textContent = 'تم نسخ رسالة التحدي والرابط، الصقها في واتساب أو سناب!';
-        setTimeout(() => { msg.textContent = ''; },3500);
-      } catch (_) {}
+      const text = `🔥 POP BATTLE: الشباب vs البنات!\n` + `النتيجة الآن:\n` + `💙 الشباب: ${totalBoys}\n` + `💗 البنات: ${totalGirls}\n\n` + `أنا أدعم فريق ${teamLabel}، ادخل وشارك معنا:\n` + `${window.location.href}`;
+      if (navigator.share) { try { await navigator.share({ title: 'POP BATTLE', text, url: window.location.href }); return; } catch (_) {} }
+      try { await navigator.clipboard.writeText(text); const msg = document.getElementById('statusMsg'); msg.textContent = 'تم النسخ!'; setTimeout(() => { msg.textContent = ''; },3500); } catch (_) {}
     }
 
     async function triggerBoost(priceSar, clicksBonus) {
       const statusMsg = document.getElementById('statusMsg');
-      
-      if (!BOOST_PACKS[priceSar]) {
-        statusMsg.textContent = 'الباقة غير صحيحة.';
-        statusMsg.style.color = '#f87171';
-        return;
-      }
-
+      if (!BOOST_PACKS[priceSar]) { statusMsg.textContent = 'الباقة غير صحيحة.'; statusMsg.style.color = '#f87171'; return; }
       const buyerName = buyerInput.value.trim() || 'بطل التحدي';
-
-      if (buyerName.length > 24) {
-        statusMsg.textContent = 'الاسم يجب ألا يتجاوز 24 حرفاً.';
-        statusMsg.style.color = '#f87171';
-        return;
-      }
-
-      statusMsg.style.color = '#fbbf24';
-      statusMsg.textContent = 'جارٍ تسجيل عملية الشحن التجريبية...';
-
-      const { data, error } = await db.functions.invoke('boost-worker', {
-        body: {
-          player_id: playerId,
-          player_name: buyerName,
-          team: state.team,
-          price_sar: priceSar
-        }
-      });
-
-      if (error || !data || data.success !== true) {
-        console.error('فشل حفظ عملية الشحن:', error || data);
-        statusMsg.style.color = '#f87171';
-        statusMsg.textContent = 'لم يتم تسجيل العملية. حدث خطأ في الخادم.';
-        return;
-      }
-
-      await fetchPurchases();
-      await fetchVipLeaderboard();
-
-      statusMsg.style.color = '#34d399';
-      statusMsg.textContent = `تم تسجيل عملية بقيمة ${priceSar} ريال وإضافة ${clicksBonus.toLocaleString('en-US')} نقطة إلى ترتيب الشحن المشترك.`;
+      if (buyerName.length > 24) { statusMsg.textContent = 'الاسم طويل جداً.'; statusMsg.style.color = '#f87171'; return; }
+      statusMsg.style.color = '#fbbf24'; statusMsg.textContent = 'جارٍ تسجيل الشحن...';
+      const { data, error } = await db.functions.invoke('boost-worker', { body: { player_id: playerId, player_name: buyerName, team: state.team, price_sar: priceSar } });
+      if (error || !data || data.success !== true) { statusMsg.style.color = '#f87171'; statusMsg.textContent = 'حدث خطأ في الخادم.'; return; }
+      await fetchPurchases(); await fetchVipLeaderboard();
+      statusMsg.style.color = '#34d399'; statusMsg.textContent = `تم شحن ${clicksBonus.toLocaleString('en-US')} نقطة بنجاح!`;
     }
 
     function openInfo(type) {
-      const dialog = document.getElementById('infoDialog');
-      const title = document.getElementById('dialogTitle');
-      const body = document.getElementById('dialogBody');
-
-      if (type === 'terms') {
-        title.textContent = 'الشروط والأحكام';
-        body.textContent = 'الضغط العادي مجاني للجميع. يمنع استخدام أدوات الضغط الآلي أو التلاعب بالعداد. أزرار 10 و25 و50 ريال في النسخة الحالية للتجربة فقط، ولا تنفّذ أي عملية دفع أو خصم. عمليات الشحن التجريبية تسجل في قاعدة البيانات لأغراض العرض والاختبار.';
-      } else if (type === 'privacy') {
-        title.textContent = 'سياسة الخصوصية';
-        body.textContent = 'يحفظ الموقع معرفاً عشوائياً للاعب واسمه واختيار فريقه وإحصاءات الضغط العادي في قاعدة بيانات Supabase بهدف تسجيل النتائج وعرض الترتيب المباشر. كما يحفظ اختيار الفريق والعداد المحلي وبعض البيانات في متصفحك. سجل عمليات الشحن التجريبية وأسماء المشترين ومبالغ الشحن الإجمالية تظهر في قائمة VIP للزوار. نقاط الباقات لا تدخل في عداد الضغطات العادية. لا تدخل معلومات دفع أو بيانات شخصية حساسة. عمليات الشحن في هذه النسخة تجريبية ولا يوجد دفع حقيقي.';
-      } else {
-        title.textContent = 'تواصل معنا';
-        body.textContent = 'للاستفسارات والاقتراحات أو الدعم الفني، تواصل معنا عبر حساب المنصة الرسمي.';
-      }
+      const dialog = document.getElementById('infoDialog'); const title = document.getElementById('dialogTitle'); const body = document.getElementById('dialogBody');
+      if (type === 'terms') { title.textContent = 'الشروط والأحكام'; body.textContent = 'الضغط العادي مجاني للجميع. يمنع استخدام أدوات الضغط الآلي. أزرار الشحن للتجربة فقط ولا تنفذ أي دفع حقيقي.'; }
+      else if (type === 'privacy') { title.textContent = 'الخصوصية'; body.textContent = 'يحفظ الموقع معرفاً عشوائياً واسمك وإحصاءاتك في Supabase. لا تدخل بيانات حساسة.'; }
+      else { title.textContent = 'تواصل'; body.textContent = 'للدعم الفني، تواصل معنا عبر حساب المنصة.'; }
       dialog.showModal();
     }
 
-    updateSoundButton();
-    selectTeam(state.team);
-    initRealtime();
+    updateSoundButton(); selectTeam(state.team); initRealtime();
   </script>
 </body>
 </html>
