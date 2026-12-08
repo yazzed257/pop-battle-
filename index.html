@@ -961,8 +961,7 @@ button:focus-visible {
         <model-viewer
           id="boyModel"
           class="avatar-3d boy-idle"
-          src="https://cdn.mint.gg/owned-artifacts/016b1561bf5632db28d07b2cb896bb3f1db6599916836ea73409f3f22215bc4b"
-          data-fallback-src="https://models.vinish.dev/animations/mannequin-man.glb"
+          src="https://models.vinish.dev/animations/mannequin-man.glb"
           alt="شخصية ثلاثية الأبعاد متحركة لفريق الشباب"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
@@ -981,8 +980,7 @@ button:focus-visible {
         <model-viewer
           id="girlModel"
           class="avatar-3d girl-idle"
-          src="https://cdn.mint.gg/owned-artifacts/66e2c9b3078ec18a6d13e050da17e2ae2d26496ead6a54cd25b0e6bf119a56bc"
-          data-fallback-src="https://models.vinish.dev/animations/mannequin-woman.glb"
+          src="https://models.vinish.dev/animations/mannequin-woman.glb"
           alt="شخصية ثلاثية الأبعاد متحركة لفريق البنات"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
@@ -1343,16 +1341,7 @@ button:focus-visible {
         }
       });
       model.addEventListener('error', () => {
-        // ابدأ بالمجسمات الأصلية التي كانت تظهر في الموقع، ثم جرّب المجسم المتحرك البديل.
-        const fallback = model.dataset.fallbackSrc;
-        if (fallback && model.dataset.fallbackTried !== '1') {
-          model.dataset.fallbackTried = '1';
-          model.removeAttribute('animation-name');
-          model.removeAttribute('autoplay');
-          model.src = fallback;
-          return;
-        }
-        console.error('تعذر تحميل المجسم من المصدرين:', model.id, model.src);
+        console.error('تعذر تحميل المجسم ثلاثي الأبعاد المتحرك:', model.id, model.src);
       });
       model.addEventListener('finished', () => {
         if (model.dataset.returnToIdle === '1') {
@@ -1613,8 +1602,7 @@ button:focus-visible {
       if (b === 0 && g === 0) return;
 
       state.isSyncing = true;
-      state.pendingBoys = 0;
-      state.pendingGirls = 0;
+      // Keep pending taps visible while syncing; subtract only confirmed batches.
       const nameToSend = buyerInput.value.trim() || 'بطل التحدي';
 
       try {
@@ -1623,8 +1611,7 @@ button:focus-visible {
           if (!error && data && data[0]) {
             state.serverBoys = Number(data[0].boys);
             state.serverGirls = Number(data[0].girls);
-          } else {
-            state.pendingBoys += b;
+            state.pendingBoys = Math.max(0, state.pendingBoys - b);
           }
           await db.rpc('record_player_clicks', {
             p_player_id: playerId,
@@ -1638,8 +1625,7 @@ button:focus-visible {
           if (!error && data && data[0]) {
             state.serverBoys = Number(data[0].boys);
             state.serverGirls = Number(data[0].girls);
-          } else {
-            state.pendingGirls += g;
+            state.pendingGirls = Math.max(0, state.pendingGirls - g);
           }
           await db.rpc('record_player_clicks', {
             p_player_id: playerId,
@@ -1650,8 +1636,7 @@ button:focus-visible {
         }
         await fetchLeaderboard();
       } catch (_) {
-        state.pendingBoys += b;
-        state.pendingGirls += g;
+        // Unconfirmed taps remain pending; do not add the batch twice.
       } finally {
         state.isSyncing = false;
         render();
