@@ -224,27 +224,7 @@
 
     .avatar-3d[hidden] { display: none; }
 
-    .avatar-3d.boy-idle { animation: modelIdle 3.2s ease-in-out infinite; }
-    .avatar-3d.girl-idle { animation: modelIdle 2.8s ease-in-out infinite; }
-    .avatar-3d.model-hit { animation: modelHit .38s cubic-bezier(.2,.8,.25,1); }
-    .avatar-3d.model-dance { animation: modelDance .52s ease-in-out 2; }
-
-    @keyframes modelIdle {
-      0%,100% { transform: translateY(0) rotate(0deg); }
-      50% { transform: translateY(-5px) rotate(1.2deg); }
-    }
-    @keyframes modelHit {
-      0% { transform: translateY(0) scale(1) rotate(0); }
-      35% { transform: translateY(7px) scale(1.07,.94) rotate(-3deg); }
-      70% { transform: translateY(-9px) scale(.98,1.04) rotate(2deg); }
-      100% { transform: translateY(0) scale(1) rotate(0); }
-    }
-    @keyframes modelDance {
-      0%,100% { transform: translateY(0) rotate(-4deg) scale(1); }
-      25% { transform: translateY(-9px) rotate(5deg) scale(1.03); }
-      50% { transform: translateY(1px) rotate(-5deg) scale(.99); }
-      75% { transform: translateY(-7px) rotate(4deg) scale(1.04); }
-    }
+    /* حركة الجسم تأتي من عظام الشخصية وملفات الحركة داخل GLB، وليست دوران CSS. */
 
     .pop-hint {
       font-size: 0.9rem;
@@ -984,8 +964,8 @@ button:focus-visible {
         <model-viewer
           id="boyModel"
           class="avatar-3d boy-idle"
-          src="https://cdn.mint.gg/owned-artifacts/1f41c46c62a18a490859182f0aa20ca28b879a2e34ce39d325ffc8f0308d0148"
-          alt="مجسم ثلاثي الأبعاد واقعي لفريق الشباب"
+          src="https://models.vinish.dev/animations/mannequin-man.glb"
+          alt="شخصية ثلاثية الأبعاد متحركة لفريق الشباب"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
           field-of-view="36deg"
@@ -993,9 +973,9 @@ button:focus-visible {
           exposure="1.15"
           environment-image="neutral"
           interaction-prompt="none"
-          auto-rotate
-          auto-rotate-delay="0"
-          rotation-per-second="10deg"
+          animation-name="Idle"
+          animation-crossfade-duration="250"
+          autoplay
           loading="eager"
           disable-zoom
           disable-pan>
@@ -1003,8 +983,8 @@ button:focus-visible {
         <model-viewer
           id="girlModel"
           class="avatar-3d girl-idle"
-          src="https://cdn.mint.gg/owned-artifacts/fadfb45a8cddee7cb679d8fa18626447cced647df994a41c6f367477cd637070"
-          alt="مجسم ثلاثي الأبعاد واقعي لفريق البنات"
+          src="https://models.vinish.dev/animations/mannequin-woman.glb"
+          alt="شخصية ثلاثية الأبعاد متحركة لفريق البنات"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
           field-of-view="36deg"
@@ -1012,9 +992,9 @@ button:focus-visible {
           exposure="1.15"
           environment-image="neutral"
           interaction-prompt="none"
-          auto-rotate
-          auto-rotate-delay="0"
-          rotation-per-second="10deg"
+          animation-name="Idle"
+          animation-crossfade-duration="250"
+          autoplay
           loading="eager"
           disable-zoom
           disable-pan
@@ -1062,7 +1042,7 @@ button:focus-visible {
         placeholder="اسمك (اختياري) ليظهر في الترتيب وشعار الشحن..."
       />
       <p class="boost-desc">
-        ادعم فريقك بشحنة ضغط فورية (الرسوم مقابل ميزة الشحنة التنافسية في المنصة وفق الشروط والأحكام).
+        أزرار الشحن هنا للمعاينة والتجربة فقط؛ لا يوجد دفع أو خصم أموال حقيقي.
       </p>
       <div class="packs">
         <button class="pack-btn" onclick="triggerBoost(10, 5000)">
@@ -1085,6 +1065,11 @@ button:focus-visible {
       <a href="#" onclick="openInfo('terms'); return false;">الشروط والأحكام</a> |
       <a href="#" onclick="openInfo('privacy'); return false;">سياسة الخصوصية</a> |
       <a href="#" onclick="openInfo('contact'); return false;">تواصل معنا</a>
+      <div style="margin-top:8px;font-size:.68rem;color:#94a3b8;">
+        الشخصيات والحركات من
+        <a href="https://vinish.dev/free-3d-models/character-animations" target="_blank" rel="noopener noreferrer">vinish.dev</a>
+        — CC BY 4.0
+      </div>
     </footer>
   </div>
 
@@ -1137,7 +1122,6 @@ button:focus-visible {
     });
 
     let audioCtx = null;
-    let danceStopTimer = null;
     let bannerTimer = null;
 
     function getAudioContext() {
@@ -1291,6 +1275,51 @@ button:focus-visible {
       // الشخصيات ثلاثية الأبعاد الحالية لا تحتوي على تحريك للفم.
     }
 
+    function resetModelAnimation(model) {
+      if (!model) return;
+      model.dataset.pendingDance = '0';
+      model.dataset.returnToIdle = '0';
+      if (!model.loaded || !model.availableAnimations.includes('Idle')) return;
+      model.animationName = 'Idle';
+      model.currentTime = 0;
+      model.play();
+    }
+
+    function playModelDance(model) {
+      if (!model) return;
+      if (!model.loaded || !model.availableAnimations.length) {
+        model.dataset.pendingDance = '1';
+        return;
+      }
+
+      const danceClip = model.availableAnimations.includes('Dance')
+        ? 'Dance'
+        : model.availableAnimations.includes('Cheering')
+          ? 'Cheering'
+          : 'Wave';
+
+      model.dataset.returnToIdle = '1';
+      model.animationName = danceClip;
+      model.currentTime = 0;
+      model.play({ repetitions: 2 });
+    }
+
+    ['boyModel', 'girlModel'].forEach((id) => {
+      const model = document.getElementById(id);
+      model.addEventListener('load', () => {
+        if (model.dataset.pendingDance === '1') {
+          model.dataset.pendingDance = '0';
+          playModelDance(model);
+        }
+      });
+      model.addEventListener('finished', () => {
+        if (model.dataset.returnToIdle === '1') {
+          model.dataset.returnToIdle = '0';
+          resetModelAnimation(model);
+        }
+      });
+    });
+
     function selectTeam(team) {
       state.team = team;
       localStorage.setItem('pop_team', team);
@@ -1303,8 +1332,8 @@ button:focus-visible {
       const girlModel = document.getElementById('girlModel');
 
       setMouthOpen(false);
-      girlModel.classList.remove('model-dance');
-      boyModel.classList.remove('model-hit');
+      resetModelAnimation(boyModel);
+      resetModelAnimation(girlModel);
 
       if (team === 'boys') {
         pickBoys.classList.add('active');
@@ -1611,19 +1640,11 @@ button:focus-visible {
       if (state.team === 'boys') {
         state.pendingBoys += 1;
         const activeModel = document.getElementById('boyModel');
-        activeModel.classList.remove('model-hit');
-        void activeModel.offsetWidth;
-        activeModel.classList.add('model-hit');
+        playModelDance(activeModel);
       } else {
         state.pendingGirls += 1;
         const activeModel = document.getElementById('girlModel');
-        activeModel.classList.remove('model-dance');
-        void activeModel.offsetWidth;
-        activeModel.classList.add('model-dance');
-        clearTimeout(danceStopTimer);
-        danceStopTimer = setTimeout(() => {
-          activeModel.classList.remove('model-dance');
-        }, 1100);
+        playModelDance(activeModel);
       }
 
       spawnPlusOne(e);
