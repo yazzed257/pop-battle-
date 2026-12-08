@@ -36,7 +36,6 @@
     .achievements-btn { background: linear-gradient(135deg,#57318a,#9257d6); }
     .restore-btn { background: linear-gradient(135deg,#0d9488,#14b8a6); }
 
-    /* شريط الكود السري */
     .recovery-box { background: rgba(255,255,255,.05); border: 1px dashed #ffc857; border-radius: 10px; padding: 8px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: .8rem; }
     .recovery-code { font-family: monospace; font-size: 1.1rem; font-weight: 900; letter-spacing: 2px; color: #ffc857; }
     .recovery-actions { display: flex; gap: 4px; }
@@ -70,10 +69,14 @@
     .pick-btn.active.girls { background: linear-gradient(135deg,#d92b82,#ff4fa3); border-color: #ff9bc9; color: white; }
 
     .click-stage { padding: 15px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .character-btn { position: relative; width: 190px; height: 190px; border-radius: 50%; border: 4px solid #398cff; background: radial-gradient(circle at 35% 25%,#285da9,#101b36 72%); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; touch-action: manipulation; }
+    
+    /* تعديلات الزر والدائرة لضمان رؤية الشخصية كاملة */
+    .character-btn { position: relative; width: 210px; height: 210px; border-radius: 50%; border: 4px solid #398cff; background: radial-gradient(circle at 35% 25%,#285da9,#101b36 72%); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; touch-action: manipulation; overflow: hidden; }
     .character-btn.girls-mode { border-color: #ff65ad; background: radial-gradient(circle at 35% 25%,#a52e72,#30132e 72%); }
     .character-btn.pressed, .character-btn:active { transform: scale(.93); }
-    .avatar-3d { width: 170px; height: 170px; pointer-events: none; transform-origin: 50% 82%; }
+    
+    /* تصغير النموذج وتوسيطه */
+    .avatar-3d { width: 200px; height: 200px; pointer-events: none; transform-origin: 50% 82%; }
     .avatar-3d[hidden] { display: none; }
 
     .pop-hint { font-size: .85rem; font-weight: 900; color: #8fc5ff; margin-top: 5px; }
@@ -173,7 +176,6 @@
         <button class="restore-btn" type="button" onclick="openRestoreDialog()">🔑 استعادة</button>
       </div>
 
-      <!-- صندوق الكود السري المخفي -->
       <div class="recovery-box">
         <span>كودك السري: <strong class="recovery-code" id="myRecoveryCode">••••••</strong></span>
         <div class="recovery-actions">
@@ -215,10 +217,18 @@
 
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <!-- تم تغيير اسم ملف الولد إلى boy.glb -->
-        <model-viewer id="boyModel" class="avatar-3d" src="./boy.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan></model-viewer>
-        <!-- تم تغيير اسم ملف البنت إلى girl.glb -->
-        <model-viewer id="girlModel" class="avatar-3d" src="./girl.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden></model-viewer>
+        <!-- تم تعديل إعدادات الكاميرا لتشمل الشخصية كاملة -->
+        <model-viewer id="boyModel" class="avatar-3d" src="./boy.glb" 
+          camera-target="0m 1m 0m" camera-orbit="0deg 80deg 4m" field-of-view="40deg" 
+          shadow-intensity="1" exposure="1.15" environment-image="neutral" 
+          interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan>
+        </model-viewer>
+        
+        <model-viewer id="girlModel" class="avatar-3d" src="./girl.glb" 
+          camera-target="0m 1m 0m" camera-orbit="0deg 80deg 4m" field-of-view="40deg" 
+          shadow-intensity="1" exposure="1.15" environment-image="neutral" 
+          interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden>
+        </model-viewer>
       </button>
       <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص!</div>
       <div class="stats-row">
@@ -247,7 +257,6 @@
     </footer>
   </div>
 
-  <!-- نافذة استعادة الحساب -->
   <dialog id="restoreDialog" class="vip-dialog">
     <h3>🔑 استعادة الحساب</h3>
     <p class="vip-dialog-desc">أدخل كود الاستعادة المكون من 6 أحرف/أرقام لاسترجاع ترتيبك ونقاطك.</p>
@@ -257,7 +266,6 @@
     <button class="close-btn" style="background:#333; margin-top:5px;" onclick="document.getElementById('restoreDialog').close()">إلغاء</button>
   </dialog>
 
-  <!-- نافذة المتصدرين -->
   <dialog id="leaderboardDialog" class="vip-dialog">
     <div class="board-card">
       <div class="section-heading"><span>🏆 المتصدرون</span></div>
@@ -274,7 +282,6 @@
     <button class="close-btn" type="button" onclick="document.getElementById('leaderboardDialog').close()">إغلاق</button>
   </dialog>
 
-  <!-- نافذة الإنجازات -->
   <dialog id="achievementsDialog" class="vip-dialog">
     <section class="achievements-card">
       <div class="section-heading"><span>🏅 إنجازاتك</span></div>
@@ -309,7 +316,6 @@
     const MAX_CLICK_BATCH = 10; 
     const BOOST_PACKS = Object.freeze({ 10: 5000, 25: 15000, 50: 35000 });
 
-    // ---- نظام الكود السري ----
     function generateRecoveryCode() {
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
       let code = '';
@@ -329,7 +335,6 @@
       localStorage.setItem('pop_recovery_code', recoveryCode);
     }
 
-    // إخفاء الكود افتراضياً
     let isCodeVisible = false;
     const codeDisplay = document.getElementById('myRecoveryCode');
 
@@ -388,7 +393,6 @@
       }
     }
 
-    // ---- المتغيرات الأساسية ----
     const savedTeam = localStorage.getItem('pop_team') || 'boys';
     const savedClicks = parseInt(localStorage.getItem('pop_my_clicks') || '0',10);
     const savedBuyerName = localStorage.getItem('pop_buyer_name') || '';
@@ -417,7 +421,6 @@
       }, 500);
     });
 
-    // ---- الصوتيات ----
     let audioCtx = null; let bannerTimer = null; let purchaseFetchInProgress = false; let purchaseFetchQueued = false; let purchasesInitialized = false;
     const knownPurchaseIds = new Set();
 
@@ -529,11 +532,11 @@
       animateCenterBanner({ team: entry.team, isVip: true, tagText: `👑 دخولية VIP • #${rankIdx + 1}`, titleText: `أهلاً ${buyerInput.value.trim() || entry.player_name}!`, subText: `رصيدك: ${entry.boost_points.toLocaleString('en-US')}`, soundType: 'vip' });
     }
 
-    // ---- إدارة الشخصيات ----
+    // ---- إدارة الشخصيات (تعديل لضمان عمل أي حركة) ----
     function resetModelAnimation(model) {
       if (!model) return; model.dataset.pendingDance = '0'; model.dataset.returnToIdle = '0'; model.dataset.activeDance = '';
       if (!model.loaded || !model.availableAnimations.length) return;
-      const idleClip = model.availableAnimations.find(name => /^idle$/i.test(name)) || model.availableAnimations.find(name => /idle/i.test(name));
+      const idleClip = model.availableAnimations.find(name => /^idle$/i.test(name)) || model.availableAnimations[0];
       if (!idleClip) { model.pause(); return; }
       try { model.pause(); model.animationName = idleClip; model.currentTime = 0; model.play(); } catch (e) {}
     }
@@ -541,7 +544,7 @@
     function playModelDance(model) {
       if (!model) return;
       if (!model.loaded) { model.dataset.pendingDance = '1'; return; }
-      const danceClip = model.availableAnimations?.find(name => /^dance$/i.test(name)) || model.availableAnimations?.find(name => /dance/i.test(name));
+      const danceClip = model.availableAnimations?.find(name => /^dance$/i.test(name)) || model.availableAnimations?.find(name => /dance/i.test(name)) || model.availableAnimations[0]; // يأخذ أول حركة متاحة إذا لم يجد رقصة
       if (!danceClip) return;
       try {
         if (model.dataset.activeDance === danceClip && model.animationName === danceClip) return;
@@ -581,7 +584,6 @@
       popBtn.appendChild(plus); setTimeout(() => plus.remove(),650);
     }
 
-    // ---- لوحة المتصدرين ----
     function switchBoardTab(tab) {
       state.boardTab = tab; document.getElementById('tabClicks').classList.toggle('active',tab === 'clicks'); document.getElementById('tabBoosts').classList.toggle('active',tab === 'boosts'); renderLeaderboard();
     }
