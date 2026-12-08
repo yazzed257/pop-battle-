@@ -961,7 +961,7 @@ button:focus-visible {
         <model-viewer
           id="boyModel"
           class="avatar-3d boy-idle"
-          src="models/mannequin-man.glb"
+          src="./mannequin-man.glb"
           alt="شخصية ثلاثية الأبعاد لفريق الشباب"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
@@ -980,7 +980,7 @@ button:focus-visible {
         <model-viewer
           id="girlModel"
           class="avatar-3d girl-idle"
-          src="models/mannequin-woman.glb"
+          src="./mannequin-woman.glb"
           alt="شخصية ثلاثية الأبعاد لفريق البنات"
           camera-target="0m 0.95m 0m"
           camera-orbit="0deg 75deg 3.35m"
@@ -1007,6 +1007,7 @@ button:focus-visible {
       </div>
     </div>
 
+    <!-- ملفات الشخصيات GLB موجودة بجانب index.html مباشرة في جذر المشروع -->
     <!-- لوحة الترتيب -->
     <div class="board-card">
       <div class="board-tabs">
@@ -1341,7 +1342,18 @@ button:focus-visible {
         }
       });
       model.addEventListener('error', () => {
-        console.error('تعذر تحميل ملف الشخصية المحلي. تأكد من وجود مجلد models بجانب index.html:', model.id, model.src);
+        // If the animated asset host is unavailable, restore the original model.
+        const fallback = model.dataset.fallbackSrc;
+        if (fallback && !model.dataset.fallbackTried) {
+          model.dataset.fallbackTried = '1';
+          model.removeAttribute('animation-name');
+          model.removeAttribute('autoplay');
+          model.removeAttribute('animation-crossfade-duration');
+          model.src = fallback;
+          console.warn('تم التحويل إلى المجسم الاحتياطي:', model.id);
+          return;
+        }
+        console.error('تعذر تحميل المجسم ثلاثي الأبعاد:', model.id, model.src);
       });
       model.addEventListener('finished', () => {
         if (model.dataset.returnToIdle === '1') {
@@ -1750,9 +1762,5 @@ button:focus-visible {
     selectTeam(state.team);
     initRealtime();
   </script>
-  <div style="width:100%;text-align:center;padding:10px 12px 18px;color:#94a3b8;font-size:10px;opacity:.8">
-    3D characters: “Mannequin Man” and “Mannequin Woman” by vinish.dev
-    (<a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener noreferrer" style="color:inherit">source</a>), CC BY 4.0.
-  </div>
 </body>
 </html>
