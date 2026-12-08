@@ -1266,7 +1266,8 @@
 
     const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-    const CLICK_FUNCTION_NAME = 'hyper-worker';
+    // تم تعديل اسم الدالة هنا لتتطابق مع الاسم في لوحة تحكم Supabase
+    const CLICK_FUNCTION_NAME = 'hyper-service';
     const MAX_CLICK_BATCH = 20;
 
     const BOOST_PACKS = Object.freeze({
@@ -2083,12 +2084,12 @@
           return { success: false,error };
         }
         if (!data || data.ok !== true || !Number.isFinite(Number(data.boys)) || !Number.isFinite(Number(data.girls))) {
-          console.warn('رد غير مؤكد من hyper-worker:',data);
+          console.warn('رد غير مؤكد من hyper-service:',data);
           return { success: false,error: 'Unconfirmed server response' };
         }
         return { success: true, boys: Number(data.boys), girls: Number(data.girls) };
       } catch (error) {
-        console.error('تعذر الاتصال بـ hyper-worker:',error);
+        console.error('تعذر الاتصال بـ hyper-service:',error);
         return { success: false,error };
       }
     }
