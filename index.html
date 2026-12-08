@@ -70,11 +70,10 @@
 
     .click-stage { padding: 15px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     
-    /* تعديلات الزر والدائرة لضمان رؤية الشخصية كاملة وخارج الدائرة */
     .character-btn { 
       position: relative; 
-      width: 230px; 
-      height: 230px; 
+      width: 240px; 
+      height: 240px; 
       border-radius: 50%; 
       border: 4px solid #398cff; 
       background: radial-gradient(circle at 35% 25%,#285da9,#101b36 72%); 
@@ -90,13 +89,14 @@
     .character-btn.girls-mode { border-color: #ff65ad; background: radial-gradient(circle at 35% 25%,#a52e72,#30132e 72%); box-shadow: 0 0 30px rgba(255,79,163,0.3); }
     .character-btn.pressed, .character-btn:active { transform: scale(.93); }
     
-    /* حجم متوازن للشخصية داخل الدائرة */
     .avatar-3d { 
-      width: 250px; 
-      height: 250px; 
+      width: 220px; 
+      height: 220px; 
       pointer-events: none; 
       transform-origin: 50% 82%; 
       filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+      /* إزاحة بسيطة لضبط التمركز */
+      margin-top: -20px;
     }
     .avatar-3d[hidden] { display: none; }
 
@@ -238,15 +238,15 @@
 
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <!-- ضبط الكاميرا بدقة لرؤية الشخصية كاملة -->
+        <!-- ضبط الكاميرا للتركيز على منتصف الجسم (1m) والاقتراب مسافة 2.5 متر -->
         <model-viewer id="boyModel" class="avatar-3d" src="./boy.glb" 
-          camera-target="0m 1m 0m" camera-orbit="0deg 75deg 3m" field-of-view="40deg" 
+          camera-target="0m 1m 0m" camera-orbit="0deg 80deg 2.5m" field-of-view="40deg" 
           shadow-intensity="1" exposure="1.15" environment-image="neutral" 
           interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan>
         </model-viewer>
         
         <model-viewer id="girlModel" class="avatar-3d" src="./girl.glb" 
-          camera-target="0m 1m 0m" camera-orbit="0deg 75deg 3m" field-of-view="40deg" 
+          camera-target="0m 1m 0m" camera-orbit="0deg 80deg 2.5m" field-of-view="40deg" 
           shadow-intensity="1" exposure="1.15" environment-image="neutral" 
           interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden>
         </model-viewer>
@@ -605,6 +605,7 @@
       popBtn.appendChild(plus); setTimeout(() => plus.remove(),650);
     }
 
+    // ---- لوحة المتصدرين ----
     function switchBoardTab(tab) {
       state.boardTab = tab; document.getElementById('tabClicks').classList.toggle('active',tab === 'clicks'); document.getElementById('tabBoosts').classList.toggle('active',tab === 'boosts'); renderLeaderboard();
     }
