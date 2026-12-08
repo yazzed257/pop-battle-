@@ -70,13 +70,34 @@
 
     .click-stage { padding: 15px 10px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     
-    /* تعديلات الزر والدائرة لضمان رؤية الشخصية كاملة */
-    .character-btn { position: relative; width: 210px; height: 210px; border-radius: 50%; border: 4px solid #398cff; background: radial-gradient(circle at 35% 25%,#285da9,#101b36 72%); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; touch-action: manipulation; overflow: hidden; }
-    .character-btn.girls-mode { border-color: #ff65ad; background: radial-gradient(circle at 35% 25%,#a52e72,#30132e 72%); }
+    /* تعديلات الزر والدائرة لضمان رؤية الشخصية كاملة وخارج الدائرة */
+    .character-btn { 
+      position: relative; 
+      width: 240px; 
+      height: 240px; 
+      border-radius: 50%; 
+      border: 4px solid #398cff; 
+      background: radial-gradient(circle at 35% 25%,#285da9,#101b36 72%); 
+      cursor: pointer; 
+      display: flex; 
+      align-items: center; 
+      justify-content: center; 
+      padding: 0; 
+      touch-action: manipulation; 
+      overflow: visible; /* للسماح للشخصية بالخروج من الدائرة */
+      box-shadow: 0 0 30px rgba(57,140,255,0.3);
+    }
+    .character-btn.girls-mode { border-color: #ff65ad; background: radial-gradient(circle at 35% 25%,#a52e72,#30132e 72%); box-shadow: 0 0 30px rgba(255,79,163,0.3); }
     .character-btn.pressed, .character-btn:active { transform: scale(.93); }
     
-    /* تصغير النموذج وتوسيطه */
-    .avatar-3d { width: 200px; height: 200px; pointer-events: none; transform-origin: 50% 82%; }
+    /* تكبير النموذج ليخرج من الدائرة */
+    .avatar-3d { 
+      width: 280px; 
+      height: 280px; 
+      pointer-events: none; 
+      transform-origin: 50% 82%; 
+      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
+    }
     .avatar-3d[hidden] { display: none; }
 
     .pop-hint { font-size: .85rem; font-weight: 900; color: #8fc5ff; margin-top: 5px; }
@@ -217,15 +238,15 @@
 
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <!-- تم تعديل إعدادات الكاميرا لتشمل الشخصية كاملة -->
+        <!-- تعديل الكاميرا لتكون أقرب وتظهر النصف العلوي للشخصية -->
         <model-viewer id="boyModel" class="avatar-3d" src="./boy.glb" 
-          camera-target="0m 1m 0m" camera-orbit="0deg 80deg 4m" field-of-view="40deg" 
+          camera-target="0m 1m 0m" camera-orbit="0deg 80deg 2.5m" field-of-view="40deg" 
           shadow-intensity="1" exposure="1.15" environment-image="neutral" 
           interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan>
         </model-viewer>
         
         <model-viewer id="girlModel" class="avatar-3d" src="./girl.glb" 
-          camera-target="0m 1m 0m" camera-orbit="0deg 80deg 4m" field-of-view="40deg" 
+          camera-target="0m 1m 0m" camera-orbit="0deg 80deg 2.5m" field-of-view="40deg" 
           shadow-intensity="1" exposure="1.15" environment-image="neutral" 
           interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden>
         </model-viewer>
@@ -532,7 +553,7 @@
       animateCenterBanner({ team: entry.team, isVip: true, tagText: `👑 دخولية VIP • #${rankIdx + 1}`, titleText: `أهلاً ${buyerInput.value.trim() || entry.player_name}!`, subText: `رصيدك: ${entry.boost_points.toLocaleString('en-US')}`, soundType: 'vip' });
     }
 
-    // ---- إدارة الشخصيات (تعديل لضمان عمل أي حركة) ----
+    // ---- إدارة الشخصيات ----
     function resetModelAnimation(model) {
       if (!model) return; model.dataset.pendingDance = '0'; model.dataset.returnToIdle = '0'; model.dataset.activeDance = '';
       if (!model.loaded || !model.availableAnimations.length) return;
@@ -544,7 +565,7 @@
     function playModelDance(model) {
       if (!model) return;
       if (!model.loaded) { model.dataset.pendingDance = '1'; return; }
-      const danceClip = model.availableAnimations?.find(name => /^dance$/i.test(name)) || model.availableAnimations?.find(name => /dance/i.test(name)) || model.availableAnimations[0]; // يأخذ أول حركة متاحة إذا لم يجد رقصة
+      const danceClip = model.availableAnimations?.find(name => /^dance$/i.test(name)) || model.availableAnimations?.find(name => /dance/i.test(name)) || model.availableAnimations[0];
       if (!danceClip) return;
       try {
         if (model.dataset.activeDance === danceClip && model.animationName === danceClip) return;
@@ -584,6 +605,7 @@
       popBtn.appendChild(plus); setTimeout(() => plus.remove(),650);
     }
 
+    // ---- لوحة المتصدرين ----
     function switchBoardTab(tab) {
       state.boardTab = tab; document.getElementById('tabClicks').classList.toggle('active',tab === 'clicks'); document.getElementById('tabBoosts').classList.toggle('active',tab === 'boosts'); renderLeaderboard();
     }
