@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -1261,28 +1260,27 @@
   </dialog>
 
   <script>
+    // تم إصلاح المفتاح المكرر هنا
     const SUPABASE_URL = 'https://cszttukzmakpjiicbfmr.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzenR0dWt6bWFrcGppaWNiZm1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTIwMjksImV4cCI6MjExMjI2ODAyOX0.XjAgppUPq_3UClJ2h6EKkU_xrH_PD9AYuKi1PoIp7rM.eyJpc3MiOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJIUzI1NiIsInJlZiI6ImNzenR0dWt6bWFrcGppaWNiZm1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTIwMjksImV4cCI6MjExMjI2ODAyOX0.XjAgppUPq_3UClJ2h6EKkU_xrH_PD9AYuKi1PoIp7rM';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzenR0dWt6bWFrcGppaWNiZm1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTIwMjksImV4cCI6MjExMjI2ODAyOX0.XjAgppUPq_3UClJ2h6EKkU_xrH_PD9AYuKi1PoIp7rM';
 
     const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
     const CLICK_FUNCTION_NAME = 'hyper-worker';
     const MAX_CLICK_BATCH = 20;
 
-    const BOOST_PACKS = {
+    const BOOST_PACKS = Object.freeze({
       10: 5000,
       25: 15000,
       50: 35000
-    };
+    });
 
     function getOrCreatePlayerId() {
       let id = localStorage.getItem('pop_player_id');
-
       if (!id) {
         id = 'p_' + Math.random().toString(36).slice(2,12) + '_' + Date.now().toString(36);
         localStorage.setItem('pop_player_id',id);
       }
-
       return id;
     }
 
@@ -1290,13 +1288,17 @@
     const savedTeam = localStorage.getItem('pop_team') || 'boys';
     const savedClicks = parseInt(localStorage.getItem('pop_my_clicks') || '0',10);
     const savedBuyerName = localStorage.getItem('pop_buyer_name') || '';
+    
+    // استرجاع الضغطات المعلقة من التخزين المحلي
+    const savedPendingBoys = parseInt(localStorage.getItem('pop_pending_boys') || '0', 10);
+    const savedPendingGirls = parseInt(localStorage.getItem('pop_pending_girls') || '0', 10);
 
     let state = {
       team: savedTeam,
       serverBoys: 0,
       serverGirls: 0,
-      pendingBoys: 0,
-      pendingGirls: 0,
+      pendingBoys: isNaN(savedPendingBoys) ? 0 : savedPendingBoys,
+      pendingGirls: isNaN(savedPendingGirls) ? 0 : savedPendingGirls,
       myClicks: isNaN(savedClicks) ? 0 : savedClicks,
       myBoosts: 0,
       loaded: false,
@@ -1310,13 +1312,17 @@
     };
 
     let soundEnabled = localStorage.getItem('pop_sound_enabled') !== 'false';
-
     const buyerInput = document.getElementById('buyerNameInput');
     buyerInput.value = savedBuyerName;
 
+    // إضافة debounce لحفظ اسم المشتري لتجنب كثرة الكتابة في التخزين
+    let saveNameTimeout;
     buyerInput.addEventListener('input',() => {
-      localStorage.setItem('pop_buyer_name',buyerInput.value.trim());
-      renderLeaderboard();
+      clearTimeout(saveNameTimeout);
+      saveNameTimeout = setTimeout(() => {
+        localStorage.setItem('pop_buyer_name',buyerInput.value.trim());
+        renderLeaderboard();
+      }, 500);
     });
 
     let audioCtx = null;
@@ -1326,69 +1332,39 @@
     let purchasesInitialized = false;
     const knownPurchaseIds = new Set();
 
-    /*
-      إنشاء AudioContext دون محاولة تشغيله تلقائياً.
-      يتم استئنافه عند تفاعل المستخدم مع الصفحة.
-    */
     function getAudioContext() {
       if (!audioCtx) {
-        const AudioContextClass =
-          window.AudioContext || window.webkitAudioContext;
-
-        if (!AudioContextClass) {
-          throw new Error('AudioContext غير مدعوم في هذا المتصفح');
-        }
-
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) throw new Error('AudioContext غير مدعوم في هذا المتصفح');
         audioCtx = new AudioContextClass();
       }
-
       return audioCtx;
     }
 
-    /*
-      فتح الصوت بعد تفاعل المستخدم.
-      بعض المتصفحات، خصوصاً iOS Safari، تمنع الصوت
-      حتى يحدث تفاعل مباشر من المستخدم.
-    */
     function unlockAudio() {
       if (!soundEnabled) return;
-
       try {
         const ctx = getAudioContext();
-
         if (ctx.state === 'suspended') {
-          ctx.resume().catch(error => {
-            console.warn('تعذر تفعيل الصوت:',error);
-          });
+          ctx.resume().catch(error => console.warn('تعذر تفعيل الصوت:',error));
         }
       } catch (error) {
         console.warn('تعذر تهيئة الصوت:',error);
       }
     }
 
-    /*
-      تشغيل المؤثر بعد التأكد أن AudioContext يعمل.
-      يمنع محاولة إنشاء الأصوات داخل سياق متوقف.
-    */
     function runWhenAudioReady(callback) {
       if (!soundEnabled) return;
-
       try {
         const ctx = getAudioContext();
-
         if (ctx.state === 'running') {
           callback(ctx);
           return;
         }
-
         if (ctx.state === 'suspended') {
           ctx.resume().then(() => {
-            if (soundEnabled && ctx.state === 'running') {
-              callback(ctx);
-            }
-          }).catch(error => {
-            console.warn('تعذر استئناف الصوت:',error);
-          });
+            if (soundEnabled && ctx.state === 'running') callback(ctx);
+          }).catch(error => console.warn('تعذر استئناف الصوت:',error));
         }
       } catch (error) {
         console.warn('تعذر تشغيل الصوت:',error);
@@ -1397,43 +1373,30 @@
 
     function updateSoundButton() {
       const button = document.getElementById('soundToggleBtn');
-
       button.textContent = soundEnabled ? '🔊 الصوت يعمل' : '🔇 الصوت مغلق';
       button.classList.toggle('muted',!soundEnabled);
-      button.setAttribute(
-        'aria-label',
-        soundEnabled ? 'إيقاف صوت الضغط' : 'تشغيل صوت الضغط'
-      );
+      button.setAttribute('aria-label', soundEnabled ? 'إيقاف صوت الضغط' : 'تشغيل صوت الضغط');
     }
 
     function togglePopSound() {
       soundEnabled = !soundEnabled;
       localStorage.setItem('pop_sound_enabled',String(soundEnabled));
       updateSoundButton();
-
-      if (soundEnabled) {
-        unlockAudio();
-      }
+      if (soundEnabled) unlockAudio();
     }
 
-    // صوت POP قصير: ضربة صوتية مع طبقة هوائية خفيفة.
     function playPopSound() {
       if (!soundEnabled) return;
-
       runWhenAudioReady(ctx => {
         const now = ctx.currentTime;
-
         const osc = ctx.createOscillator();
         const oscGain = ctx.createGain();
-
         osc.type = 'sine';
         osc.frequency.setValueAtTime(state.team === 'boys' ? 420 : 560,now);
         osc.frequency.exponentialRampToValueAtTime(105,now + .095);
-
         oscGain.gain.setValueAtTime(.0001,now);
         oscGain.gain.exponentialRampToValueAtTime(.19,now + .008);
         oscGain.gain.exponentialRampToValueAtTime(.0001,now + .105);
-
         osc.connect(oscGain);
         oscGain.connect(ctx.destination);
         osc.start(now);
@@ -1442,28 +1405,22 @@
         const bufferSize = Math.floor(ctx.sampleRate * .035);
         const buffer = ctx.createBuffer(1,bufferSize,ctx.sampleRate);
         const data = buffer.getChannelData(0);
-
         for (let i = 0; i < bufferSize; i++) {
           data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
         }
-
         const noise = ctx.createBufferSource();
         const filter = ctx.createBiquadFilter();
         const noiseGain = ctx.createGain();
-
         noise.buffer = buffer;
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(1800,now);
         filter.frequency.exponentialRampToValueAtTime(350,now + .035);
-
         noiseGain.gain.setValueAtTime(.0001,now);
         noiseGain.gain.exponentialRampToValueAtTime(.07,now + .003);
         noiseGain.gain.exponentialRampToValueAtTime(.0001,now + .035);
-
         noise.connect(filter);
         filter.connect(noiseGain);
         noiseGain.connect(ctx.destination);
-
         noise.start(now);
         noise.stop(now + .04);
       });
@@ -1471,23 +1428,17 @@
 
     function playBoostEntranceSound(team) {
       if (!soundEnabled) return;
-
       runWhenAudioReady(ctx => {
-        const notes = team === 'boys'
-          ? [392,523.25,659.25,783.99]
-          : [440,554.37,659.25,880];
-
+        const notes = team === 'boys' ? [392,523.25,659.25,783.99] : [440,554.37,659.25,880];
         notes.forEach((freq,idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           const startAt = ctx.currentTime + idx * .075;
-
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq,startAt);
           gain.gain.setValueAtTime(.001,startAt);
           gain.gain.linearRampToValueAtTime(.11,startAt + .02);
           gain.gain.exponentialRampToValueAtTime(.001,startAt + .16);
-
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(startAt);
@@ -1498,21 +1449,17 @@
 
     function playTop10VipSound() {
       if (!soundEnabled) return;
-
       runWhenAudioReady(ctx => {
         const chord = [523.25,659.25,783.99,1046.5];
-
         chord.forEach((freq,idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           const startAt = ctx.currentTime + idx * .08;
-
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(freq,startAt);
           gain.gain.setValueAtTime(.001,startAt);
           gain.gain.linearRampToValueAtTime(.065,startAt + .025);
           gain.gain.exponentialRampToValueAtTime(.001,startAt + .24);
-
           osc.connect(gain);
           gain.connect(ctx.destination);
           osc.start(startAt);
@@ -1530,7 +1477,6 @@
 
       card.classList.remove('boys-theme','girls-theme','vip-top10');
       card.classList.add(options.team === 'boys' ? 'boys-theme' : 'girls-theme');
-
       if (options.isVip) card.classList.add('vip-top10');
 
       tag.textContent = options.tagText;
@@ -1541,24 +1487,16 @@
       void banner.offsetWidth;
       banner.classList.add('active');
 
-      if (options.soundType === 'vip') {
-        playTop10VipSound();
-      } else {
-        playBoostEntranceSound(options.team);
-      }
+      if (options.soundType === 'vip') playTop10VipSound();
+      else playBoostEntranceSound(options.team);
 
       clearTimeout(bannerTimer);
       bannerTimer = setTimeout(() => banner.classList.remove('active'),3150);
     }
 
     function showCenterBoostBanner(buyerName,team,priceSar,clicksBonus) {
-      const displayName = buyerName && buyerName.trim()
-        ? buyerName.trim()
-        : 'بطل التحدي';
-
-      const teamLabel = team === 'boys'
-        ? '💙 فريق الشباب'
-        : '💗 فريق البنات';
+      const displayName = buyerName && buyerName.trim() ? buyerName.trim() : 'بطل التحدي';
+      const teamLabel = team === 'boys' ? '💙 فريق الشباب' : '💗 فريق البنات';
 
       animateCenterBanner({
         team,
@@ -1572,40 +1510,25 @@
 
     function checkTop10EntranceBanner() {
       if (state.top10EntranceShown) return;
-
       const totals = new Map();
-
       for (const purchase of state.purchases) {
         const id = purchase.player_id;
         if (!id) continue;
-
-        const existing = totals.get(id) || {
-          player_id: id,
-          player_name: purchase.player_name || 'بطل التحدي',
-          team: purchase.team || 'boys',
-          boost_points: 0
-        };
-
+        const existing = totals.get(id) || { player_id: id, player_name: purchase.player_name || 'بطل التحدي', team: purchase.team || 'boys', boost_points: 0 };
         existing.boost_points += Number(purchase.boost_points) || 0;
-
         if (purchase.created_at && (!existing.latestDate || purchase.created_at > existing.latestDate)) {
           existing.player_name = purchase.player_name || existing.player_name;
           existing.team = purchase.team || existing.team;
           existing.latestDate = purchase.created_at;
         }
-
         totals.set(id,existing);
       }
 
-      const sortedBoosters = Array.from(totals.values())
-        .sort((a,b) => b.boost_points - a.boost_points)
-        .slice(0,10);
-
+      const sortedBoosters = Array.from(totals.values()).sort((a,b) => b.boost_points - a.boost_points).slice(0,10);
       const rankIdx = sortedBoosters.findIndex(p => p.player_id === playerId);
       if (rankIdx === -1) return;
 
       state.top10EntranceShown = true;
-
       const entry = sortedBoosters[rankIdx];
       const displayName = buyerInput.value.trim() || entry.player_name || 'بطل التحدي';
 
@@ -1619,28 +1542,21 @@
       });
     }
 
-    function setMouthOpen(isOpen) {
-      // الشخصيات الحالية لا تحتوي على تحريك للفم.
-    }
+    function setMouthOpen(isOpen) {}
 
     function resetModelAnimation(model) {
       if (!model) return;
-
       model.dataset.pendingDance = '0';
       model.dataset.returnToIdle = '0';
       model.dataset.activeDance = '';
-
       if (!model.loaded || !model.availableAnimations.length) return;
-
+      
       const clips = model.availableAnimations;
-      const idleClip = clips.find(name => /^idle$/i.test(name))
-        || clips.find(name => /idle/i.test(name));
-
+      const idleClip = clips.find(name => /^idle$/i.test(name)) || clips.find(name => /idle/i.test(name));
       if (!idleClip) {
         model.pause();
         return;
       }
-
       try {
         model.pause();
         model.animationName = idleClip;
@@ -1653,25 +1569,19 @@
 
     function playModelDance(model) {
       if (!model) return;
-
       if (!model.loaded) {
         model.dataset.pendingDance = '1';
         return;
       }
-
       const clips = model.availableAnimations || [];
-      const danceClip = clips.find(name => /^dance$/i.test(name))
-        || clips.find(name => /dance/i.test(name))
-        || clips.find(name => /cheer|clapping/i.test(name));
-
+      const danceClip = clips.find(name => /^dance$/i.test(name)) || clips.find(name => /dance/i.test(name)) || clips.find(name => /cheer|clapping/i.test(name));
+      
       if (!danceClip) {
         console.warn('لا توجد حركة Dance داخل هذا المجسم:',clips);
         return;
       }
-
       try {
         if (model.dataset.activeDance === danceClip && model.animationName === danceClip) return;
-
         model.pause();
         model.dataset.returnToIdle = '0';
         model.dataset.activeDance = danceClip;
@@ -1685,10 +1595,8 @@
 
     ['boyModel','girlModel'].forEach(id => {
       const model = document.getElementById(id);
-
       model.addEventListener('load',() => {
         model.dataset.modelLoaded = '1';
-
         if (model.dataset.pendingDance === '1') {
           model.dataset.pendingDance = '0';
           playModelDance(model);
@@ -1699,7 +1607,6 @@
 
       model.addEventListener('error',() => {
         const fallback = model.dataset.fallbackSrc;
-
         if (fallback && !model.dataset.fallbackTried) {
           model.dataset.fallbackTried = '1';
           model.removeAttribute('animation-name');
@@ -1709,7 +1616,6 @@
           console.warn('تم التحويل إلى المجسم الاحتياطي:',model.id);
           return;
         }
-
         console.error('تعذر تحميل المجسم ثلاثي الأبعاد:',model.id,model.src);
       });
 
@@ -1723,7 +1629,6 @@
 
     function selectTeam(team) {
       if (team !== 'boys' && team !== 'girls') return;
-
       state.team = team;
       localStorage.setItem('pop_team',team);
 
@@ -1755,38 +1660,24 @@
         popHint.textContent = 'اضغطي على البنت وخليها ترقص لدعم البنات!';
         popHint.classList.add('girls-text');
       }
-
       render();
     }
 
-    // علامة +1 تظهر الآن داخل زر الشخصية وفي مكان الضغطة نفسها.
     function spawnPlusOne(e) {
       const popBtn = document.getElementById('popBtn');
       const rect = popBtn.getBoundingClientRect();
       const plus = document.createElement('div');
-
       plus.className = 'float-plus';
       plus.textContent = '+1';
       plus.style.color = state.team === 'boys' ? '#60a5fa' : '#f472b6';
-
-      const hasPointerPosition =
-        Number.isFinite(e.clientX) &&
-        Number.isFinite(e.clientY) &&
-        (e.clientX !== 0 || e.clientY !== 0);
-
-      const x = hasPointerPosition
-        ? e.clientX - rect.left
-        : rect.width / 2;
-
-      const y = hasPointerPosition
-        ? e.clientY - rect.top
-        : rect.height / 2;
+      
+      const hasPointerPosition = Number.isFinite(e.clientX) && Number.isFinite(e.clientY) && (e.clientX !== 0 || e.clientY !== 0);
+      const x = hasPointerPosition ? e.clientX - rect.left : rect.width / 2;
+      const y = hasPointerPosition ? e.clientY - rect.top : rect.height / 2;
 
       plus.style.left = x + 'px';
       plus.style.top = y + 'px';
-
       popBtn.appendChild(plus);
-
       setTimeout(() => plus.remove(),650);
     }
 
@@ -1797,8 +1688,6 @@
       renderLeaderboard();
     }
 
-    // تجميع اللاعبين من مصدرين منفصلين:
-    // الضغطات من player_stats، والشحن من purchases.
     function getMergedPlayers() {
       const isBoost = state.boardTab === 'boosts';
       const currentName = buyerInput.value.trim() || 'بطل التحدي';
@@ -1808,28 +1697,16 @@
         for (const purchase of state.purchases) {
           const id = purchase.player_id;
           if (!id) continue;
-
-          const existing = map.get(id) || {
-            player_id: id,
-            player_name: purchase.player_name || 'بطل التحدي',
-            team: purchase.team || 'boys',
-            score: 0,
-            isMe: id === playerId
-          };
-
+          const existing = map.get(id) || { player_id: id, player_name: purchase.player_name || 'بطل التحدي', team: purchase.team || 'boys', score: 0, isMe: id === playerId };
           existing.score += Number(purchase.boost_points) || 0;
-
           if (purchase.created_at && (!existing.latestDate || purchase.created_at > existing.latestDate)) {
             existing.player_name = purchase.player_name || existing.player_name;
             existing.team = purchase.team || existing.team;
             existing.latestDate = purchase.created_at;
           }
-
           map.set(id,existing);
         }
-
         const myEntry = map.get(playerId);
-
         if (myEntry) {
           myEntry.isMe = true;
           myEntry.player_name = currentName;
@@ -1838,7 +1715,6 @@
       } else {
         for (const p of state.players) {
           const isMe = p.player_id === playerId;
-
           map.set(p.player_id,{
             player_id: p.player_id,
             player_name: p.player_name || 'بطل التحدي',
@@ -1847,13 +1723,9 @@
             isMe
           });
         }
-
         const existingMe = map.get(playerId);
-        const myLiveVal = Math.max(
-          state.myClicks,
-          Number(existingMe?.score) || 0
-        );
-
+        const myLiveVal = Math.max(state.myClicks, Number(existingMe?.score) || 0);
+        
         map.set(playerId,{
           player_id: playerId,
           player_name: currentName,
@@ -1863,19 +1735,15 @@
         });
       }
 
-      return Array.from(map.values())
-        .filter(item => item.score > 0 || item.isMe)
-        .sort((a,b) => b.score - a.score);
+      return Array.from(map.values()).filter(item => item.score > 0 || item.isMe).sort((a,b) => b.score - a.score);
     }
 
     function getPlayerInitials(name) {
       const cleanName = String(name || 'بطل التحدي').trim();
       const parts = cleanName.split(/\s+/).filter(Boolean);
-
       if (parts.length > 1) {
         return (Array.from(parts[0])[0] || '') + (Array.from(parts[1])[0] || '');
       }
-
       return Array.from(cleanName).slice(0,2).join('');
     }
 
@@ -1891,7 +1759,6 @@
       const isBoost = state.boardTab === 'boosts';
       const unitLabel = isBoost ? 'نقطة شحن' : 'ضغطة';
       const sorted = getMergedPlayers();
-
       const myIndex = sorted.findIndex(p => p.isMe);
       const myEntry = myIndex >= 0 ? sorted[myIndex] : null;
 
@@ -1902,13 +1769,9 @@
       if (!myEntry || myEntry.score === 0) {
         myRankLabel.textContent = 'ترتيبك الحالي: غير مصنف بعد';
         myScoreBadge.textContent = `0 ${unitLabel}`;
-
-        nextRankTarget.textContent = isBoost
-          ? 'سجّل عملية شحن تجريبية للظهور في ترتيب الشحن'
-          : 'اضغط الآن لتسجيل ترتيبك ومنافسة المراكز';
+        nextRankTarget.textContent = isBoost ? 'سجّل عملية شحن تجريبية للظهور في ترتيب الشحن' : 'اضغط الآن لتسجيل ترتيبك ومنافسة المراكز';
       } else {
         const rankNum = myIndex + 1;
-
         myRankLabel.textContent = `ترتيبك الحالي: #${rankNum} من ${sorted.length}`;
         myScoreBadge.textContent = `${myEntry.score.toLocaleString('en-US')} ${unitLabel}`;
 
@@ -1917,9 +1780,7 @@
         } else {
           const aboveEntry = sorted[myIndex - 1];
           const diff = Math.max(1,aboveEntry.score - myEntry.score + 1);
-
-          nextRankTarget.textContent =
-            `باقي لك ${diff.toLocaleString('en-US')} ${unitLabel} لتصعد للمركز #${rankNum - 1} (${aboveEntry.player_name})`;
+          nextRankTarget.textContent = `باقي لك ${diff.toLocaleString('en-US')} ${unitLabel} لتصعد للمركز #${rankNum - 1} (${aboveEntry.player_name})`;
         }
       }
 
@@ -1941,25 +1802,18 @@
       topList.forEach((item,idx) => {
         const row = document.createElement('div');
         row.className = `leader-row${item.isMe ? ' is-me' : ''}`;
-
         const left = document.createElement('div');
         left.className = 'leader-left';
-
         const rank = document.createElement('span');
         rank.className = 'leader-medal';
         rank.textContent = medals[idx] || `#${idx + 1}`;
-
         const avatar = createPlayerAvatar(item);
-
         const playerName = document.createElement('span');
         playerName.className = 'leader-name';
-        playerName.textContent =
-          `${item.player_name || 'بطل التحدي'}${item.isMe ? ' (أنت)' : ''}`;
-
+        playerName.textContent = `${item.player_name || 'بطل التحدي'}${item.isMe ? ' (أنت)' : ''}`;
         const score = document.createElement('div');
         score.className = 'leader-score';
         score.textContent = Number(item.score || 0).toLocaleString('en-US');
-
         left.append(rank,avatar,playerName);
         row.append(left,score);
         listEl.appendChild(row);
@@ -1969,18 +1823,8 @@
     }
 
     function renderAchievements(sortedPlayers) {
-      const myClicks = Math.max(
-        state.myClicks,
-        Number(state.players.find(p => p.player_id === playerId)?.clicks) || 0
-      );
-
-      const clickPlayers = [...state.players]
-        .map(p => ({
-          player_id: p.player_id,
-          score: Number(p.clicks) || 0
-        }))
-        .sort((a,b) => b.score - a.score);
-
+      const myClicks = Math.max(state.myClicks, Number(state.players.find(p => p.player_id === playerId)?.clicks) || 0);
+      const clickPlayers = [...state.players].map(p => ({ player_id: p.player_id, score: Number(p.clicks) || 0 })).sort((a,b) => b.score - a.score);
       const myClickRank = clickPlayers.findIndex(p => p.player_id === playerId);
       const isMostActive = myClicks > 0 && myClickRank === 0;
 
@@ -1992,64 +1836,42 @@
     function setAchievement(cardId,statusId,unlocked) {
       const card = document.getElementById(cardId);
       const status = document.getElementById(statusId);
-
       card.classList.toggle('unlocked',unlocked);
       status.textContent = unlocked ? '✓ تم الإنجاز' : 'مقفل';
     }
 
     async function fetchLeaderboard() {
-      const { data,error } = await db
-        .from('player_stats')
-        .select('player_id, player_name, team, clicks')
-        .order('clicks',{ ascending: false })
-        .limit(100);
-
+      const { data,error } = await db.from('player_stats').select('player_id, player_name, team, clicks').order('clicks',{ ascending: false }).limit(100);
       if (error || !Array.isArray(data)) {
         console.error('تعذر تحميل لوحة الضغطات:',error);
         return;
       }
-
       state.players = data;
-
       const me = data.find(p => p.player_id === playerId);
-
       if (me) {
         const dbClicks = Number(me.clicks) || 0;
-
         if (dbClicks > state.myClicks) {
           state.myClicks = dbClicks;
           localStorage.setItem('pop_my_clicks',String(state.myClicks));
         }
       }
-
       renderLeaderboard();
     }
 
-    // جلب سجل المشتريات لاكتشاف العمليات الجديدة فقط.
-    // أول تحميل يسجل المعرفات الموجودة دون عرض إشعارات قديمة.
     async function fetchPurchases() {
       if (purchaseFetchInProgress) {
         purchaseFetchQueued = true;
         return;
       }
-
       purchaseFetchInProgress = true;
-
       try {
         do {
           purchaseFetchQueued = false;
-
-          const { data,error } = await db
-            .from('purchases')
-            .select('id, player_id, player_name, team, price_sar, boost_points, created_at')
-            .order('created_at',{ ascending: false })
-            .limit(100);
-
+          const { data,error } = await db.from('purchases').select('id, player_id, player_name, team, price_sar, boost_points, created_at').order('created_at',{ ascending: false }).limit(100);
           if (error) {
             console.error('تعذر تحميل سجل المشتريات:',error);
             break;
           }
-
           const incomingPurchases = Array.isArray(data) ? data : [];
           const newPurchases = [];
 
@@ -2059,14 +1881,11 @@
                 knownPurchaseIds.add(String(purchase.id));
               }
             });
-
             purchasesInitialized = true;
           } else {
             incomingPurchases.forEach(purchase => {
               if (purchase.id === null || purchase.id === undefined) return;
-
               const purchaseId = String(purchase.id);
-
               if (!knownPurchaseIds.has(purchaseId)) {
                 newPurchases.push(purchase);
                 knownPurchaseIds.add(purchaseId);
@@ -2075,30 +1894,19 @@
           }
 
           state.purchases = incomingPurchases;
-
           renderLeaderboard();
           checkTop10EntranceBanner();
 
           if (newPurchases.length > 0) {
-            newPurchases.sort((a,b) => {
-              return new Date(a.created_at || 0) - new Date(b.created_at || 0);
-            });
-
+            newPurchases.sort((a,b) => new Date(a.created_at || 0) - new Date(b.created_at || 0));
             const latestPurchase = newPurchases[newPurchases.length - 1];
-
-            showCenterBoostBanner(
-              latestPurchase.player_name,
-              latestPurchase.team,
-              latestPurchase.price_sar,
-              latestPurchase.boost_points
-            );
+            showCenterBoostBanner(latestPurchase.player_name, latestPurchase.team, latestPurchase.price_sar, latestPurchase.boost_points);
           }
         } while (purchaseFetchQueued);
       } catch (error) {
         console.error('حدث خطأ أثناء قراءة المشتريات:',error);
       } finally {
         purchaseFetchInProgress = false;
-
         if (purchaseFetchQueued) {
           purchaseFetchQueued = false;
           fetchPurchases();
@@ -2106,30 +1914,19 @@
       }
     }
 
-    // تحميل إجمالي الشحن لكل لاعب من عرض VIP في Supabase.
-    // الترتيب الدائم حسب إجمالي المبلغ من الأعلى إلى الأقل.
     async function fetchVipLeaderboard() {
-      const { data,error } = await db
-        .from('vip_spenders')
-        .select('player_id, player_name, team, total_spent_sar, total_boost_points, purchase_count')
-        .order('total_spent_sar',{ ascending: false })
-        .limit(100);
-
+      const { data,error } = await db.from('vip_spenders').select('player_id, player_name, team, total_spent_sar, total_boost_points, purchase_count').order('total_spent_sar',{ ascending: false }).limit(100);
       if (error) {
         console.error('تعذر تحميل قائمة VIP:',error);
-
         const list = document.getElementById('vipList');
-
         if (list) {
           const message = document.createElement('div');
           message.className = 'vip-empty';
           message.textContent = 'تعذر تحميل قائمة VIP. تحقق من إنشاء vip_spenders وصلاحيات القراءة.';
           list.replaceChildren(message);
         }
-
         return;
       }
-
       state.vipPlayers = Array.isArray(data) ? data : [];
       renderVipList();
     }
@@ -2137,7 +1934,6 @@
     function renderVipList() {
       const list = document.getElementById('vipList');
       if (!list) return;
-
       if (!state.vipPlayers.length) {
         const empty = document.createElement('div');
         empty.className = 'vip-empty';
@@ -2152,63 +1948,41 @@
       state.vipPlayers.forEach((player,index) => {
         const row = document.createElement('div');
         row.className = 'vip-row';
-
         const info = document.createElement('div');
         info.className = 'vip-player-info';
-
         const rank = document.createElement('span');
         rank.className = 'vip-rank';
         rank.textContent = medals[index] || `#${index + 1}`;
-
         const name = document.createElement('span');
         name.className = 'vip-player-name';
         name.textContent = player.player_name || 'بطل التحدي';
-
         info.append(rank,name);
-
         const total = document.createElement('div');
         total.className = 'vip-total';
-        total.textContent =
-          `${Number(player.total_spent_sar || 0).toLocaleString('en-US')} ريال`;
-
+        total.textContent = `${Number(player.total_spent_sar || 0).toLocaleString('en-US')} ريال`;
         row.append(info,total);
         fragment.appendChild(row);
       });
-
       list.replaceChildren(fragment);
     }
 
     async function openVipList() {
       const dialog = document.getElementById('vipDialog');
-
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-
+      if (!dialog.open) dialog.showModal();
       await fetchVipLeaderboard();
     }
 
-    // فتح نافذة المتصدرين وتحديث بياناتها عند الفتح.
     function openLeaderboard() {
       const dialog = document.getElementById('leaderboardDialog');
-
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-
+      if (!dialog.open) dialog.showModal();
       renderLeaderboard();
       fetchLeaderboard();
       fetchPurchases();
     }
 
-    // فتح نافذة الإنجازات وتحديث حالة الإنجازات.
     function openAchievements() {
       const dialog = document.getElementById('achievementsDialog');
-
-      if (!dialog.open) {
-        dialog.showModal();
-      }
-
+      if (!dialog.open) dialog.showModal();
       renderAchievements(getMergedPlayers());
       fetchLeaderboard();
     }
@@ -2218,15 +1992,11 @@
       const totalGirls = state.serverGirls + state.pendingGirls;
 
       if (state.loaded) {
-        document.getElementById('boysTotal').textContent =
-          totalBoys.toLocaleString('en-US');
-
-        document.getElementById('girlsTotal').textContent =
-          totalGirls.toLocaleString('en-US');
+        document.getElementById('boysTotal').textContent = totalBoys.toLocaleString('en-US');
+        document.getElementById('girlsTotal').textContent = totalGirls.toLocaleString('en-US');
       }
 
-      document.getElementById('myClicks').textContent =
-        state.myClicks.toLocaleString('en-US');
+      document.getElementById('myClicks').textContent = state.myClicks.toLocaleString('en-US');
 
       const sum = Math.max(1,totalBoys + totalGirls);
       const boysPct = Math.round((totalBoys / sum) * 100);
@@ -2234,7 +2004,6 @@
 
       document.getElementById('barBoys').style.width = boysPct + '%';
       document.getElementById('barGirls').style.width = girlsPct + '%';
-
       document.getElementById('boysPercent').textContent = boysPct + '%';
       document.getElementById('girlsPercent').textContent = girlsPct + '%';
 
@@ -2249,25 +2018,18 @@
       } else if (totalBoys > totalGirls) {
         leadingTeam.textContent = '💙 الشباب في المقدمة';
         leadingTeam.style.color = '#80bbff';
-        teamDifference.textContent =
-          `يتقدم الشباب بفارق ${difference.toLocaleString('en-US')} ضغطة`;
+        teamDifference.textContent = `يتقدم الشباب بفارق ${difference.toLocaleString('en-US')} ضغطة`;
       } else {
         leadingTeam.textContent = '💗 البنات في المقدمة';
         leadingTeam.style.color = '#ff9bc9';
-        teamDifference.textContent =
-          `تتقدم البنات بفارق ${difference.toLocaleString('en-US')} ضغطة`;
+        teamDifference.textContent = `تتقدم البنات بفارق ${difference.toLocaleString('en-US')} ضغطة`;
       }
 
       renderLeaderboard();
     }
 
     async function initRealtime() {
-      const { data,error } = await db
-        .from('battle_scores')
-        .select('boys, girls')
-        .eq('id',1)
-        .single();
-
+      const { data,error } = await db.from('battle_scores').select('boys, girls').eq('id',1).single();
       if (!error && data) {
         state.serverBoys = Number(data.boys) || 0;
         state.serverGirls = Number(data.girls) || 0;
@@ -2281,95 +2043,50 @@
       await fetchPurchases();
       await fetchVipLeaderboard();
 
-      db.channel('battle-live')
-        .on(
-          'postgres_changes',
-          {
-            event: 'UPDATE',
-            schema: 'public',
-            table: 'battle_scores',
-            filter: 'id=eq.1'
-          },
-          payload => {
+      try {
+        db.channel('battle-live')
+          .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'battle_scores', filter: 'id=eq.1' }, payload => {
             if (payload.new) {
               state.serverBoys = Number(payload.new.boys) || 0;
               state.serverGirls = Number(payload.new.girls) || 0;
               state.loaded = true;
               render();
             }
-          }
-        )
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'player_stats'
-          },
-          () => {
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'player_stats' }, () => {
             fetchLeaderboard();
-          }
-        )
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: 'purchases'
-          },
-          () => {
+          })
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'purchases' }, () => {
             fetchPurchases();
             fetchVipLeaderboard();
-          }
-        )
-        .subscribe(status => {
-          const liveStatus = document.getElementById('liveStatus');
-
-          if (status === 'SUBSCRIBED') {
-            liveStatus.textContent = 'مباشر • متصل';
-          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            liveStatus.textContent = 'إعادة الاتصال...';
-          }
-        });
+          })
+          .subscribe(status => {
+            const liveStatus = document.getElementById('liveStatus');
+            if (status === 'SUBSCRIBED') liveStatus.textContent = 'مباشر • متصل';
+            else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') liveStatus.textContent = 'إعادة الاتصال...';
+          });
+      } catch (err) {
+        console.warn('خطأ في الاتصال المباشر:', err);
+      }
     }
 
-    // نظام الضغطات الأصلي: لا تغيير على آلية المزامنة أو Edge Function.
     async function sendClickBatch(team,count,playerName) {
       if (!Number.isInteger(count) || count < 1 || count > MAX_CLICK_BATCH) {
         return { success: false,error: 'Invalid batch size' };
       }
-
       try {
         const { data,error } = await db.functions.invoke(CLICK_FUNCTION_NAME,{
-          body: {
-            action: 'clicks',
-            player_id: playerId,
-            player_name: playerName,
-            team,
-            count
-          }
+          body: { action: 'clicks', player_id: playerId, player_name: playerName, team, count }
         });
-
         if (error) {
           console.error('فشل إرسال دفعة الضغطات:',error);
           return { success: false,error };
         }
-
-        if (
-          !data ||
-          data.ok !== true ||
-          !Number.isFinite(Number(data.boys)) ||
-          !Number.isFinite(Number(data.girls))
-        ) {
+        if (!data || data.ok !== true || !Number.isFinite(Number(data.boys)) || !Number.isFinite(Number(data.girls))) {
           console.warn('رد غير مؤكد من hyper-worker:',data);
           return { success: false,error: 'Unconfirmed server response' };
         }
-
-        return {
-          success: true,
-          boys: Number(data.boys),
-          girls: Number(data.girls)
-        };
+        return { success: true, boys: Number(data.boys), girls: Number(data.girls) };
       } catch (error) {
         console.error('تعذر الاتصال بـ hyper-worker:',error);
         return { success: false,error };
@@ -2378,53 +2095,40 @@
 
     async function flushTeamClicks(team,snapshotCount,playerName) {
       let sent = 0;
-
       while (sent < snapshotCount) {
         const remaining = snapshotCount - sent;
         const batchCount = Math.min(MAX_CLICK_BATCH,remaining);
-
         const result = await sendClickBatch(team,batchCount,playerName);
-
-        if (!result.success) {
-          break;
-        }
-
+        if (!result.success) break;
+        
         state.serverBoys = Math.max(state.serverBoys,result.boys);
         state.serverGirls = Math.max(state.serverGirls,result.girls);
 
         if (team === 'boys') {
           state.pendingBoys = Math.max(0,state.pendingBoys - batchCount);
+          localStorage.setItem('pop_pending_boys', String(state.pendingBoys));
         } else {
           state.pendingGirls = Math.max(0,state.pendingGirls - batchCount);
+          localStorage.setItem('pop_pending_girls', String(state.pendingGirls));
         }
-
         sent += batchCount;
         render();
       }
-
       return sent;
     }
 
     async function flushClicks() {
       if (state.isSyncing) return;
-
       const boysSnapshot = state.pendingBoys;
       const girlsSnapshot = state.pendingGirls;
-
       if (boysSnapshot === 0 && girlsSnapshot === 0) return;
 
       state.isSyncing = true;
       const nameToSend = buyerInput.value.trim() || 'بطل التحدي';
 
       try {
-        if (boysSnapshot > 0) {
-          await flushTeamClicks('boys',boysSnapshot,nameToSend);
-        }
-
-        if (girlsSnapshot > 0) {
-          await flushTeamClicks('girls',girlsSnapshot,nameToSend);
-        }
-
+        if (boysSnapshot > 0) await flushTeamClicks('boys',boysSnapshot,nameToSend);
+        if (girlsSnapshot > 0) await flushTeamClicks('girls',girlsSnapshot,nameToSend);
         await fetchLeaderboard();
       } catch (error) {
         console.error('حدث خطأ أثناء مزامنة الضغطات:',error);
@@ -2434,29 +2138,26 @@
       }
     }
 
-    setInterval(() => {
-      flushClicks();
-    },2000);
-
-    document.addEventListener('visibilitychange',() => {
-      if (document.visibilityState === 'hidden') {
+    // محاولة مزامنة الضغطات المعلقة عند فتح الموقع
+    setTimeout(() => {
+      if (state.pendingBoys > 0 || state.pendingGirls > 0) {
         flushClicks();
       }
+    }, 2000);
+
+    setInterval(() => { flushClicks(); },2000);
+
+    document.addEventListener('visibilitychange',() => {
+      if (document.visibilityState === 'hidden') flushClicks();
     });
 
     const popBtn = document.getElementById('popBtn');
-
     popBtn.addEventListener('pointerdown',e => {
       e.preventDefault();
-
       if (!e.isTrusted) return;
-
       const now = performance.now();
       if (now - state.lastTapTime < 45) return;
-
       state.lastTapTime = now;
-
-      // تفعيل الصوت من نفس تفاعل المستخدم على iOS والمتصفحات الأخرى.
       unlockAudio();
 
       popBtn.classList.add('pressed');
@@ -2467,12 +2168,13 @@
 
       if (state.team === 'boys') {
         state.pendingBoys += 1;
+        localStorage.setItem('pop_pending_boys', String(state.pendingBoys));
         playModelDance(document.getElementById('boyModel'));
       } else {
         state.pendingGirls += 1;
+        localStorage.setItem('pop_pending_girls', String(state.pendingGirls));
         playModelDance(document.getElementById('girlModel'));
       }
-
       spawnPlusOne(e);
       playPopSound();
       render();
@@ -2486,51 +2188,30 @@
     });
 
     async function shareBattle() {
-      const totalBoys =
-        (state.serverBoys + state.pendingBoys).toLocaleString('en-US');
-
-      const totalGirls =
-        (state.serverGirls + state.pendingGirls).toLocaleString('en-US');
-
+      const totalBoys = (state.serverBoys + state.pendingBoys).toLocaleString('en-US');
+      const totalGirls = (state.serverGirls + state.pendingGirls).toLocaleString('en-US');
       const teamLabel = state.team === 'boys' ? '💙 الشباب' : '💗 البنات';
-
-      const text =
-        `🔥 POP BATTLE: الشباب vs البنات!\n` +
-        `النتيجة الآن:\n` +
-        `💙 الشباب: ${totalBoys}\n` +
-        `💗 البنات: ${totalGirls}\n\n` +
-        `أنا أدعم فريق ${teamLabel}، ادخل وشارك معنا الآن:\n` +
-        `${window.location.href}`;
-
+      const text = `🔥 POP BATTLE: الشباب vs البنات!\n` + `النتيجة الآن:\n` + `💙 الشباب: ${totalBoys}\n` + `💗 البنات: ${totalGirls}\n\n` + `أنا أدعم فريق ${teamLabel}، ادخل وشارك معنا الآن:\n` + `${window.location.href}`;
+      
       if (navigator.share) {
         try {
-          await navigator.share({
-            title: 'POP BATTLE | الشباب vs البنات',
-            text,
-            url: window.location.href
-          });
+          await navigator.share({ title: 'POP BATTLE | الشباب vs البنات', text, url: window.location.href });
           return;
         } catch (_) {}
       }
-
       try {
         await navigator.clipboard.writeText(text);
-
         const msg = document.getElementById('statusMsg');
         msg.textContent = 'تم نسخ رسالة التحدي والرابط، الصقها في واتساب أو سناب!';
-
-        setTimeout(() => {
-          msg.textContent = '';
-        },3500);
+        setTimeout(() => { msg.textContent = ''; },3500);
       } catch (_) {}
     }
 
-    // تسجيل عملية شحن تجريبية مشتركة في Supabase.
-    async function triggerBoost(priceSar,clicksBonus) {
+    // تسجيل عملية شحن تجريبية آمنة عبر Edge Function (معدلة)
+    async function triggerBoost(priceSar, clicksBonus) {
       const statusMsg = document.getElementById('statusMsg');
-      const expectedPoints = BOOST_PACKS[priceSar];
-
-      if (!expectedPoints || expectedPoints !== clicksBonus) {
+      
+      if (!BOOST_PACKS[priceSar]) {
         statusMsg.textContent = 'الباقة غير صحيحة.';
         statusMsg.style.color = '#f87171';
         return;
@@ -2547,21 +2228,20 @@
       statusMsg.style.color = '#fbbf24';
       statusMsg.textContent = 'جارٍ تسجيل عملية الشحن التجريبية...';
 
-      const { error } = await db
-        .from('purchases')
-        .insert({
+      // استدعاء Edge Function الآمنة بدلاً من الإدخال المباشر
+      const { data, error } = await db.functions.invoke('boost-worker', {
+        body: {
           player_id: playerId,
           player_name: buyerName,
           team: state.team,
-          price_sar: priceSar,
-          boost_points: clicksBonus
-        });
+          price_sar: priceSar
+        }
+      });
 
-      if (error) {
-        console.error('فشل حفظ عملية الشحن التجريبية:',error);
+      if (error || !data || data.success !== true) {
+        console.error('فشل حفظ عملية الشحن:', error || data);
         statusMsg.style.color = '#f87171';
-        statusMsg.textContent =
-          'لم يتم تسجيل العملية. تحقق من اتصال Supabase وجدول purchases والصلاحيات. لم تتم إضافة أي نقاط.';
+        statusMsg.textContent = 'لم يتم تسجيل العملية. حدث خطأ في الخادم.';
         return;
       }
 
@@ -2569,8 +2249,7 @@
       await fetchVipLeaderboard();
 
       statusMsg.style.color = '#34d399';
-      statusMsg.textContent =
-        `تم تسجيل عملية تجريبية بقيمة ${priceSar} ريال وإضافة ${clicksBonus.toLocaleString('en-US')} نقطة إلى ترتيب الشحن المشترك. لا يوجد دفع أو خصم أموال حقيقي.`;
+      statusMsg.textContent = `تم تسجيل عملية بقيمة ${priceSar} ريال وإضافة ${clicksBonus.toLocaleString('en-US')} نقطة إلى ترتيب الشحن المشترك.`;
     }
 
     function openInfo(type) {
@@ -2580,18 +2259,14 @@
 
       if (type === 'terms') {
         title.textContent = 'الشروط والأحكام';
-        body.textContent =
-          'الضغط العادي مجاني للجميع. يمنع استخدام أدوات الضغط الآلي أو التلاعب بالعداد. أزرار 10 و25 و50 ريال في النسخة الحالية للتجربة فقط، ولا تنفّذ أي عملية دفع أو خصم. عمليات الشحن التجريبية تسجل في قاعدة البيانات لأغراض العرض والاختبار.';
+        body.textContent = 'الضغط العادي مجاني للجميع. يمنع استخدام أدوات الضغط الآلي أو التلاعب بالعداد. أزرار 10 و25 و50 ريال في النسخة الحالية للتجربة فقط، ولا تنفّذ أي عملية دفع أو خصم. عمليات الشحن التجريبية تسجل في قاعدة البيانات لأغراض العرض والاختبار.';
       } else if (type === 'privacy') {
         title.textContent = 'سياسة الخصوصية';
-        body.textContent =
-          'يحفظ الموقع معرفاً عشوائياً للاعب واسمه واختيار فريقه وإحصاءات الضغط العادي في قاعدة بيانات Supabase بهدف تسجيل النتائج وعرض الترتيب المباشر. كما يحفظ اختيار الفريق والعداد المحلي وبعض البيانات في متصفحك. سجل عمليات الشحن التجريبية وأسماء المشترين ومبالغ الشحن الإجمالية تظهر في قائمة VIP للزوار. نقاط الباقات لا تدخل في عداد الضغطات العادية. لا تدخل معلومات دفع أو بيانات شخصية حساسة. عمليات الشحن في هذه النسخة تجريبية ولا يوجد دفع حقيقي.';
+        body.textContent = 'يحفظ الموقع معرفاً عشوائياً للاعب واسمه واختيار فريقه وإحصاءات الضغط العادي في قاعدة بيانات Supabase بهدف تسجيل النتائج وعرض الترتيب المباشر. كما يحفظ اختيار الفريق والعداد المحلي وبعض البيانات في متصفحك. سجل عمليات الشحن التجريبية وأسماء المشترين ومبالغ الشحن الإجمالية تظهر في قائمة VIP للزوار. نقاط الباقات لا تدخل في عداد الضغطات العادية. لا تدخل معلومات دفع أو بيانات شخصية حساسة. عمليات الشحن في هذه النسخة تجريبية ولا يوجد دفع حقيقي.';
       } else {
         title.textContent = 'تواصل معنا';
-        body.textContent =
-          'للاستفسارات والاقتراحات أو الدعم الفني، تواصل معنا عبر حساب المنصة الرسمي.';
+        body.textContent = 'للاستفسارات والاقتراحات أو الدعم الفني، تواصل معنا عبر حساب المنصة الرسمي.';
       }
-
       dialog.showModal();
     }
 
