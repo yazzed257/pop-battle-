@@ -117,7 +117,6 @@
       font-size: .84rem;
     }
 
-    /* أزرار النوافذ في رأس الموقع */
     .header-actions {
       display: flex;
       justify-content: center;
@@ -829,7 +828,6 @@
       line-height: 1.6;
     }
 
-    /* تنسيق نوافذ VIP والمتصدرين والإنجازات */
     .vip-dialog {
       max-height: 82dvh;
       overflow-y: auto;
@@ -1169,7 +1167,6 @@
     </footer>
   </div>
 
-  <!-- نافذة المتصدرين -->
   <dialog id="leaderboardDialog" class="vip-dialog">
     <div class="board-card">
       <div class="section-heading">
@@ -1199,7 +1196,6 @@
     </button>
   </dialog>
 
-  <!-- نافذة الإنجازات -->
   <dialog id="achievementsDialog" class="vip-dialog">
     <section class="achievements-card">
       <div class="section-heading">
@@ -1265,9 +1261,9 @@
 
     const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-    // الاسم الصحيح للدالة (تم إرجاعه للاسم الأصلي الذي يعمل)
+    // تقليل حجم الدفعة والوقت لمنع أخطاء Rate Limit
     const CLICK_FUNCTION_NAME = 'hyper-worker';
-    const MAX_CLICK_BATCH = 20;
+    const MAX_CLICK_BATCH = 10; 
 
     const BOOST_PACKS = Object.freeze({
       10: 5000,
@@ -1289,7 +1285,6 @@
     const savedClicks = parseInt(localStorage.getItem('pop_my_clicks') || '0',10);
     const savedBuyerName = localStorage.getItem('pop_buyer_name') || '';
     
-    // استرجاع الضغطات المعلقة من التخزين المحلي
     const savedPendingBoys = parseInt(localStorage.getItem('pop_pending_boys') || '0', 10);
     const savedPendingGirls = parseInt(localStorage.getItem('pop_pending_girls') || '0', 10);
 
@@ -1315,7 +1310,6 @@
     const buyerInput = document.getElementById('buyerNameInput');
     buyerInput.value = savedBuyerName;
 
-    // إضافة debounce لحفظ اسم المشتري لتجنب كثرة الكتابة في التخزين
     let saveNameTimeout;
     buyerInput.addEventListener('input',() => {
       clearTimeout(saveNameTimeout);
@@ -2145,7 +2139,8 @@
       }
     }, 2000);
 
-    setInterval(() => { flushClicks(); },2000);
+    // تعديل وقت الإرسال إلى 3 ثوانٍ لتجنب Rate Limit
+    setInterval(() => { flushClicks(); }, 3000);
 
     document.addEventListener('visibilitychange',() => {
       if (document.visibilityState === 'hidden') flushClicks();
@@ -2207,7 +2202,6 @@
       } catch (_) {}
     }
 
-    // تسجيل عملية شحن تجريبية آمنة عبر Edge Function (معدلة)
     async function triggerBoost(priceSar, clicksBonus) {
       const statusMsg = document.getElementById('statusMsg');
       
@@ -2228,7 +2222,6 @@
       statusMsg.style.color = '#fbbf24';
       statusMsg.textContent = 'جارٍ تسجيل عملية الشحن التجريبية...';
 
-      // استدعاء Edge Function الآمنة بدلاً من الإدخال المباشر
       const { data, error } = await db.functions.invoke('boost-worker', {
         body: {
           player_id: playerId,
