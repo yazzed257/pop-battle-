@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>تحدي الضغط | الشباب vs البنات</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --card: #131a26;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --boys: #3b82f6;
+      --girls: #ec4899;
+      --accent: #f59e0b;
+      --border: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #172033, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      text-align: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+    }
+
+    .header p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .team-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .team-box.boys { border-bottom: 4px solid var(--boys); }
+    .team-box.girls { border-bottom: 4px solid var(--girls); }
+
+    .team-title {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .team-count {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bar-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      height: 16px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-boys {
+      background: var(--boys);
+      width: 50%;
+      transition: width 0.25s ease;
+    }
+
+    .bar-girls {
+      background: var(--girls);
+      width: 50%;
+      transition: width 0.25s ease;
+    }
+
+    .selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pick-btn {
+      padding: 11px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pick-btn.active.boys {
+      background: rgba(59, 130, 246, 0.2);
+      border-color: var(--boys);
+      color: #93c5fd;
+    }
+
+    .pick-btn.active.girls {
+      background: rgba(236, 72, 153, 0.2);
+      border-color: var(--girls);
+      color: #f9a8d4;
+    }
+
+    .click-stage {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pop-btn {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      border: 5px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(145deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+      transition: transform 0.06s ease, background 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .pop-btn.girls-mode {
+      background: linear-gradient(145deg, #db2777, #be185d);
+    }
+
+    .pop-btn:active,
+    .pop-btn.pressed {
+      transform: scale(0.93);
+    }
+
+    .pop-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .my-stats {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .my-stats span {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .boost-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .boost-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .boost-badge {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fbbf24;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .boost-desc {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .packs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .pack-btn {
+      background: #0f1622;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pack-btn strong {
+      display: block;
+      font-size: 0.92rem;
+      color: #fbbf24;
+    }
+
+    .pack-btn small {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      color: #34d399;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 12px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      margin: 0 6px;
+    }
+
+    footer a:hover {
+      color: var(--text);
+    }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--text);
+      max-width: 420px;
+      width: 92%;
+      padding: 16px;
+    }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .close-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 9px;
+      border-radius: 10px;
+      border: 0;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🔥 تحدي الضغط: الشباب vs البنات</h1>
+      <p>اضغط بأسرع ما عندك وارفع فريقك في العداد المباشر</p>
+    </div>
+
+    <div class="scoreboard">
+      <div class="team-box boys">
+        <div class="team-title">💙 الشباب</div>
+        <div class="team-count" id="boysTotal">0</div>
+      </div>
+      <div class="team-box girls">
+        <div class="team-title">💗 البنات</div>
+        <div class="team-count" id="girlsTotal">0</div>
+      </div>
+    </div>
+
+    <div class="bar-wrap" aria-label="نسبة التقدم">
+      <div class="bar-boys" id="barBoys"></div>
+      <div class="bar-girls" id="barGirls"></div>
+    </div>
+
+    <div class="selector">
+      <button class="pick-btn boys active" id="pickBoys" onclick="selectTeam('boys')">أضغط للشباب</button>
+      <button class="pick-btn girls" id="pickGirls" onclick="selectTeam('girls')">أضغط للبنات</button>
+    </div>
+
+    <div class="click-stage">
+      <button class="pop-btn" id="popBtn" aria-label="زر الضغط">
+        <span id="popLabel">اضغط!</span>
+        <span class="pop-sub" id="popTeamText">الفريق الحالي: الشباب</span>
+      </button>
+      <div class="my-stats">ضغطاتك اليوم: <span id="myClicks">0</span></div>
+    </div>
+
+    <div class="boost-card">
+      <div class="boost-head">
+        <span>⚡ شحنة ضغط سريعة (Boost)</span>
+        <span class="boost-badge">دعم تنافسي</span>
+      </div>
+      <p class="boost-desc">
+        ادعم فريقك بشحنة ضغط فورية (الرسوم مقابل ميزة الشحنة التنافسية في المنصة وفق الشروط والأحكام).
+      </p>
+      <div class="packs">
+        <button class="pack-btn" onclick="triggerBoost(10, 5000)">
+          <strong>10 ريال</strong>
+          <small>+5,000 ضغطة</small>
+        </button>
+        <button class="pack-btn" onclick="triggerBoost(25, 15000)">
+          <strong>25 ريال</strong>
+          <small>+15,000 ضغطة</small>
+        </button>
+        <button class="pack-btn" onclick="triggerBoost(50, 35000)">
+          <strong>50 ريال</strong>
+          <small>+35,000 ضغطة</small>
+        </button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+
+    <footer>
+      <a href="#" onclick="openInfo('terms'); return false;">الشروط والأحكام</a> |
+      <a href="#" onclick="openInfo('privacy'); return false;">سياسة الخصوصية</a> |
+      <a href="#" onclick="openInfo('contact'); return false;">تواصل معنا</a>
+    </footer>
+  </div>
+
+  <dialog id="infoDialog">
+    <h3 id="dialogTitle" style="margin-top:0;"></h3>
+    <p id="dialogBody" style="font-size:0.88rem; line-height:1.6; color:#cbd5e1;"></p>
+    <button class="close-btn" onclick="document.getElementById('infoDialog').close()">إغلاق</button>
+  </dialog>
+
+  <script>
+    // إعدادات أولية (تستبدل لاحقاً بقاعدة بيانات حقيقية مثل Supabase/Firebase)
+    let state = {
+      team: 'boys',
+      boysTotal: 12450,
+      girlsTotal: 12380,
+      myClicks: 0,
+      pendingBoys: 0,
+      pendingGirls: 0
+    };
+
+    let audioCtx = null;
+
+    function playPopSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(state.team === 'boys' ? 520 : 660, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.06);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.06);
+      } catch (_) {}
+    }
+
+    function selectTeam(team) {
+      state.team = team;
+      const pickBoys = document.getElementById('pickBoys');
+      const pickGirls = document.getElementById('pickGirls');
+      const popBtn = document.getElementById('popBtn');
+      const popTeamText = document.getElementById('popTeamText');
+
+      if (team === 'boys') {
+        pickBoys.classList.add('active');
+        pickGirls.classList.remove('active');
+        popBtn.classList.remove('girls-mode');
+        popTeamText.textContent = 'الفريق الحالي: الشباب';
+      } else {
+        pickGirls.classList.add('active');
+        pickBoys.classList.remove('active');
+        popBtn.classList.add('girls-mode');
+        popTeamText.textContent = 'الفريق الحالي: البنات';
+      }
+    }
+
+    function render() {
+      document.getElementById('boysTotal').textContent = state.boysTotal.toLocaleString('en-US');
+      document.getElementById('girlsTotal').textContent = state.girlsTotal.toLocaleString('en-US');
+      document.getElementById('myClicks').textContent = state.myClicks.toLocaleString('en-US');
+
+      const sum = Math.max(1, state.boysTotal + state.girlsTotal);
+      const boysPct = Math.round((state.boysTotal / sum) * 100);
+      const girlsPct = 100 - boysPct;
+
+      document.getElementById('barBoys').style.width = boysPct + '%';
+      document.getElementById('barGirls').style.width = girlsPct + '%';
+    }
+
+    const popBtn = document.getElementById('popBtn');
+
+    popBtn.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      popBtn.classList.add('pressed');
+      state.myClicks += 1;
+
+      if (state.team === 'boys') {
+        state.boysTotal += 1;
+        state.pendingBoys += 1;
+      } else {
+        state.girlsTotal += 1;
+        state.pendingGirls += 1;
+      }
+
+      playPopSound();
+      render();
+    });
+
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((evt) => {
+      popBtn.addEventListener(evt, () => popBtn.classList.remove('pressed'));
+    });
+
+    // تجميع الضغطات كل ثانيتين لإرسالها لقاعدة البيانات مستقبلاً
+    setInterval(() => {
+      if (state.pendingBoys > 0 || state.pendingGirls > 0) {
+        // هنا لاحقاً تربط دالة إرسال التحديث لـ Supabase أو Firebase
+        state.pendingBoys = 0;
+        state.pendingGirls = 0;
+      }
+    }, 2000);
+
+    function triggerBoost(priceSar, clicksBonus) {
+      const teamName = state.team === 'boys' ? 'الشباب' : 'البنات';
+      // هنا لاحقاً يُفتح رابط/نافذة الدفع عبر بوابة دفع مرخصة ولا تُضاف الضغطات إلا بعد تأكيد الدفع
+      document.getElementById('statusMsg').textContent =
+        `جاهز لربط بوابة الدفع: باقة ${priceSar} ريال (+${clicksBonus.toLocaleString('en-US')} ضغطة لفريق ${teamName}).`;
+    }
+
+    function openInfo(type) {
+      const dialog = document.getElementById('infoDialog');
+      const title = document.getElementById('dialogTitle');
+      const body = document.getElementById('dialogBody');
+
+      if (type === 'terms') {
+        title.textContent = 'الشروط والأحكام';
+        body.textContent = 'الضغط العادي مجاني للجميع، وشحنات الضغط التنافسية اختيارية وتُضاف للفريق المحدد بعد إتمام عملية الدفع وفق الضوابط المعلنة.';
+      } else if (type === 'privacy') {
+        title.textContent = 'سياسة الخصوصية';
+        body.textContent = 'لا نجمع بيانات حساسة من الزوار، وتُستخدم البيانات الفنية الأساسية فقط لضمان سلامة العداد ومنع التلاعب.';
+      } else {
+        title.textContent = 'تواصل معنا';
+        body.textContent = 'للاستفسارات والدعم الفني يمكن التواصل عبر البريد الرسمي المعتمد للمنصة.';
+      }
+      dialog.showModal();
+    }
+
+    render();
+  </script>
+</body>
+</html>
