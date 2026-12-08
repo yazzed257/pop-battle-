@@ -317,6 +317,114 @@
       100% { opacity: 0; transform: translate(-50%, -65px) scale(1.25); }
     }
 
+    /* شعار الشحن في منتصف الشاشة مع الدخولية */
+    .center-banner {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+    }
+
+    .center-banner.active {
+      animation: bannerLifecycle 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .banner-card {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      background: linear-gradient(135deg, rgba(24, 34, 54, 0.96), rgba(13, 19, 32, 0.98));
+      border: 2px solid var(--accent);
+      border-radius: 22px;
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 32px rgba(245, 158, 11, 0.35);
+      overflow: hidden;
+    }
+
+    .banner-card.boys-theme {
+      border-color: #60a5fa;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 34px rgba(59, 130, 246, 0.45);
+    }
+
+    .banner-card.girls-theme {
+      border-color: #f472b6;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 34px rgba(236, 72, 153, 0.45);
+    }
+
+    .banner-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
+      transform: skewX(-22deg);
+    }
+
+    .center-banner.active .banner-card::before {
+      animation: shineSweep 0.85s ease-out 0.12s forwards;
+    }
+
+    .banner-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .banner-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.45;
+      margin: 0 0 6px;
+      color: #ffffff;
+    }
+
+    .banner-sub {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #fde68a;
+      margin: 0;
+    }
+
+    @keyframes bannerLifecycle {
+      0% {
+        opacity: 0;
+        transform: scale(0.55) translateY(28px);
+      }
+      14% {
+        opacity: 1;
+        transform: scale(1.06) translateY(0);
+      }
+      22% {
+        transform: scale(1) translateY(0);
+      }
+      80% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.92) translateY(-18px);
+      }
+    }
+
+    @keyframes shineSweep {
+      0% { left: -120%; }
+      100% { left: 160%; }
+    }
+
     .boost-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -343,6 +451,23 @@
       font-size: 0.74rem;
     }
 
+    .name-input {
+      width: 100%;
+      background: #0b1019;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      user-select: text;
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+    }
+
     .boost-desc {
       margin: 0;
       font-size: 0.8rem;
@@ -364,6 +489,11 @@
       color: var(--text);
       cursor: pointer;
       text-align: center;
+      transition: transform 0.1s ease, border-color 0.2s ease;
+    }
+
+    .pack-btn:active {
+      transform: scale(0.96);
     }
 
     .pack-btn strong {
@@ -428,6 +558,15 @@
   </style>
 </head>
 <body>
+  <!-- شعار الشحن في منتصف الشاشة مع الدخولية -->
+  <div class="center-banner" id="centerBanner" aria-live="polite">
+    <div class="banner-card" id="bannerCard">
+      <div class="banner-tag" id="bannerTag">⚡ شحنة نارية!</div>
+      <div class="banner-title" id="bannerTitle">اشترى فلان باقة شحن</div>
+      <p class="banner-sub" id="bannerSub">+5,000 ضغطة لفريق الشباب</p>
+    </div>
+  </div>
+
   <div class="container">
     <div class="header">
       <div class="live-pill"><span class="live-dot"></span><span id="liveStatus">مباشر • متصل</span></div>
@@ -521,8 +660,15 @@
     <div class="boost-card">
       <div class="boost-head">
         <span>⚡ شحنة ضغط سريعة (Boost)</span>
-        <span class="boost-badge">قريباً</span>
+        <span class="boost-badge">معاينة تفاعلية</span>
       </div>
+      <input
+        type="text"
+        id="buyerNameInput"
+        class="name-input"
+        maxlength="24"
+        placeholder="اسمك (اختياري) ليظهر في شعار الشحن..."
+      />
       <p class="boost-desc">
         ادعم فريقك بشحنة ضغط فورية (الرسوم مقابل ميزة الشحنة التنافسية في المنصة وفق الشروط والأحكام).
       </p>
@@ -565,6 +711,7 @@
     // استرجاع البيانات المحفوظة محلياً
     const savedTeam = localStorage.getItem('pop_team') || 'boys';
     const savedClicks = parseInt(localStorage.getItem('pop_my_clicks') || '0', 10);
+    const savedBuyerName = localStorage.getItem('pop_buyer_name') || '';
 
     let state = {
       team: savedTeam,
@@ -578,24 +725,92 @@
       isSyncing: false
     };
 
+    const buyerInput = document.getElementById('buyerNameInput');
+    buyerInput.value = savedBuyerName;
+    buyerInput.addEventListener('input', () => {
+      localStorage.setItem('pop_buyer_name', buyerInput.value.trim());
+    });
+
     let audioCtx = null;
     let danceStopTimer = null;
+    let bannerTimer = null;
+
+    function getAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
 
     function playPopSound() {
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
+        const ctx = getAudioContext();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(state.team === 'boys' ? 500 : 680, audioCtx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(230, audioCtx.currentTime + 0.06);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+        osc.frequency.setValueAtTime(state.team === 'boys' ? 500 : 680, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(230, ctx.currentTime + 0.06);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
         osc.connect(gain);
-        gain.connect(audioCtx.destination);
+        gain.connect(ctx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.06);
+        osc.stop(ctx.currentTime + 0.06);
       } catch (_) {}
+    }
+
+    // دخولية صوتية للشعار عند الشراء
+    function playBoostEntranceSound(team) {
+      try {
+        const ctx = getAudioContext();
+        const notes = team === 'boys' ? [392, 523.25, 659.25, 783.99] : [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startAt = ctx.currentTime + idx * 0.075;
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, startAt);
+          gain.gain.setValueAtTime(0.001, startAt);
+          gain.gain.linearRampToValueAtTime(0.11, startAt + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, startAt + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + 0.17);
+        });
+      } catch (_) {}
+    }
+
+    function showCenterBoostBanner(buyerName, team, priceSar, clicksBonus) {
+      const banner = document.getElementById('centerBanner');
+      const card = document.getElementById('bannerCard');
+      const tag = document.getElementById('bannerTag');
+      const title = document.getElementById('bannerTitle');
+      const sub = document.getElementById('bannerSub');
+
+      const displayName = buyerName && buyerName.trim() ? buyerName.trim() : 'بطل التحدي';
+      const teamLabel = team === 'boys' ? '💙 فريق الشباب' : '💗 فريق البنات';
+
+      card.classList.remove('boys-theme', 'girls-theme');
+      card.classList.add(team === 'boys' ? 'boys-theme' : 'girls-theme');
+
+      tag.textContent = clicksBonus >= 35000 ? '🔥 شحنة أسطورية!' : clicksBonus >= 15000 ? '⚡ شحنة خارقة!' : '🚀 شحنة سريعة!';
+      title.textContent = `اشترى ${displayName} باقة ${priceSar} ريال`;
+      sub.textContent = `+${clicksBonus.toLocaleString('en-US')} ضغطة لصالح ${teamLabel}`;
+
+      banner.classList.remove('active');
+      void banner.offsetWidth;
+      banner.classList.add('active');
+
+      playBoostEntranceSound(team);
+
+      clearTimeout(bannerTimer);
+      bannerTimer = setTimeout(() => {
+        banner.classList.remove('active');
+      }, 2850);
     }
 
     function setMouthOpen(isOpen) {
@@ -679,7 +894,6 @@
       document.getElementById('barGirls').style.width = girlsPct + '%';
     }
 
-    // جلب الأرقام الأولية من Supabase والاشتراك في التحديثات المباشرة
     async function initRealtime() {
       const { data, error } = await db
         .from('battle_scores')
@@ -712,7 +926,6 @@
         .subscribe();
     }
 
-    // إرسال الضغطات المجمعة إلى السيرفر كل ثانيتين
     async function flushClicks() {
       if (state.isSyncing) return;
       const b = state.pendingBoys;
@@ -761,10 +974,9 @@
     popBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
 
-      // حماية ضد النقرات الوهمية وبرامج الضغط التلقائي (Anti-Cheat)
       if (!e.isTrusted) return;
       const now = performance.now();
-      if (now - state.lastTapTime < 45) return; // بحد أقصى ~22 ضغطة في الثانية
+      if (now - state.lastTapTime < 45) return;
       state.lastTapTime = now;
 
       popBtn.classList.add('pressed');
@@ -823,9 +1035,11 @@
     }
 
     function triggerBoost(priceSar, clicksBonus) {
+      const buyerName = buyerInput.value.trim();
       const teamName = state.team === 'boys' ? 'الشباب' : 'البنات';
+      showCenterBoostBanner(buyerName, state.team, priceSar, clicksBonus);
       document.getElementById('statusMsg').textContent =
-        `قريباً: باقة ${priceSar} ريال (+${clicksBonus.toLocaleString('en-US')} ضغطة لفريق ${teamName}) فور ربط بوابة الدفع.`;
+        `معاينة شعار الشحن لباقة ${priceSar} ريال (+${clicksBonus.toLocaleString('en-US')} ضغطة لفريق ${teamName}) — سيتم ربط الدفع الفعلي لاحقاً.`;
     }
 
     function openInfo(type) {
