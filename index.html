@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,145 +6,917 @@
   <title>POP BATTLE | الشباب ضد البنات</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.4.0/dist/model-viewer.min.js"></script>
+
   <style>
     :root {
-      --bg:#080b16;--card:#11182a;--text:#f8faff;--muted:#a6b2c9;
-      --boys:#398cff;--girls:#ff4fa3;--accent:#ffc857;
-      --border:rgba(255,255,255,.12);
+      --bg: #080b16;
+      --card: #11182a;
+      --text: #f8faff;
+      --muted: #a6b2c9;
+      --boys: #398cff;
+      --girls: #ff4fa3;
+      --accent: #ffc857;
+      --border: rgba(255,255,255,.12);
     }
-    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-    body{
-      margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-      background:radial-gradient(ellipse at 10% 5%,#142b55 0%,transparent 38%),
-      radial-gradient(ellipse at 90% 15%,#481b43 0%,transparent 35%),
-      linear-gradient(145deg,#080b16,#101426 55%,#090d19);
-      color:var(--text);min-height:100dvh;display:flex;flex-direction:column;
-      align-items:center;padding:18px 13px;overflow-x:hidden
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
-    .container{width:100%;max-width:540px;display:flex;flex-direction:column;gap:16px}
-    .header,.team-box,.click-stage,.board-card,.boost-card,.advantage-card,
-    .achievements-card,.purchases-card{
-      background:linear-gradient(145deg,rgba(27,37,60,.96),rgba(13,19,34,.98));
-      border:1px solid rgba(255,255,255,.13);border-radius:23px;
-      box-shadow:0 14px 35px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.06)
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(ellipse at 10% 5%, #142b55 0%, transparent 38%),
+        radial-gradient(ellipse at 90% 15%, #481b43 0%, transparent 35%),
+        linear-gradient(145deg,#080b16,#101426 55%,#090d19);
+      color: var(--text);
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 13px;
+      overflow-x: hidden;
     }
-    .header{text-align:center;padding:22px 15px;position:relative;overflow:hidden}
-    .header::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--boys),#a78bfa,var(--girls),var(--accent))}
-    .live-pill{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;padding:4px 11px;border-radius:999px;background:rgba(16,185,129,.14);color:#34d399;margin-bottom:7px}
-    .live-dot{width:7px;height:7px;border-radius:50%;background:#10b981;animation:pulseDot 1.4s infinite}
-    @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
-    .header h1{margin:0;font-size:1.45rem;font-weight:900;letter-spacing:-.5px}
-    .header p{margin:7px 0 0;color:#b8c5dc;font-size:.84rem}
-    .scoreboard{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .team-box{padding:17px 10px;text-align:center;position:relative;overflow:hidden}
-    .team-box.boys{border-bottom:3px solid var(--boys);box-shadow:0 8px 25px rgba(57,140,255,.12)}
-    .team-box.girls{border-bottom:3px solid var(--girls);box-shadow:0 8px 25px rgba(255,79,163,.12)}
-    .team-title{font-size:.98rem;font-weight:800;color:#e4eaff}
-    .team-count{font-size:1.65rem;font-weight:950;margin-top:5px;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(255,255,255,.13)}
-    .bar-wrap{height:19px;padding:3px;background:#080d19;border:1px solid var(--border);border-radius:999px;overflow:hidden;display:flex;box-shadow:inset 0 2px 6px #0008}
-    .bar-boys{background:linear-gradient(90deg,#1768ef,#62b5ff);width:50%;border-radius:20px;box-shadow:0 0 14px #398cff88;transition:width .35s ease}
-    .bar-girls{background:linear-gradient(90deg,#e72c89,#ff91c5);width:50%;border-radius:20px;box-shadow:0 0 14px #ff4fa388;transition:width .35s ease}
-    .advantage-card{padding:15px;display:flex;flex-direction:column;gap:12px}
-    .section-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.96rem;font-weight:900}
-    .section-kicker{color:var(--muted);font-size:.72rem;font-weight:700}
-    .advantage-result{text-align:center;padding:12px 8px;border-radius:15px;background:rgba(255,255,255,.035);border:1px solid var(--border)}
-    .advantage-team{font-size:1.2rem;font-weight:950;margin-bottom:5px}
-    .advantage-difference{color:#cbd5e1;font-size:.82rem;font-weight:700}
-    .advantage-percentages{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .percentage-item{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;font-weight:800;padding:9px 11px;border-radius:11px;background:#0d1525}
-    .percentage-item.boys{color:#80bbff}.percentage-item.girls{color:#ff9bc9}
-    .selector{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .pick-btn{min-height:53px;border-radius:16px;background:linear-gradient(145deg,#1c2942,#111a2d);border:1px solid rgba(255,255,255,.13);color:var(--text);font-size:1rem;font-weight:850;cursor:pointer;box-shadow:0 7px 15px #0004;transition:.2s ease}
-    .pick-btn.active.boys{background:linear-gradient(135deg,#1769e9,#398cff);border-color:#7bbaff;color:white;box-shadow:0 0 22px #398cff66}
-    .pick-btn.active.girls{background:linear-gradient(135deg,#d92b82,#ff4fa3);border-color:#ff9bc9;color:white;box-shadow:0 0 22px #ff4fa366}
-    .click-stage{padding:25px 15px 18px;display:flex;flex-direction:column;align-items:center;gap:15px;overflow:hidden}
-    .character-btn{position:relative;width:238px;height:238px;border-radius:50%;border:5px solid #398cff;background:radial-gradient(circle at 35% 25%,#285da9,#101b36 72%);box-shadow:0 0 0 8px rgba(57,140,255,.08),0 0 35px rgba(57,140,255,.3),inset 0 0 30px rgba(57,140,255,.2);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .07s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease;touch-action:manipulation}
-    .character-btn.girls-mode{border-color:#ff65ad;background:radial-gradient(circle at 35% 25%,#a52e72,#30132e 72%);box-shadow:0 0 0 8px rgba(255,79,163,.08),0 0 35px rgba(255,79,163,.3),inset 0 0 30px rgba(255,79,163,.2)}
-    .character-btn.pressed,.character-btn:active{transform:scale(.93)}
-    .avatar-3d{width:218px;height:218px;display:block;pointer-events:none;background:transparent;--poster-color:transparent;filter:drop-shadow(0 12px 14px #0009);transform-origin:50% 82%}
-    .avatar-3d[hidden]{display:none}
-    #popBtn:not(.girls-mode) .avatar-3d{filter:drop-shadow(0 0 10px rgba(57,140,255,.32)) drop-shadow(0 14px 16px rgba(0,0,0,.42))}
-    #popBtn.girls-mode .avatar-3d{filter:drop-shadow(0 0 10px rgba(255,79,163,.32)) drop-shadow(0 14px 16px rgba(0,0,0,.42))}
-    .pop-hint{font-size:1rem;font-weight:900;color:#8fc5ff;text-align:center}
-    .pop-hint.girls-text{color:#ff9bc9}
-    .stats-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:13px;border-top:1px solid var(--border);flex-wrap:wrap}
-    .my-stats{font-size:.85rem;color:var(--muted)}
-    .my-stats span{color:var(--text);font-weight:800}
-    .share-btn,.sound-btn{background:linear-gradient(145deg,#202d47,#131d31);color:var(--text);border:1px solid rgba(255,255,255,.13);border-radius:14px;padding:10px 13px;font-size:.82rem;font-weight:800;cursor:pointer}
-    .share-btn:active,.sound-btn:active{transform:scale(.96)}
-    .float-plus{position:absolute;font-weight:900;font-size:1.25rem;pointer-events:none;animation:floatUp .65s ease-out forwards;text-shadow:0 2px 10px rgba(0,0,0,.6);z-index:10}
-    @keyframes floatUp{0%{opacity:1;transform:translate(-50%,0) scale(.8)}100%{opacity:0;transform:translate(-50%,-65px) scale(1.25)}}
-    .center-banner{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;pointer-events:none;z-index:999;opacity:0}
-    .center-banner.active{animation:bannerLifecycle 3.1s cubic-bezier(.22,1,.36,1) forwards}
-    .banner-card{position:relative;width:100%;max-width:395px;background:linear-gradient(135deg,rgba(24,34,54,.97),rgba(13,19,32,.99));border:2px solid var(--accent);border-radius:22px;padding:18px 20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.75),0 0 32px rgba(245,158,11,.35);overflow:hidden}
-    .banner-card.vip-top10{background:linear-gradient(145deg,rgba(42,29,10,.98),rgba(16,21,34,.99));border:2px solid #fbbf24;box-shadow:0 22px 55px rgba(0,0,0,.8),0 0 42px rgba(251,191,36,.5)}
-    .banner-card.boys-theme{border-color:#60a5fa}.banner-card.girls-theme{border-color:#f472b6}
-    .banner-card::before{content:"";position:absolute;top:0;left:-120%;width:80%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);transform:skewX(-22deg)}
-    .center-banner.active .banner-card::before{animation:shineSweep .9s ease-out .12s forwards}
-    .banner-tag{display:inline-block;font-size:.76rem;font-weight:800;padding:4px 12px;border-radius:999px;background:rgba(245,158,11,.2);color:#fbbf24;margin-bottom:8px}
-    .banner-title{font-size:1.15rem;font-weight:900;line-height:1.45;margin:0 0 6px;color:#fff}
-    .banner-sub{font-size:.92rem;font-weight:700;color:#fde68a;margin:0}
-    @keyframes bannerLifecycle{0%{opacity:0;transform:scale(.55) translateY(28px)}14%{opacity:1;transform:scale(1.06) translateY(0)}22%{transform:scale(1) translateY(0)}82%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(.92) translateY(-18px)}}
-    @keyframes shineSweep{0%{left:-120%}100%{left:160%}}
-    .board-card,.boost-card,.achievements-card,.purchases-card{padding:15px;display:flex;flex-direction:column;gap:10px}
-    .board-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-    .tab-btn{padding:12px 8px;border-radius:14px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(145deg,#202d47,#131d31);color:var(--muted);font-weight:800;font-size:.85rem;cursor:pointer}
-    .tab-btn.active{background:linear-gradient(135deg,#a66b19,#e6a832);color:#fff;border-color:#ffd77b;box-shadow:0 0 16px #ffc85744}
-    .my-rank-box{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:13px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
-    .my-rank-top{display:flex;justify-content:space-between;align-items:center;font-size:.88rem;font-weight:800}
-    .rank-badge{background:rgba(59,130,246,.2);color:#93c5fd;padding:2px 9px;border-radius:999px;font-size:.78rem}
-    .next-target{font-size:.8rem;color:#fbbf24;font-weight:700}
-    .leader-list{display:flex;flex-direction:column;gap:7px}
-    .leader-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(100deg,#18243a,#101827);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:10px 11px;font-size:.84rem}
-    .leader-row.is-me{border-color:#ffc857;background:linear-gradient(100deg,#45351b,#1b2332)}
-    .leader-left{display:flex;align-items:center;gap:8px;font-weight:700;min-width:0}
-    .leader-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:145px}
-    .leader-score{flex-shrink:0;font-weight:900;font-variant-numeric:tabular-nums;color:#e2e8f0}
-    .player-avatar{width:34px;height:34px;min-width:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:950;color:white;border:1px solid rgba(255,255,255,.2);box-shadow:inset 0 0 12px rgba(255,255,255,.1)}
-    .player-avatar.boys{background:linear-gradient(145deg,#398cff,#123b82)}
-    .player-avatar.girls{background:linear-gradient(145deg,#ff4fa3,#812052)}
-    .leader-medal{width:23px;text-align:center;font-size:1rem;flex-shrink:0}
-    .achievement-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .achievement-item{min-width:0;text-align:center;padding:12px 5px;border-radius:14px;background:linear-gradient(145deg,#18243a,#0e1728);border:1px solid rgba(255,255,255,.1);opacity:.48;filter:grayscale(.8);transition:.25s ease}
-    .achievement-item.unlocked{opacity:1;filter:none;border-color:rgba(255,200,87,.55);background:linear-gradient(145deg,#45351b,#1b2332);box-shadow:0 0 18px rgba(255,200,87,.1)}
-    .achievement-icon{font-size:1.55rem;display:block;margin-bottom:6px}
-    .achievement-name{font-size:.72rem;font-weight:900;color:#fff;line-height:1.4}
-    .achievement-desc{display:block;color:var(--muted);font-size:.62rem;margin-top:4px}
-    .achievement-status{color:#fbbf24;font-size:.62rem;font-weight:800;margin-top:5px}
-    .boost-head{display:flex;justify-content:space-between;align-items:center;font-size:.92rem;font-weight:700}
-    .boost-badge{background:rgba(245,158,11,.15);color:#fbbf24;padding:3px 9px;border-radius:999px;font-size:.74rem}
-    .name-input{width:100%;background:#090f1e;border:1px solid #344563;border-radius:13px;padding:13px;color:var(--text);font-family:inherit;font-size:.85rem;outline:none;user-select:text}
-    .name-input:focus{border-color:#ffc857;box-shadow:0 0 0 3px #ffc85722}
-    .boost-desc{margin:0;font-size:.8rem;color:var(--muted);line-height:1.45}
-    .packs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-    .pack-btn{border-radius:14px;border:1px solid rgba(255,255,255,.13);background:linear-gradient(145deg,#202d47,#111a2c);padding:13px 6px;color:var(--text);cursor:pointer;text-align:center;transition:transform .1s ease,border-color .2s ease}
-    .pack-btn:active{transform:scale(.96)}
-    .pack-btn strong{display:block;color:#ffd16b;font-size:1rem}
-    .pack-btn small{display:block;color:var(--muted);font-size:.73rem;margin-top:2px}
-    .pack-btn:hover,.share-btn:hover,.sound-btn:hover{transform:translateY(-2px);border-color:#ffc857}
-    .status-msg{font-size:.78rem;color:#34d399;min-height:16px;text-align:center;line-height:1.6}
-    .purchase-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(100deg,#18243a,#101827);border:1px solid rgba(255,255,255,.08);border-radius:13px;padding:11px;font-size:.8rem}
-    .purchase-main{display:flex;flex-direction:column;gap:4px;min-width:0}
-    .purchase-name{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:220px}
-    .purchase-meta{font-size:.7rem;color:var(--muted)}
-    .purchase-points{font-weight:900;color:#ffd16b;white-space:nowrap}
-    .purchase-empty{color:var(--muted);text-align:center;padding:16px 8px;font-size:.82rem}
-    .purchase-team.boys{color:#80bbff}.purchase-team.girls{color:#ff9bc9}
-    footer{margin-top:auto;padding-top:10px;text-align:center;font-size:.76rem;color:var(--muted)}
-    footer a{color:var(--muted);text-decoration:none;margin:0 6px}
-    dialog{border:1px solid var(--border);border-radius:16px;background:var(--card);color:var(--text);max-width:420px;width:92%;padding:16px}
-    dialog::backdrop{background:rgba(0,0,0,.7)}
-    .close-btn{margin-top:12px;width:100%;padding:13px;border-radius:13px;border:0;background:linear-gradient(135deg,#287cf0,#1554bd);color:#fff;font-weight:700;cursor:pointer}
-    button{-webkit-tap-highlight-color:transparent}
-    button:focus-visible{outline:3px solid #ffc857;outline-offset:3px}
-    @media(max-width:380px){
-      .character-btn{width:205px;height:205px}.avatar-3d{width:188px;height:188px}
-      .header h1{font-size:1.25rem}.leader-name{max-width:105px}
-      .achievement-grid{gap:5px}.achievement-item{padding:10px 3px}
-      .purchase-name{max-width:155px}
+
+    .container {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    @media(prefers-reduced-motion:reduce){
-      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
+
+    .header,
+    .team-box,
+    .click-stage,
+    .board-card,
+    .boost-card,
+    .advantage-card,
+    .achievements-card,
+    .purchase-card {
+      background: linear-gradient(145deg,rgba(27,37,60,.96),rgba(13,19,34,.98));
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 23px;
+      box-shadow: 0 14px 35px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06);
+    }
+
+    .header {
+      text-align: center;
+      padding: 22px 15px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 3px;
+      background: linear-gradient(90deg,var(--boys),#a78bfa,var(--girls),var(--accent));
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: .72rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(16,185,129,.14);
+      color: #34d399;
+      margin-bottom: 7px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .4; transform: scale(.8); }
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 900;
+      letter-spacing: -.5px;
+    }
+
+    .header p {
+      margin: 7px 0 0;
+      color: #b8c5dc;
+      font-size: .84rem;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .team-box {
+      padding: 17px 10px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .team-box.boys {
+      border-bottom: 3px solid var(--boys);
+      box-shadow: 0 8px 25px rgba(57,140,255,.12);
+    }
+
+    .team-box.girls {
+      border-bottom: 3px solid var(--girls);
+      box-shadow: 0 8px 25px rgba(255,79,163,.12);
+    }
+
+    .team-title {
+      font-size: .98rem;
+      font-weight: 800;
+      color: #e4eaff;
+    }
+
+    .team-count {
+      font-size: 1.65rem;
+      font-weight: 950;
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 18px rgba(255,255,255,.13);
+    }
+
+    .bar-wrap {
+      height: 19px;
+      padding: 3px;
+      background: #080d19;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      box-shadow: inset 0 2px 6px #0008;
+    }
+
+    .bar-boys {
+      background: linear-gradient(90deg,#1768ef,#62b5ff);
+      width: 50%;
+      border-radius: 20px;
+      box-shadow: 0 0 14px #398cff88;
+      transition: width .35s ease;
+    }
+
+    .bar-girls {
+      background: linear-gradient(90deg,#e72c89,#ff91c5);
+      width: 50%;
+      border-radius: 20px;
+      box-shadow: 0 0 14px #ff4fa388;
+      transition: width .35s ease;
+    }
+
+    .advantage-card {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: .96rem;
+      font-weight: 900;
+    }
+
+    .section-kicker {
+      color: var(--muted);
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .advantage-result {
+      text-align: center;
+      padding: 12px 8px;
+      border-radius: 15px;
+      background: rgba(255,255,255,.035);
+      border: 1px solid var(--border);
+    }
+
+    .advantage-team {
+      font-size: 1.2rem;
+      font-weight: 950;
+      margin-bottom: 5px;
+    }
+
+    .advantage-difference {
+      color: #cbd5e1;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .advantage-percentages {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .percentage-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .82rem;
+      font-weight: 800;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: #0d1525;
+    }
+
+    .percentage-item.boys { color: #80bbff; }
+    .percentage-item.girls { color: #ff9bc9; }
+
+    .selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .pick-btn {
+      min-height: 53px;
+      border-radius: 16px;
+      background: linear-gradient(145deg,#1c2942,#111a2d);
+      border: 1px solid rgba(255,255,255,.13);
+      color: var(--text);
+      font-size: 1rem;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 7px 15px #0004;
+      transition: .2s ease;
+    }
+
+    .pick-btn.active.boys {
+      background: linear-gradient(135deg,#1769e9,#398cff);
+      border-color: #7bbaff;
+      color: white;
+      box-shadow: 0 0 22px #398cff66;
+    }
+
+    .pick-btn.active.girls {
+      background: linear-gradient(135deg,#d92b82,#ff4fa3);
+      border-color: #ff9bc9;
+      color: white;
+      box-shadow: 0 0 22px #ff4fa366;
+    }
+
+    .click-stage {
+      padding: 25px 15px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      overflow: hidden;
+    }
+
+    .character-btn {
+      position: relative;
+      width: 238px;
+      height: 238px;
+      border-radius: 50%;
+      border: 5px solid #398cff;
+      background: radial-gradient(circle at 35% 25%,#285da9,#101b36 72%);
+      box-shadow: 0 0 0 8px rgba(57,140,255,.08),0 0 35px rgba(57,140,255,.3),inset 0 0 30px rgba(57,140,255,.2);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: transform .07s ease,border-color .25s ease,background .25s ease,box-shadow .25s ease;
+      touch-action: manipulation;
+    }
+
+    .character-btn.girls-mode {
+      border-color: #ff65ad;
+      background: radial-gradient(circle at 35% 25%,#a52e72,#30132e 72%);
+      box-shadow: 0 0 0 8px rgba(255,79,163,.08),0 0 35px rgba(255,79,163,.3),inset 0 0 30px rgba(255,79,163,.2);
+    }
+
+    .character-btn.pressed,
+    .character-btn:active {
+      transform: scale(.93);
+    }
+
+    .avatar-3d {
+      width: 218px;
+      height: 218px;
+      display: block;
+      pointer-events: none;
+      background: transparent;
+      --poster-color: transparent;
+      filter: drop-shadow(0 12px 14px #0009);
+      transform-origin: 50% 82%;
+    }
+
+    .avatar-3d[hidden] { display: none; }
+
+    #popBtn:not(.girls-mode) .avatar-3d {
+      filter: drop-shadow(0 0 10px rgba(57,140,255,.32)) drop-shadow(0 14px 16px rgba(0,0,0,.42));
+    }
+
+    #popBtn.girls-mode .avatar-3d {
+      filter: drop-shadow(0 0 10px rgba(255,79,163,.32)) drop-shadow(0 14px 16px rgba(0,0,0,.42));
+    }
+
+    .pop-hint {
+      font-size: 1rem;
+      font-weight: 900;
+      color: #8fc5ff;
+      text-align: center;
+    }
+
+    .pop-hint.girls-text { color: #ff9bc9; }
+
+    .stats-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 13px;
+      border-top: 1px solid var(--border);
+    }
+
+    .my-stats {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+
+    .my-stats span {
+      color: var(--text);
+      font-weight: 800;
+    }
+
+    .share-btn {
+      background: linear-gradient(145deg,#202d47,#131d31);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 14px;
+      padding: 10px 15px;
+      font-size: .82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .share-btn:active { transform: scale(.96); }
+
+    .sound-btn {
+      background: linear-gradient(145deg,#202d47,#131d31);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.13);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: .82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sound-btn.muted {
+      color: #94a3b8;
+      border-color: rgba(148,163,184,.3);
+    }
+
+    .float-plus {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.25rem;
+      pointer-events: none;
+      animation: floatUp .65s ease-out forwards;
+      text-shadow: 0 2px 10px rgba(0,0,0,.6);
+      z-index: 10;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%,0) scale(.8); }
+      100% { opacity: 0; transform: translate(-50%,-65px) scale(1.25); }
+    }
+
+    .center-banner {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0;
+    }
+
+    .center-banner.active {
+      animation: bannerLifecycle 3.1s cubic-bezier(.22,1,.36,1) forwards;
+    }
+
+    .banner-card {
+      position: relative;
+      width: 100%;
+      max-width: 395px;
+      background: linear-gradient(135deg,rgba(24,34,54,.97),rgba(13,19,32,.99));
+      border: 2px solid var(--accent);
+      border-radius: 22px;
+      padding: 18px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0,0,0,.75),0 0 32px rgba(245,158,11,.35);
+      overflow: hidden;
+    }
+
+    .banner-card.vip-top10 {
+      background: linear-gradient(145deg,rgba(42,29,10,.98),rgba(16,21,34,.99));
+      border: 2px solid #fbbf24;
+      box-shadow: 0 22px 55px rgba(0,0,0,.8),0 0 42px rgba(251,191,36,.5);
+    }
+
+    .banner-card.boys-theme { border-color: #60a5fa; }
+    .banner-card.girls-theme { border-color: #f472b6; }
+
+    .banner-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 80%;
+      height: 100%;
+      background: linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+      transform: skewX(-22deg);
+    }
+
+    .center-banner.active .banner-card::before {
+      animation: shineSweep .9s ease-out .12s forwards;
+    }
+
+    .banner-tag {
+      display: inline-block;
+      font-size: .76rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245,158,11,.2);
+      color: #fbbf24;
+      margin-bottom: 8px;
+    }
+
+    .banner-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.45;
+      margin: 0 0 6px;
+      color: #fff;
+    }
+
+    .banner-sub {
+      font-size: .92rem;
+      font-weight: 700;
+      color: #fde68a;
+      margin: 0;
+    }
+
+    @keyframes bannerLifecycle {
+      0% { opacity: 0; transform: scale(.55) translateY(28px); }
+      14% { opacity: 1; transform: scale(1.06) translateY(0); }
+      22% { transform: scale(1) translateY(0); }
+      82% { opacity: 1; transform: scale(1) translateY(0); }
+      100% { opacity: 0; transform: scale(.92) translateY(-18px); }
+    }
+
+    @keyframes shineSweep {
+      0% { left: -120%; }
+      100% { left: 160%; }
+    }
+
+    .board-card,
+    .boost-card,
+    .achievements-card,
+    .purchase-card {
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .board-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 12px 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.13);
+      background: linear-gradient(145deg,#202d47,#131d31);
+      color: var(--muted);
+      font-weight: 800;
+      font-size: .85rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg,#a66b19,#e6a832);
+      color: #fff;
+      border-color: #ffd77b;
+      box-shadow: 0 0 16px #ffc85744;
+    }
+
+    .my-rank-box {
+      background: rgba(255,255,255,.04);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .my-rank-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .88rem;
+      font-weight: 800;
+    }
+
+    .rank-badge {
+      background: rgba(59,130,246,.2);
+      color: #93c5fd;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: .78rem;
+    }
+
+    .next-target {
+      font-size: .8rem;
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    .leader-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .leader-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: linear-gradient(100deg,#18243a,#101827);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 13px;
+      padding: 10px 11px;
+      font-size: .84rem;
+    }
+
+    .leader-row.is-me {
+      border-color: #ffc857;
+      background: linear-gradient(100deg,#45351b,#1b2332);
+    }
+
+    .leader-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      min-width: 0;
+    }
+
+    .leader-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 145px;
+    }
+
+    .leader-score {
+      flex-shrink: 0;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: #e2e8f0;
+    }
+
+    .player-avatar {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .78rem;
+      font-weight: 950;
+      color: white;
+      border: 1px solid rgba(255,255,255,.2);
+      box-shadow: inset 0 0 12px rgba(255,255,255,.1);
+    }
+
+    .player-avatar.boys {
+      background: linear-gradient(145deg,#398cff,#123b82);
+    }
+
+    .player-avatar.girls {
+      background: linear-gradient(145deg,#ff4fa3,#812052);
+    }
+
+    .leader-medal {
+      width: 23px;
+      text-align: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .achievements-card { overflow: hidden; }
+
+    .achievement-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 8px;
+    }
+
+    .achievement-item {
+      min-width: 0;
+      text-align: center;
+      padding: 12px 5px;
+      border-radius: 14px;
+      background: linear-gradient(145deg,#18243a,#0e1728);
+      border: 1px solid rgba(255,255,255,.1);
+      opacity: .48;
+      filter: grayscale(.8);
+      transition: .25s ease;
+    }
+
+    .achievement-item.unlocked {
+      opacity: 1;
+      filter: none;
+      border-color: rgba(255,200,87,.55);
+      background: linear-gradient(145deg,#45351b,#1b2332);
+      box-shadow: 0 0 18px rgba(255,200,87,.1);
+    }
+
+    .achievement-icon {
+      font-size: 1.55rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .achievement-name {
+      font-size: .72rem;
+      font-weight: 900;
+      color: #fff;
+      line-height: 1.4;
+    }
+
+    .achievement-desc {
+      display: block;
+      color: var(--muted);
+      font-size: .62rem;
+      margin-top: 4px;
+    }
+
+    .achievement-status {
+      color: #fbbf24;
+      font-size: .62rem;
+      font-weight: 800;
+      margin-top: 5px;
+    }
+
+    .boost-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: .92rem;
+      font-weight: 700;
+    }
+
+    .boost-badge {
+      background: rgba(245,158,11,.15);
+      color: #fbbf24;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: .74rem;
+    }
+
+    .name-input {
+      width: 100%;
+      background: #090f1e;
+      border: 1px solid #344563;
+      border-radius: 13px;
+      padding: 13px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: .85rem;
+      outline: none;
+      user-select: text;
+    }
+
+    .name-input:focus {
+      border-color: #ffc857;
+      box-shadow: 0 0 0 3px #ffc85722;
+    }
+
+    .boost-desc {
+      margin: 0;
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .packs {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 8px;
+    }
+
+    .pack-btn {
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.13);
+      background: linear-gradient(145deg,#202d47,#111a2c);
+      padding: 13px 6px;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: transform .1s ease,border-color .2s ease;
+    }
+
+    .pack-btn:active { transform: scale(.96); }
+
+    .pack-btn strong {
+      display: block;
+      color: #ffd16b;
+      font-size: 1rem;
+    }
+
+    .pack-btn small {
+      display: block;
+      color: var(--muted);
+      font-size: .73rem;
+      margin-top: 2px;
+    }
+
+    .pack-btn:hover,
+    .share-btn:hover {
+      transform: translateY(-2px);
+      border-color: #ffc857;
+    }
+
+    .status-msg {
+      font-size: .78rem;
+      color: #34d399;
+      min-height: 16px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* سجل المشتريات المشترك */
+    .purchase-card {
+      overflow: hidden;
+    }
+
+    .purchase-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .purchase-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 13px;
+      background: linear-gradient(100deg,#18243a,#101827);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    .purchase-main {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .purchase-name {
+      font-size: .86rem;
+      font-weight: 900;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 190px;
+    }
+
+    .purchase-meta {
+      font-size: .7rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .purchase-points {
+      flex-shrink: 0;
+      color: #ffd16b;
+      font-size: .82rem;
+      font-weight: 950;
+      text-align: left;
+    }
+
+    .purchase-team-boys { color: #80bbff; }
+    .purchase-team-girls { color: #ff9bc9; }
+
+    .purchase-empty {
+      padding: 18px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .82rem;
+      border: 1px dashed rgba(255,255,255,.15);
+      border-radius: 13px;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 10px;
+      text-align: center;
+      font-size: .76rem;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--muted);
+      text-decoration: none;
+      margin: 0 6px;
+    }
+
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--card);
+      color: var(--text);
+      max-width: 420px;
+      width: 92%;
+      padding: 16px;
+    }
+
+    dialog::backdrop { background: rgba(0,0,0,.7); }
+
+    .close-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 13px;
+      border-radius: 13px;
+      border: 0;
+      background: linear-gradient(135deg,#287cf0,#1554bd);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button { -webkit-tap-highlight-color: transparent; }
+
+    button:focus-visible {
+      outline: 3px solid #ffc857;
+      outline-offset: 3px;
+    }
+
+    @media(max-width:380px) {
+      .character-btn {
+        width: 205px;
+        height: 205px;
+      }
+
+      .avatar-3d {
+        width: 188px;
+        height: 188px;
+      }
+
+      .header h1 { font-size: 1.25rem; }
+      .leader-name { max-width: 105px; }
+      .achievement-grid { gap: 5px; }
+      .achievement-item { padding: 10px 3px; }
+      .purchase-name { max-width: 135px; }
+      .sound-btn { padding: 9px 8px; }
+      .share-btn { padding: 9px 10px; }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      *,*::before,*::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
@@ -161,14 +932,23 @@
 
   <div class="container">
     <div class="header">
-      <div class="live-pill"><span class="live-dot"></span><span id="liveStatus">مباشر • متصل</span></div>
+      <div class="live-pill">
+        <span class="live-dot"></span>
+        <span id="liveStatus">مباشر • متصل</span>
+      </div>
       <h1>🔥 POP BATTLE</h1>
       <p>الشباب ضد البنات • اختر فريقك واضغط بأسرع ما عندك</p>
     </div>
 
     <div class="scoreboard">
-      <div class="team-box boys"><div class="team-title">💙 الشباب</div><div class="team-count" id="boysTotal">...</div></div>
-      <div class="team-box girls"><div class="team-title">💗 البنات</div><div class="team-count" id="girlsTotal">...</div></div>
+      <div class="team-box boys">
+        <div class="team-title">💙 الشباب</div>
+        <div class="team-count" id="boysTotal">...</div>
+      </div>
+      <div class="team-box girls">
+        <div class="team-title">💗 البنات</div>
+        <div class="team-count" id="girlsTotal">...</div>
+      </div>
     </div>
 
     <div class="bar-wrap" aria-label="نسبة تقدم الفريقين">
@@ -177,14 +957,25 @@
     </div>
 
     <section class="advantage-card">
-      <div class="section-heading"><span>⚔️ مؤشر تفوق الفريق</span><span class="section-kicker">تحديث مباشر</span></div>
+      <div class="section-heading">
+        <span>⚔️ مؤشر تفوق الفريق</span>
+        <span class="section-kicker">تحديث مباشر</span>
+      </div>
+
       <div class="advantage-result">
         <div class="advantage-team" id="leadingTeam">بانتظار النتائج</div>
         <div class="advantage-difference" id="teamDifference">ستظهر الأفضلية عند بدء الضغط</div>
       </div>
+
       <div class="advantage-percentages">
-        <div class="percentage-item boys"><span>💙 الشباب</span><span id="boysPercent">50%</span></div>
-        <div class="percentage-item girls"><span>💗 البنات</span><span id="girlsPercent">50%</span></div>
+        <div class="percentage-item boys">
+          <span>💙 الشباب</span>
+          <span id="boysPercent">50%</span>
+        </div>
+        <div class="percentage-item girls">
+          <span>💗 البنات</span>
+          <span id="girlsPercent">50%</span>
+        </div>
       </div>
     </section>
 
@@ -195,82 +986,156 @@
 
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <model-viewer id="boyModel" class="avatar-3d boy-idle" src="./mannequin-man.glb"
-          alt="شخصية ثلاثية الأبعاد لفريق الشباب" camera-target="0m 0.95m 0m"
-          camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1"
-          exposure="1.15" environment-image="neutral" interaction-prompt="none"
-          animation-name="Idle" animation-crossfade-duration="250" autoplay loading="eager"
-          disable-zoom disable-pan></model-viewer>
-        <model-viewer id="girlModel" class="avatar-3d girl-idle" src="./mannequin-woman.glb"
-          alt="شخصية ثلاثية الأبعاد لفريق البنات" camera-target="0m 0.95m 0m"
-          camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1"
-          exposure="1.15" environment-image="neutral" interaction-prompt="none"
-          animation-name="Idle" animation-crossfade-duration="250" autoplay loading="eager"
-          disable-zoom disable-pan hidden></model-viewer>
+        <model-viewer
+          id="boyModel"
+          class="avatar-3d boy-idle"
+          src="./mannequin-man.glb"
+          alt="شخصية ثلاثية الأبعاد لفريق الشباب"
+          camera-target="0m 0.95m 0m"
+          camera-orbit="0deg 75deg 3.35m"
+          field-of-view="36deg"
+          shadow-intensity="1"
+          exposure="1.15"
+          environment-image="neutral"
+          interaction-prompt="none"
+          animation-name="Idle"
+          animation-crossfade-duration="250"
+          autoplay
+          loading="eager"
+          disable-zoom
+          disable-pan>
+        </model-viewer>
+
+        <model-viewer
+          id="girlModel"
+          class="avatar-3d girl-idle"
+          src="./mannequin-woman.glb"
+          alt="شخصية ثلاثية الأبعاد لفريق البنات"
+          camera-target="0m 0.95m 0m"
+          camera-orbit="0deg 75deg 3.35m"
+          field-of-view="36deg"
+          shadow-intensity="1"
+          exposure="1.15"
+          environment-image="neutral"
+          interaction-prompt="none"
+          animation-name="Idle"
+          animation-crossfade-duration="250"
+          autoplay
+          loading="eager"
+          disable-zoom
+          disable-pan
+          hidden>
+        </model-viewer>
       </button>
 
       <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص لدعم الشباب!</div>
 
       <div class="stats-row">
         <div class="my-stats">ضغطاتك المحفوظة: <span id="myClicks">0</span></div>
+        <button class="sound-btn" id="soundToggleBtn" type="button" onclick="togglePopSound()" aria-label="إيقاف صوت الضغط">🔊 الصوت يعمل</button>
         <button class="share-btn" onclick="shareBattle()">📤 مشاركة التحدي</button>
-        <button class="sound-btn" id="soundToggleBtn" onclick="toggleSound()">🔊 الصوت يعمل</button>
       </div>
     </div>
 
     <div class="board-card">
-      <div class="section-heading"><span>🏆 لوحة المتصدرين</span><span class="section-kicker">أفضل 10 لاعبين</span></div>
+      <div class="section-heading">
+        <span>🏆 لوحة المتصدرين</span>
+        <span class="section-kicker">أفضل 10 لاعبين</span>
+      </div>
+
       <div class="board-tabs">
         <button class="tab-btn active" id="tabClicks" onclick="switchBoardTab('clicks')">🏆 الأكثر ضغطاً</button>
         <button class="tab-btn" id="tabBoosts" onclick="switchBoardTab('boosts')">⚡ الأكثر شحناً</button>
       </div>
+
       <div class="my-rank-box">
-        <div class="my-rank-top"><span id="myRankLabel">ترتيبك الحالي: --</span><span class="rank-badge" id="myScoreBadge">0</span></div>
+        <div class="my-rank-top">
+          <span id="myRankLabel">ترتيبك الحالي: --</span>
+          <span class="rank-badge" id="myScoreBadge">0</span>
+        </div>
         <div class="next-target" id="nextRankTarget">ابدأ الضغط لتسجيل ترتيبك</div>
       </div>
+
       <div class="leader-list" id="leaderList"></div>
     </div>
 
     <section class="achievements-card">
-      <div class="section-heading"><span>🏅 إنجازاتك</span><span class="section-kicker">تُحدّث تلقائياً</span></div>
+      <div class="section-heading">
+        <span>🏅 إنجازاتك</span>
+        <span class="section-kicker">تُحدّث تلقائياً</span>
+      </div>
+
       <div class="achievement-grid">
         <div class="achievement-item" id="achievement100">
-          <span class="achievement-icon">🥉</span><div class="achievement-name">بداية البطل</div>
-          <span class="achievement-desc">100 ضغطة</span><div class="achievement-status" id="achievement100Status">مقفل</div>
+          <span class="achievement-icon">🥉</span>
+          <div class="achievement-name">بداية البطل</div>
+          <span class="achievement-desc">100 ضغطة</span>
+          <div class="achievement-status" id="achievement100Status">مقفل</div>
         </div>
+
         <div class="achievement-item" id="achievement1000">
-          <span class="achievement-icon">🥇</span><div class="achievement-name">أسطورة الضغط</div>
-          <span class="achievement-desc">1,000 ضغطة</span><div class="achievement-status" id="achievement1000Status">مقفل</div>
+          <span class="achievement-icon">🥇</span>
+          <div class="achievement-name">أسطورة الضغط</div>
+          <span class="achievement-desc">1,000 ضغطة</span>
+          <div class="achievement-status" id="achievement1000Status">مقفل</div>
         </div>
+
         <div class="achievement-item" id="achievementTop">
-          <span class="achievement-icon">👑</span><div class="achievement-name">الأكثر نشاطاً</div>
-          <span class="achievement-desc">المركز الأول</span><div class="achievement-status" id="achievementTopStatus">مقفل</div>
+          <span class="achievement-icon">👑</span>
+          <div class="achievement-name">الأكثر نشاطاً</div>
+          <span class="achievement-desc">المركز الأول</span>
+          <div class="achievement-status" id="achievementTopStatus">مقفل</div>
         </div>
       </div>
     </section>
 
-    <!-- سجل المشتريات المشترك -->
-    <section class="purchases-card">
+    <!-- سجل المشتريات التجريبية المشترك -->
+    <section class="purchase-card">
       <div class="section-heading">
         <span>🛍️ سجل المشترين</span>
-        <span class="section-kicker" id="purchasesCount">آخر العمليات</span>
+        <span class="section-kicker">آخر العمليات التجريبية</span>
       </div>
-      <p class="boost-desc">عمليات الباقات التجريبية المسجلة في الموقع، وتظهر لجميع الزوار.</p>
-      <div id="purchasesList" class="leader-list">
-        <div class="purchase-empty">جارٍ تحميل سجل المشترين...</div>
+      <div class="purchase-list" id="purchaseList">
+        <div class="purchase-empty">جارٍ تحميل سجل المشتريات...</div>
       </div>
     </section>
 
     <div class="boost-card">
-      <div class="boost-head"><span>⚡ شحنة ضغط سريعة (Boost)</span><span class="boost-badge">معاينة تفاعلية</span></div>
-      <input type="text" id="buyerNameInput" class="name-input" maxlength="24"
-        placeholder="اسمك (اختياري) ليظهر في الترتيب وسجل المشتريات..." />
-      <p class="boost-desc">أزرار الشحن هنا للمعاينة والتجربة فقط؛ لا يوجد دفع أو خصم أموال حقيقي.</p>
-      <div class="packs">
-        <button class="pack-btn" onclick="triggerBoost(10,5000)"><strong>10 ريال</strong><small>+5,000 ضغطة</small></button>
-        <button class="pack-btn" onclick="triggerBoost(25,15000)"><strong>25 ريال</strong><small>+15,000 ضغطة</small></button>
-        <button class="pack-btn" onclick="triggerBoost(50,35000)"><strong>50 ريال</strong><small>+35,000 ضغطة</small></button>
+      <div class="boost-head">
+        <span>⚡ شحنة ضغط سريعة (Boost)</span>
+        <span class="boost-badge">معاينة تفاعلية</span>
       </div>
+
+      <input
+        type="text"
+        id="buyerNameInput"
+        class="name-input"
+        maxlength="24"
+        placeholder="اسمك (اختياري) ليظهر في الترتيب وشعار الشحن..."
+      />
+
+      <p class="boost-desc">
+        أزرار الشحن هنا للتجربة فقط؛ لا يوجد دفع أو خصم أموال حقيقي.
+        عند التجربة ستظهر العملية في سجل المشتريات المشترك للجميع.
+      </p>
+
+      <div class="packs">
+        <button class="pack-btn" onclick="triggerBoost(10,5000)">
+          <strong>10 ريال</strong>
+          <small>+5,000 ضغطة</small>
+        </button>
+
+        <button class="pack-btn" onclick="triggerBoost(25,15000)">
+          <strong>25 ريال</strong>
+          <small>+15,000 ضغطة</small>
+        </button>
+
+        <button class="pack-btn" onclick="triggerBoost(50,35000)">
+          <strong>50 ريال</strong>
+          <small>+35,000 ضغطة</small>
+        </button>
+      </div>
+
       <div class="status-msg" id="statusMsg"></div>
     </div>
 
@@ -278,6 +1143,7 @@
       <a href="#" onclick="openInfo('terms');return false;">الشروط والأحكام</a> |
       <a href="#" onclick="openInfo('privacy');return false;">سياسة الخصوصية</a> |
       <a href="#" onclick="openInfo('contact');return false;">تواصل معنا</a>
+
       <div style="margin-top:8px;font-size:.68rem;color:#94a3b8;">
         الشخصيات والحركات من
         <a href="https://vinish.dev/free-3d-models/character-animations" target="_blank" rel="noopener noreferrer">vinish.dev</a>
@@ -295,16 +1161,26 @@
   <script>
     const SUPABASE_URL = 'https://cszttukzmakpjiicbfmr.supabase.co';
     const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzenR0dWt6bWFrcGppaWNiZm1yIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2OTIwMjksImV4cCI6MjExMjI2ODAyOX0.XjAgppUPq_3UClJ2h6EKkU_xrH_PD9AYuKi1PoIp7rM';
+
     const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
     const CLICK_FUNCTION_NAME = 'hyper-worker';
     const MAX_CLICK_BATCH = 20;
 
+    const BOOST_PACKS = {
+      10: 5000,
+      25: 15000,
+      50: 35000
+    };
+
     function getOrCreatePlayerId() {
       let id = localStorage.getItem('pop_player_id');
+
       if (!id) {
         id = 'p_' + Math.random().toString(36).slice(2,12) + '_' + Date.now().toString(36);
         localStorage.setItem('pop_player_id',id);
       }
+
       return id;
     }
 
@@ -312,17 +1188,29 @@
     const savedTeam = localStorage.getItem('pop_team') || 'boys';
     const savedClicks = parseInt(localStorage.getItem('pop_my_clicks') || '0',10);
     const savedBuyerName = localStorage.getItem('pop_buyer_name') || '';
-    let soundEnabled = localStorage.getItem('pop_sound_enabled') !== 'false';
 
     let state = {
-      team:savedTeam,serverBoys:0,serverGirls:0,pendingBoys:0,pendingGirls:0,
-      myClicks:isNaN(savedClicks)?0:savedClicks,myBoosts:0,loaded:false,
-      lastTapTime:0,isSyncing:false,boardTab:'clicks',players:[],
-      purchases:[],top10EntranceShown:false
+      team: savedTeam,
+      serverBoys: 0,
+      serverGirls: 0,
+      pendingBoys: 0,
+      pendingGirls: 0,
+      myClicks: isNaN(savedClicks) ? 0 : savedClicks,
+      myBoosts: 0,
+      loaded: false,
+      lastTapTime: 0,
+      isSyncing: false,
+      boardTab: 'clicks',
+      players: [],
+      purchases: [],
+      top10EntranceShown: false
     };
+
+    let soundEnabled = localStorage.getItem('pop_sound_enabled') !== 'false';
 
     const buyerInput = document.getElementById('buyerNameInput');
     buyerInput.value = savedBuyerName;
+
     buyerInput.addEventListener('input',() => {
       localStorage.setItem('pop_buyer_name',buyerInput.value.trim());
       renderLeaderboard();
@@ -330,670 +1218,1118 @@
 
     let audioCtx = null;
     let bannerTimer = null;
+    let purchaseFetchInProgress = false;
 
     function getAudioContext() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
       return audioCtx;
     }
 
     function updateSoundButton() {
-      const btn = document.getElementById('soundToggleBtn');
-      btn.textContent = soundEnabled ? '🔊 الصوت يعمل' : '🔇 الصوت متوقف';
-      btn.setAttribute('aria-pressed',String(soundEnabled));
+      const button = document.getElementById('soundToggleBtn');
+
+      button.textContent = soundEnabled ? '🔊 الصوت يعمل' : '🔇 الصوت مغلق';
+      button.classList.toggle('muted',!soundEnabled);
+      button.setAttribute(
+        'aria-label',
+        soundEnabled ? 'إيقاف صوت الضغط' : 'تشغيل صوت الضغط'
+      );
     }
 
-    function toggleSound() {
+    function togglePopSound() {
       soundEnabled = !soundEnabled;
       localStorage.setItem('pop_sound_enabled',String(soundEnabled));
       updateSoundButton();
+
       if (soundEnabled) {
         try {
-          const ctx = getAudioContext();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.frequency.value = 420;
-          gain.gain.setValueAtTime(.001,ctx.currentTime);
-          gain.gain.linearRampToValueAtTime(.035,ctx.currentTime + .01);
-          gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime + .07);
-          osc.connect(gain);gain.connect(ctx.destination);
-          osc.start();osc.stop(ctx.currentTime + .08);
+          getAudioContext();
         } catch (_) {}
       }
     }
 
-    // صوت POP قصير مع ضوضاء خفيفة ونغمة منخفضة.
+    // صوت POP قصير: ضربة صوتية مع طبقة هوائية خفيفة.
     function playPopSound() {
       if (!soundEnabled) return;
+
       try {
         const ctx = getAudioContext();
         const now = ctx.currentTime;
 
-        const bufferSize = Math.floor(ctx.sampleRate * .055);
+        const osc = ctx.createOscillator();
+        const oscGain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(state.team === 'boys' ? 420 : 560,now);
+        osc.frequency.exponentialRampToValueAtTime(105,now + .095);
+
+        oscGain.gain.setValueAtTime(.0001,now);
+        oscGain.gain.exponentialRampToValueAtTime(.19,now + .008);
+        oscGain.gain.exponentialRampToValueAtTime(.0001,now + .105);
+
+        osc.connect(oscGain);
+        oscGain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + .11);
+
+        const bufferSize = Math.floor(ctx.sampleRate * .035);
         const buffer = ctx.createBuffer(1,bufferSize,ctx.sampleRate);
-        const channel = buffer.getChannelData(0);
-        for (let i=0;i<bufferSize;i++) {
-          const fade = Math.pow(1 - i / bufferSize,2);
-          channel[i] = (Math.random() * 2 - 1) * fade;
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
         }
 
         const noise = ctx.createBufferSource();
-        noise.buffer = buffer;
         const filter = ctx.createBiquadFilter();
+        const noiseGain = ctx.createGain();
+
+        noise.buffer = buffer;
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(1800,now);
-        filter.frequency.exponentialRampToValueAtTime(350,now + .055);
+        filter.frequency.exponentialRampToValueAtTime(350,now + .035);
 
-        const noiseGain = ctx.createGain();
-        noiseGain.gain.setValueAtTime(.12,now);
-        noiseGain.gain.exponentialRampToValueAtTime(.001,now + .055);
-        noise.connect(filter);filter.connect(noiseGain);noiseGain.connect(ctx.destination);
-        noise.start(now);noise.stop(now + .06);
+        noiseGain.gain.setValueAtTime(.0001,now);
+        noiseGain.gain.exponentialRampToValueAtTime(.07,now + .003);
+        noiseGain.gain.exponentialRampToValueAtTime(.0001,now + .035);
 
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(state.team === 'boys' ? 520 : 650,now);
-        osc.frequency.exponentialRampToValueAtTime(170,now + .075);
-        gain.gain.setValueAtTime(.09,now);
-        gain.gain.exponentialRampToValueAtTime(.001,now + .075);
-        osc.connect(gain);gain.connect(ctx.destination);
-        osc.start(now);osc.stop(now + .08);
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+
+        noise.start(now);
+        noise.stop(now + .04);
       } catch (_) {}
     }
 
     function playBoostEntranceSound(team) {
       try {
-        const ctx=getAudioContext();
-        const notes=team==='boys'?[392,523.25,659.25,783.99]:[440,554.37,659.25,880];
-        notes.forEach((freq,idx)=>{
-          const osc=ctx.createOscillator(),gain=ctx.createGain(),startAt=ctx.currentTime+idx*.075;
-          osc.type='triangle';osc.frequency.setValueAtTime(freq,startAt);
-          gain.gain.setValueAtTime(.001,startAt);gain.gain.linearRampToValueAtTime(.11,startAt+.02);
-          gain.gain.exponentialRampToValueAtTime(.001,startAt+.16);
-          osc.connect(gain);gain.connect(ctx.destination);osc.start(startAt);osc.stop(startAt+.17);
+        const ctx = getAudioContext();
+        const notes = team === 'boys'
+          ? [392,523.25,659.25,783.99]
+          : [440,554.37,659.25,880];
+
+        notes.forEach((freq,idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startAt = ctx.currentTime + idx * .075;
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq,startAt);
+          gain.gain.setValueAtTime(.001,startAt);
+          gain.gain.linearRampToValueAtTime(.11,startAt + .02);
+          gain.gain.exponentialRampToValueAtTime(.001,startAt + .16);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + .17);
         });
       } catch (_) {}
     }
 
     function playTop10VipSound() {
       try {
-        const ctx=getAudioContext(),chord=[523.25,659.25,783.99,1046.5];
-        chord.forEach((freq,idx)=>{
-          const osc=ctx.createOscillator(),gain=ctx.createGain(),startAt=ctx.currentTime+idx*.08;
-          osc.type='sawtooth';osc.frequency.setValueAtTime(freq,startAt);
-          gain.gain.setValueAtTime(.001,startAt);gain.gain.linearRampToValueAtTime(.065,startAt+.025);
-          gain.gain.exponentialRampToValueAtTime(.001,startAt+.24);
-          osc.connect(gain);gain.connect(ctx.destination);osc.start(startAt);osc.stop(startAt+.25);
+        const ctx = getAudioContext();
+        const chord = [523.25,659.25,783.99,1046.5];
+
+        chord.forEach((freq,idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          const startAt = ctx.currentTime + idx * .08;
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq,startAt);
+          gain.gain.setValueAtTime(.001,startAt);
+          gain.gain.linearRampToValueAtTime(.065,startAt + .025);
+          gain.gain.exponentialRampToValueAtTime(.001,startAt + .24);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(startAt);
+          osc.stop(startAt + .25);
         });
       } catch (_) {}
     }
 
     function animateCenterBanner(options) {
-      const banner=document.getElementById('centerBanner');
-      const card=document.getElementById('bannerCard');
+      const banner = document.getElementById('centerBanner');
+      const card = document.getElementById('bannerCard');
+      const tag = document.getElementById('bannerTag');
+      const title = document.getElementById('bannerTitle');
+      const sub = document.getElementById('bannerSub');
+
       card.classList.remove('boys-theme','girls-theme','vip-top10');
-      card.classList.add(options.team==='boys'?'boys-theme':'girls-theme');
-      if(options.isVip) card.classList.add('vip-top10');
-      document.getElementById('bannerTag').textContent=options.tagText;
-      document.getElementById('bannerTitle').textContent=options.titleText;
-      document.getElementById('bannerSub').textContent=options.subText;
-      banner.classList.remove('active');void banner.offsetWidth;banner.classList.add('active');
-      if(options.soundType==='vip') playTop10VipSound();
-      else playBoostEntranceSound(options.team);
+      card.classList.add(options.team === 'boys' ? 'boys-theme' : 'girls-theme');
+
+      if (options.isVip) card.classList.add('vip-top10');
+
+      tag.textContent = options.tagText;
+      title.textContent = options.titleText;
+      sub.textContent = options.subText;
+
+      banner.classList.remove('active');
+      void banner.offsetWidth;
+      banner.classList.add('active');
+
+      if (options.soundType === 'vip') {
+        playTop10VipSound();
+      } else {
+        playBoostEntranceSound(options.team);
+      }
+
       clearTimeout(bannerTimer);
-      bannerTimer=setTimeout(()=>banner.classList.remove('active'),3150);
+      bannerTimer = setTimeout(() => banner.classList.remove('active'),3150);
     }
 
     function showCenterBoostBanner(buyerName,team,priceSar,clicksBonus) {
-      const displayName=buyerName&&buyerName.trim()?buyerName.trim():'بطل التحدي';
-      const teamLabel=team==='boys'?'💙 فريق الشباب':'💗 فريق البنات';
+      const displayName = buyerName && buyerName.trim()
+        ? buyerName.trim()
+        : 'بطل التحدي';
+
+      const teamLabel = team === 'boys' ? '💙 فريق الشباب' : '💗 فريق البنات';
+
       animateCenterBanner({
-        team,isVip:false,
-        tagText:clicksBonus>=35000?'🔥 محاكاة شحنة أسطورية':clicksBonus>=15000?'⚡ محاكاة شحنة خارقة':'🚀 محاكاة شحنة سريعة',
-        titleText:`جرّب ${displayName} باقة ${priceSar} ريال`,
-        subText:`+${clicksBonus.toLocaleString('en-US')} نقطة شحن لصالح ${teamLabel}`,
-        soundType:'boost'
+        team,
+        isVip: false,
+        tagText: clicksBonus >= 35000
+          ? '🔥 محاكاة شحنة أسطورية'
+          : clicksBonus >= 15000
+            ? '⚡ محاكاة شحنة خارقة'
+            : '🚀 محاكاة شحنة سريعة',
+        titleText: `جرّب ${displayName} باقة ${priceSar} ريال`,
+        subText: `+${clicksBonus.toLocaleString('en-US')} نقطة شحن لصالح ${teamLabel}`,
+        soundType: 'boost'
       });
     }
 
     function checkTop10EntranceBanner() {
-      if(state.top10EntranceShown)return;
-      const sortedBoosters=getMergedPlayersForBoosts().filter(p=>p.score>0).slice(0,10);
-      const rankIdx=sortedBoosters.findIndex(p=>p.player_id===playerId);
-      if(rankIdx===-1)return;
-      state.top10EntranceShown=true;
-      const entry=sortedBoosters[rankIdx];
-      const displayName=buyerInput.value.trim()||entry.player_name||'بطل التحدي';
+      if (state.top10EntranceShown) return;
+
+      const totals = new Map();
+
+      for (const purchase of state.purchases) {
+        const id = purchase.player_id;
+        if (!id) continue;
+
+        const existing = totals.get(id) || {
+          player_id: id,
+          player_name: purchase.player_name || 'بطل التحدي',
+          team: purchase.team || 'boys',
+          boost_points: 0
+        };
+
+        existing.boost_points += Number(purchase.boost_points) || 0;
+
+        if (purchase.created_at && (!existing.latestDate || purchase.created_at > existing.latestDate)) {
+          existing.player_name = purchase.player_name || existing.player_name;
+          existing.team = purchase.team || existing.team;
+          existing.latestDate = purchase.created_at;
+        }
+
+        totals.set(id,existing);
+      }
+
+      const sortedBoosters = Array.from(totals.values())
+        .sort((a,b) => b.boost_points - a.boost_points)
+        .slice(0,10);
+
+      const rankIdx = sortedBoosters.findIndex(p => p.player_id === playerId);
+      if (rankIdx === -1) return;
+
+      state.top10EntranceShown = true;
+
+      const entry = sortedBoosters[rankIdx];
+      const displayName = buyerInput.value.trim() || entry.player_name || 'بطل التحدي';
+
       animateCenterBanner({
-        team:entry.team,isVip:true,
-        tagText:`👑 دخولية أكثر 10 شحناً • المركز #${rankIdx+1}`,
-        titleText:`أهلاً ${displayName} في التحدي!`,
-        subText:`رصيد شحنك: ${entry.score.toLocaleString('en-US')} نقطة شحن`,
-        soundType:'vip'
+        team: entry.team,
+        isVip: true,
+        tagText: `👑 دخولية أكثر 10 شحناً • المركز #${rankIdx + 1}`,
+        titleText: `أهلاً ${displayName} في التحدي!`,
+        subText: `رصيد شحنك: ${entry.boost_points.toLocaleString('en-US')} نقطة شحن`,
+        soundType: 'vip'
       });
     }
 
-    function setMouthOpen(isOpen) {}
+    function setMouthOpen(isOpen) {
+      // الشخصيات الحالية لا تحتوي على تحريك للفم.
+    }
 
     function resetModelAnimation(model) {
-      if(!model)return;
-      model.dataset.pendingDance='0';model.dataset.returnToIdle='0';model.dataset.activeDance='';
-      if(!model.loaded||!model.availableAnimations.length)return;
-      const clips=model.availableAnimations;
-      const idleClip=clips.find(name=>/^idle$/i.test(name))||clips.find(name=>/idle/i.test(name));
-      if(!idleClip){model.pause();return}
-      try{model.pause();model.animationName=idleClip;model.currentTime=0;model.play()}
-      catch(error){console.warn('تعذر إعادة الشخصية لوضع الوقوف:',error)}
+      if (!model) return;
+
+      model.dataset.pendingDance = '0';
+      model.dataset.returnToIdle = '0';
+      model.dataset.activeDance = '';
+
+      if (!model.loaded || !model.availableAnimations.length) return;
+
+      const clips = model.availableAnimations;
+      const idleClip = clips.find(name => /^idle$/i.test(name))
+        || clips.find(name => /idle/i.test(name));
+
+      if (!idleClip) {
+        model.pause();
+        return;
+      }
+
+      try {
+        model.pause();
+        model.animationName = idleClip;
+        model.currentTime = 0;
+        model.play();
+      } catch (error) {
+        console.warn('تعذر إعادة الشخصية لوضع الوقوف:',error);
+      }
     }
 
     function playModelDance(model) {
-      if(!model)return;
-      if(!model.loaded){model.dataset.pendingDance='1';return}
-      const clips=model.availableAnimations||[];
-      const danceClip=clips.find(name=>/^dance$/i.test(name))||clips.find(name=>/dance/i.test(name))||clips.find(name=>/cheer|clapping/i.test(name));
-      if(!danceClip){console.warn('لا توجد حركة Dance داخل هذا المجسم:',clips);return}
-      try{
-        if(model.dataset.activeDance===danceClip&&model.animationName===danceClip)return;
-        model.pause();model.dataset.returnToIdle='0';model.dataset.activeDance=danceClip;
-        model.animationName=danceClip;model.currentTime=0;model.play();
-      }catch(error){console.warn('تعذر تشغيل حركة الرقص ثلاثية الأبعاد:',error)}
+      if (!model) return;
+
+      if (!model.loaded) {
+        model.dataset.pendingDance = '1';
+        return;
+      }
+
+      const clips = model.availableAnimations || [];
+      const danceClip = clips.find(name => /^dance$/i.test(name))
+        || clips.find(name => /dance/i.test(name))
+        || clips.find(name => /cheer|clapping/i.test(name));
+
+      if (!danceClip) {
+        console.warn('لا توجد حركة Dance داخل هذا المجسم:',clips);
+        return;
+      }
+
+      try {
+        if (model.dataset.activeDance === danceClip && model.animationName === danceClip) return;
+
+        model.pause();
+        model.dataset.returnToIdle = '0';
+        model.dataset.activeDance = danceClip;
+        model.animationName = danceClip;
+        model.currentTime = 0;
+        model.play();
+      } catch (error) {
+        console.warn('تعذر تشغيل حركة الرقص ثلاثية الأبعاد:',error);
+      }
     }
 
-    ['boyModel','girlModel'].forEach(id=>{
-      const model=document.getElementById(id);
-      model.addEventListener('load',()=>{
-        model.dataset.modelLoaded='1';
-        if(model.dataset.pendingDance==='1'){model.dataset.pendingDance='0';playModelDance(model)}
-        else resetModelAnimation(model);
-      });
-      model.addEventListener('error',()=>{
-        const fallback=model.dataset.fallbackSrc;
-        if(fallback&&!model.dataset.fallbackTried){
-          model.dataset.fallbackTried='1';model.removeAttribute('animation-name');
-          model.removeAttribute('autoplay');model.removeAttribute('animation-crossfade-duration');
-          model.src=fallback;console.warn('تم التحويل إلى المجسم الاحتياطي:',model.id);return;
+    ['boyModel','girlModel'].forEach(id => {
+      const model = document.getElementById(id);
+
+      model.addEventListener('load',() => {
+        model.dataset.modelLoaded = '1';
+
+        if (model.dataset.pendingDance === '1') {
+          model.dataset.pendingDance = '0';
+          playModelDance(model);
+        } else {
+          resetModelAnimation(model);
         }
+      });
+
+      model.addEventListener('error',() => {
+        const fallback = model.dataset.fallbackSrc;
+
+        if (fallback && !model.dataset.fallbackTried) {
+          model.dataset.fallbackTried = '1';
+          model.removeAttribute('animation-name');
+          model.removeAttribute('autoplay');
+          model.removeAttribute('animation-crossfade-duration');
+          model.src = fallback;
+          console.warn('تم التحويل إلى المجسم الاحتياطي:',model.id);
+          return;
+        }
+
         console.error('تعذر تحميل المجسم ثلاثي الأبعاد:',model.id,model.src);
       });
-      model.addEventListener('finished',()=>{
-        if(model.dataset.returnToIdle==='1'){model.dataset.returnToIdle='0';resetModelAnimation(model)}
+
+      model.addEventListener('finished',() => {
+        if (model.dataset.returnToIdle === '1') {
+          model.dataset.returnToIdle = '0';
+          resetModelAnimation(model);
+        }
       });
     });
 
     function selectTeam(team) {
-      if(team!=='boys'&&team!=='girls')return;
-      state.team=team;localStorage.setItem('pop_team',team);
-      const pickBoys=document.getElementById('pickBoys'),pickGirls=document.getElementById('pickGirls');
-      const popBtn=document.getElementById('popBtn'),popHint=document.getElementById('popHint');
-      const boyModel=document.getElementById('boyModel'),girlModel=document.getElementById('girlModel');
-      setMouthOpen(false);resetModelAnimation(boyModel);resetModelAnimation(girlModel);
-      if(team==='boys'){
-        pickBoys.classList.add('active');pickGirls.classList.remove('active');
-        popBtn.classList.remove('girls-mode');boyModel.hidden=false;girlModel.hidden=true;
-        popHint.textContent='اضغط على الولد وخله يرقص لدعم الشباب!';popHint.classList.remove('girls-text');
-      }else{
-        pickGirls.classList.add('active');pickBoys.classList.remove('active');
-        popBtn.classList.add('girls-mode');boyModel.hidden=true;girlModel.hidden=false;
-        popHint.textContent='اضغطي على البنت وخليها ترقص لدعم البنات!';popHint.classList.add('girls-text');
+      if (team !== 'boys' && team !== 'girls') return;
+
+      state.team = team;
+      localStorage.setItem('pop_team',team);
+
+      const pickBoys = document.getElementById('pickBoys');
+      const pickGirls = document.getElementById('pickGirls');
+      const popBtn = document.getElementById('popBtn');
+      const popHint = document.getElementById('popHint');
+      const boyModel = document.getElementById('boyModel');
+      const girlModel = document.getElementById('girlModel');
+
+      setMouthOpen(false);
+      resetModelAnimation(boyModel);
+      resetModelAnimation(girlModel);
+
+      if (team === 'boys') {
+        pickBoys.classList.add('active');
+        pickGirls.classList.remove('active');
+        popBtn.classList.remove('girls-mode');
+        boyModel.hidden = false;
+        girlModel.hidden = true;
+        popHint.textContent = 'اضغط على الولد وخله يرقص لدعم الشباب!';
+        popHint.classList.remove('girls-text');
+      } else {
+        pickGirls.classList.add('active');
+        pickBoys.classList.remove('active');
+        popBtn.classList.add('girls-mode');
+        boyModel.hidden = true;
+        girlModel.hidden = false;
+        popHint.textContent = 'اضغطي على البنت وخليها ترقص لدعم البنات!';
+        popHint.classList.add('girls-text');
       }
+
       render();
     }
 
     function spawnPlusOne(e) {
-      const stage=document.getElementById('clickStage'),rect=stage.getBoundingClientRect();
-      const plus=document.createElement('div');
-      plus.className='float-plus';plus.textContent='+1';
-      plus.style.color=state.team==='boys'?'#60a5fa':'#f472b6';
-      const x=e.clientX?e.clientX-rect.left:rect.width/2,y=e.clientY?e.clientY-rect.top:rect.height/2;
-      plus.style.left=x+'px';plus.style.top=y+'px';stage.appendChild(plus);
-      setTimeout(()=>plus.remove(),650);
+      const stage = document.getElementById('clickStage');
+      const rect = stage.getBoundingClientRect();
+      const plus = document.createElement('div');
+
+      plus.className = 'float-plus';
+      plus.textContent = '+1';
+      plus.style.color = state.team === 'boys' ? '#60a5fa' : '#f472b6';
+
+      const x = e.clientX ? e.clientX - rect.left : rect.width / 2;
+      const y = e.clientY ? e.clientY - rect.top : rect.height / 2;
+
+      plus.style.left = x + 'px';
+      plus.style.top = y + 'px';
+
+      stage.appendChild(plus);
+      setTimeout(() => plus.remove(),650);
     }
 
     function switchBoardTab(tab) {
-      state.boardTab=tab;
-      document.getElementById('tabClicks').classList.toggle('active',tab==='clicks');
-      document.getElementById('tabBoosts').classList.toggle('active',tab==='boosts');
+      state.boardTab = tab;
+      document.getElementById('tabClicks').classList.toggle('active',tab === 'clicks');
+      document.getElementById('tabBoosts').classList.toggle('active',tab === 'boosts');
       renderLeaderboard();
     }
 
-    function getMergedPlayersForBoosts() {
-      const totals=new Map();
-      for(const purchase of state.purchases){
-        const id=String(purchase.player_id||'');
-        if(!id)continue;
-        const current=totals.get(id)||{
-          player_id:id,player_name:purchase.player_name||'بطل التحدي',
-          team:purchase.team||'boys',score:0,isMe:id===playerId
-        };
-        current.score+=Number(purchase.boost_points)||0;
-        current.player_name=purchase.player_name||current.player_name;
-        current.team=purchase.team||current.team;
-        totals.set(id,current);
-      }
-      const myEntry=totals.get(playerId);
-      if(!myEntry){
-        totals.set(playerId,{
-          player_id:playerId,player_name:buyerInput.value.trim()||'بطل التحدي',
-          team:state.team,score:0,isMe:true
-        });
-      }else{
-        myEntry.isMe=true;
-        myEntry.player_name=buyerInput.value.trim()||myEntry.player_name;
-        myEntry.team=state.team;
-      }
-      return Array.from(totals.values()).sort((a,b)=>b.score-a.score);
-    }
-
+    // تجميع اللاعبين من مصدرين منفصلين:
+    // الضغطات من player_stats، والشحن من purchases.
     function getMergedPlayers() {
-      if(state.boardTab==='boosts')return getMergedPlayersForBoosts();
-      const currentName=buyerInput.value.trim()||'بطل التحدي';
-      const map=new Map();
-      for(const p of state.players){
-        const isMe=p.player_id===playerId;
-        map.set(p.player_id,{
-          player_id:p.player_id,player_name:p.player_name||'بطل التحدي',
-          team:p.team||'boys',score:Number(p.clicks)||0,isMe
+      const isBoost = state.boardTab === 'boosts';
+      const currentName = buyerInput.value.trim() || 'بطل التحدي';
+      const map = new Map();
+
+      if (isBoost) {
+        for (const purchase of state.purchases) {
+          const id = purchase.player_id;
+          if (!id) continue;
+
+          const existing = map.get(id) || {
+            player_id: id,
+            player_name: purchase.player_name || 'بطل التحدي',
+            team: purchase.team || 'boys',
+            score: 0,
+            isMe: id === playerId
+          };
+
+          existing.score += Number(purchase.boost_points) || 0;
+
+          if (purchase.created_at && (!existing.latestDate || purchase.created_at > existing.latestDate)) {
+            existing.player_name = purchase.player_name || existing.player_name;
+            existing.team = purchase.team || existing.team;
+            existing.latestDate = purchase.created_at;
+          }
+
+          map.set(id,existing);
+        }
+
+        const myEntry = map.get(playerId);
+
+        if (myEntry) {
+          myEntry.isMe = true;
+          myEntry.player_name = currentName;
+          myEntry.team = state.team;
+        }
+      } else {
+        for (const p of state.players) {
+          const isMe = p.player_id === playerId;
+
+          map.set(p.player_id,{
+            player_id: p.player_id,
+            player_name: p.player_name || 'بطل التحدي',
+            team: p.team || 'boys',
+            score: Number(p.clicks) || 0,
+            isMe
+          });
+        }
+
+        const existingMe = map.get(playerId);
+        const myLiveVal = Math.max(
+          state.myClicks,
+          Number(existingMe?.score) || 0
+        );
+
+        map.set(playerId,{
+          player_id: playerId,
+          player_name: currentName,
+          team: state.team,
+          score: myLiveVal,
+          isMe: true
         });
       }
-      const existingMe=map.get(playerId);
-      map.set(playerId,{
-        player_id:playerId,player_name:currentName,team:state.team,
-        score:Math.max(state.myClicks,existingMe?existingMe.score:0),isMe:true
-      });
-      return Array.from(map.values()).filter(item=>item.score>0||item.isMe).sort((a,b)=>b.score-a.score);
+
+      return Array.from(map.values())
+        .filter(item => item.score > 0 || item.isMe)
+        .sort((a,b) => b.score - a.score);
     }
 
     function getPlayerInitials(name) {
-      const cleanName=String(name||'بطل التحدي').trim();
-      const parts=cleanName.split(/\s+/).filter(Boolean);
-      if(parts.length>1)return(Array.from(parts[0])[0]||'')+(Array.from(parts[1])[0]||'');
+      const cleanName = String(name || 'بطل التحدي').trim();
+      const parts = cleanName.split(/\s+/).filter(Boolean);
+
+      if (parts.length > 1) {
+        return (Array.from(parts[0])[0] || '') + (Array.from(parts[1])[0] || '');
+      }
+
       return Array.from(cleanName).slice(0,2).join('');
     }
 
     function createPlayerAvatar(player) {
-      const avatar=document.createElement('span');
-      avatar.className=`player-avatar ${player.team==='girls'?'girls':'boys'}`;
-      avatar.textContent=getPlayerInitials(player.player_name);
+      const avatar = document.createElement('span');
+      avatar.className = `player-avatar ${player.team === 'girls' ? 'girls' : 'boys'}`;
+      avatar.textContent = getPlayerInitials(player.player_name);
       avatar.setAttribute('aria-label','الصورة الرمزية للاعب');
       return avatar;
     }
 
     function renderLeaderboard() {
-      const isBoost=state.boardTab==='boosts';
-      const unitLabel=isBoost?'نقطة شحن':'ضغطة';
-      const sorted=getMergedPlayers();
-      const myIndex=sorted.findIndex(p=>p.isMe);
-      const myEntry=myIndex>=0?sorted[myIndex]:null;
-      const myRankLabel=document.getElementById('myRankLabel');
-      const myScoreBadge=document.getElementById('myScoreBadge');
-      const nextRankTarget=document.getElementById('nextRankTarget');
+      const isBoost = state.boardTab === 'boosts';
+      const unitLabel = isBoost ? 'نقطة شحن' : 'ضغطة';
+      const sorted = getMergedPlayers();
 
-      if(!myEntry||myEntry.score===0){
-        myRankLabel.textContent='ترتيبك الحالي: غير مصنف بعد';
-        myScoreBadge.textContent=`0 ${unitLabel}`;
-        nextRankTarget.textContent=isBoost?'لم تسجل أي عملية شحن تجريبية بعد':'اضغط الآن لتسجيل ترتيبك ومنافسة المراكز';
-      }else{
-        const rankNum=myIndex+1;
-        myRankLabel.textContent=`ترتيبك الحالي: #${rankNum} من ${sorted.filter(p=>p.score>0).length}`;
-        myScoreBadge.textContent=`${myEntry.score.toLocaleString('en-US')} ${unitLabel}`;
-        if(rankNum===1)nextRankTarget.textContent='👑 أنت في المركز الأول! حافظ على الصدارة';
-        else{
-          const aboveEntry=sorted[myIndex-1];
-          const diff=Math.max(1,aboveEntry.score-myEntry.score+1);
-          nextRankTarget.textContent=`باقي لك ${diff.toLocaleString('en-US')} ${unitLabel} لتصعد للمركز #${rankNum-1} (${aboveEntry.player_name})`;
+      const myIndex = sorted.findIndex(p => p.isMe);
+      const myEntry = myIndex >= 0 ? sorted[myIndex] : null;
+
+      const myRankLabel = document.getElementById('myRankLabel');
+      const myScoreBadge = document.getElementById('myScoreBadge');
+      const nextRankTarget = document.getElementById('nextRankTarget');
+
+      if (!myEntry || myEntry.score === 0) {
+        myRankLabel.textContent = 'ترتيبك الحالي: غير مصنف بعد';
+        myScoreBadge.textContent = `0 ${unitLabel}`;
+
+        nextRankTarget.textContent = isBoost
+          ? 'سجّل عملية شحن تجريبية للظهور في ترتيب الشحن'
+          : 'اضغط الآن لتسجيل ترتيبك ومنافسة المراكز';
+      } else {
+        const rankNum = myIndex + 1;
+
+        myRankLabel.textContent = `ترتيبك الحالي: #${rankNum} من ${sorted.length}`;
+        myScoreBadge.textContent = `${myEntry.score.toLocaleString('en-US')} ${unitLabel}`;
+
+        if (rankNum === 1) {
+          nextRankTarget.textContent = '👑 أنت في المركز الأول! حافظ على الصدارة';
+        } else {
+          const aboveEntry = sorted[myIndex - 1];
+          const diff = Math.max(1,aboveEntry.score - myEntry.score + 1);
+
+          nextRankTarget.textContent =
+            `باقي لك ${diff.toLocaleString('en-US')} ${unitLabel} لتصعد للمركز #${rankNum - 1} (${aboveEntry.player_name})`;
         }
       }
 
-      const listEl=document.getElementById('leaderList');
-      const topList=sorted.filter(p=>p.score>0).slice(0,10);
-      if(topList.length===0){
-        listEl.replaceChildren();
-        const empty=document.createElement('div');
-        empty.className='leader-row';
-        empty.textContent=isBoost?'لا توجد عمليات شحن مسجلة بعد.':'لا توجد أرقام مسجلة بعد — كن أول المتصدرين!';
-        listEl.appendChild(empty);
+      const listEl = document.getElementById('leaderList');
+      const topList = sorted.filter(p => p.score > 0).slice(0,10);
+
+      if (topList.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'leader-row';
+        empty.textContent = 'لا توجد أرقام مسجلة بعد — كن أول المتصدرين!';
+        listEl.replaceChildren(empty);
         renderAchievements(sorted);
         return;
       }
 
-      const medals=['🥇','🥈','🥉'];
+      const medals = ['🥇','🥈','🥉'];
       listEl.replaceChildren();
-      topList.forEach((item,idx)=>{
-        const row=document.createElement('div');
-        row.className=`leader-row${item.isMe?' is-me':''}`;
-        const left=document.createElement('div');left.className='leader-left';
-        const rank=document.createElement('span');rank.className='leader-medal';rank.textContent=medals[idx]||`#${idx+1}`;
-        const avatar=createPlayerAvatar(item);
-        const playerName=document.createElement('span');playerName.className='leader-name';
-        playerName.textContent=`${item.player_name||'بطل التحدي'}${item.isMe?' (أنت)':''}`;
-        const score=document.createElement('div');score.className='leader-score';
-        score.textContent=Number(item.score||0).toLocaleString('en-US');
-        left.append(rank,avatar,playerName);row.append(left,score);listEl.appendChild(row);
+
+      topList.forEach((item,idx) => {
+        const row = document.createElement('div');
+        row.className = `leader-row${item.isMe ? ' is-me' : ''}`;
+
+        const left = document.createElement('div');
+        left.className = 'leader-left';
+
+        const rank = document.createElement('span');
+        rank.className = 'leader-medal';
+        rank.textContent = medals[idx] || `#${idx + 1}`;
+
+        const avatar = createPlayerAvatar(item);
+
+        const playerName = document.createElement('span');
+        playerName.className = 'leader-name';
+        playerName.textContent =
+          `${item.player_name || 'بطل التحدي'}${item.isMe ? ' (أنت)' : ''}`;
+
+        const score = document.createElement('div');
+        score.className = 'leader-score';
+        score.textContent = Number(item.score || 0).toLocaleString('en-US');
+
+        left.append(rank,avatar,playerName);
+        row.append(left,score);
+        listEl.appendChild(row);
       });
+
       renderAchievements(sorted);
     }
 
     function renderAchievements(sortedPlayers) {
-      const myClicks=Math.max(state.myClicks,Number(state.players.find(p=>p.player_id===playerId)?.clicks)||0);
-      const myRank=sortedPlayers.findIndex(p=>p.isMe);
-      const isMostActive=myClicks>0&&myRank===0;
-      setAchievement('achievement100','achievement100Status',myClicks>=100);
-      setAchievement('achievement1000','achievement1000Status',myClicks>=1000);
+      const myClicks = Math.max(
+        state.myClicks,
+        Number(state.players.find(p => p.player_id === playerId)?.clicks) || 0
+      );
+
+      const clickPlayers = [...state.players]
+        .map(p => ({
+          player_id: p.player_id,
+          score: Number(p.clicks) || 0
+        }))
+        .sort((a,b) => b.score - a.score);
+
+      const myClickRank = clickPlayers.findIndex(p => p.player_id === playerId);
+      const isMostActive = myClicks > 0 && myClickRank === 0;
+
+      setAchievement('achievement100','achievement100Status',myClicks >= 100);
+      setAchievement('achievement1000','achievement1000Status',myClicks >= 1000);
       setAchievement('achievementTop','achievementTopStatus',isMostActive);
     }
 
     function setAchievement(cardId,statusId,unlocked) {
-      document.getElementById(cardId).classList.toggle('unlocked',unlocked);
-      document.getElementById(statusId).textContent=unlocked?'✓ تم الإنجاز':'مقفل';
+      const card = document.getElementById(cardId);
+      const status = document.getElementById(statusId);
+
+      card.classList.toggle('unlocked',unlocked);
+      status.textContent = unlocked ? '✓ تم الإنجاز' : 'مقفل';
     }
 
     async function fetchLeaderboard() {
-      const {data,error}=await db.from('player_stats')
-        .select('player_id, player_name, team, clicks, boost_points')
-        .order('clicks',{ascending:false}).limit(50);
-      if(error||!Array.isArray(data))return;
-      state.players=data;
-      const me=data.find(p=>p.player_id===playerId);
-      if(me){
-        const dbClicks=Number(me.clicks)||0;
-        if(dbClicks>state.myClicks){
-          state.myClicks=dbClicks;
+      const { data,error } = await db
+        .from('player_stats')
+        .select('player_id, player_name, team, clicks')
+        .order('clicks',{ ascending: false })
+        .limit(100);
+
+      if (error || !Array.isArray(data)) {
+        console.error('تعذر تحميل لوحة الضغطات:',error);
+        return;
+      }
+
+      state.players = data;
+
+      const me = data.find(p => p.player_id === playerId);
+
+      if (me) {
+        const dbClicks = Number(me.clicks) || 0;
+
+        if (dbClicks > state.myClicks) {
+          state.myClicks = dbClicks;
           localStorage.setItem('pop_my_clicks',String(state.myClicks));
         }
       }
+
       renderLeaderboard();
     }
 
-    // قراءة سجل عمليات الشراء التجريبية المشترك.
+    // جلب سجل المشتريات من Supabase.
     async function fetchPurchases() {
-      const {data,error}=await db.from('purchases')
-        .select('id, player_id, player_name, team, price_sar, boost_points, created_at')
-        .order('created_at',{ascending:false})
-        .limit(100);
+      if (purchaseFetchInProgress) return;
 
-      if(error){
-        console.error('تعذر تحميل سجل المشتريات:',error);
-        document.getElementById('purchasesList').textContent='تعذر تحميل سجل المشترين حالياً.';
-        return;
+      purchaseFetchInProgress = true;
+
+      try {
+        const { data,error } = await db
+          .from('purchases')
+          .select('id, player_id, player_name, team, price_sar, boost_points, created_at')
+          .order('created_at',{ ascending: false })
+          .limit(100);
+
+        if (error) {
+          console.error('تعذر تحميل سجل المشتريات:',error);
+
+          const list = document.getElementById('purchaseList');
+          if (!state.purchases.length) {
+            const message = document.createElement('div');
+            message.className = 'purchase-empty';
+            message.textContent = 'تعذر تحميل سجل المشتريات. تحقق من إعداد جدول purchases في Supabase.';
+            list.replaceChildren(message);
+          }
+
+          return;
+        }
+
+        state.purchases = Array.isArray(data) ? data : [];
+
+        renderPurchaseList();
+        renderLeaderboard();
+        checkTop10EntranceBanner();
+      } catch (error) {
+        console.error('حدث خطأ أثناء قراءة المشتريات:',error);
+      } finally {
+        purchaseFetchInProgress = false;
       }
-
-      state.purchases=Array.isArray(data)?data:[];
-      renderPurchases();
-      renderLeaderboard();
-      checkTop10EntranceBanner();
     }
 
-    function renderPurchases() {
-      const list=document.getElementById('purchasesList');
-      const count=document.getElementById('purchasesCount');
-      list.replaceChildren();
-      count.textContent=`${state.purchases.length} عملية`;
+    function renderPurchaseList() {
+      const list = document.getElementById('purchaseList');
+      const recentPurchases = state.purchases.slice(0,20);
 
-      if(!state.purchases.length){
-        const empty=document.createElement('div');
-        empty.className='purchase-empty';
-        empty.textContent='لا توجد عمليات شراء تجريبية حتى الآن.';
-        list.appendChild(empty);
+      if (!recentPurchases.length) {
+        const empty = document.createElement('div');
+        empty.className = 'purchase-empty';
+        empty.textContent = 'لا توجد عمليات شحن تجريبية حتى الآن.';
+        list.replaceChildren(empty);
         return;
       }
 
-      state.purchases.slice(0,20).forEach(p=>{
-        const row=document.createElement('div');
-        row.className='purchase-row';
+      const fragment = document.createDocumentFragment();
 
-        const main=document.createElement('div');
-        main.className='purchase-main';
+      recentPurchases.forEach(purchase => {
+        const row = document.createElement('div');
+        row.className = 'purchase-row';
 
-        const name=document.createElement('div');
-        name.className='purchase-name';
-        name.textContent=p.player_name||'بطل التحدي';
+        const main = document.createElement('div');
+        main.className = 'purchase-main';
 
-        const meta=document.createElement('div');
-        meta.className='purchase-meta';
-        const teamLabel=p.team==='girls'?'💗 البنات':'💙 الشباب';
-        const date=p.created_at?new Date(p.created_at):null;
-        const dateText=date&&!isNaN(date.getTime())?date.toLocaleString('ar-SA'):'';
-        meta.textContent=`${teamLabel} • باقة ${Number(p.price_sar)||0} ريال • ${dateText}`;
+        const name = document.createElement('div');
+        name.className = 'purchase-name';
+        name.textContent = purchase.player_name || 'بطل التحدي';
 
-        const points=document.createElement('div');
-        points.className='purchase-points';
-        points.textContent=`+${(Number(p.boost_points)||0).toLocaleString('en-US')}`;
+        const team = document.createElement('span');
+        team.className = purchase.team === 'girls'
+          ? 'purchase-team-girls'
+          : 'purchase-team-boys';
+        team.textContent = purchase.team === 'girls' ? '💗 فريق البنات' : '💙 فريق الشباب';
+
+        const meta = document.createElement('div');
+        meta.className = 'purchase-meta';
+
+        let dateText = 'وقت غير معروف';
+
+        try {
+          if (purchase.created_at) {
+            dateText = new Date(purchase.created_at).toLocaleString('ar-SA');
+          }
+        } catch (_) {}
+
+        meta.textContent =
+          `${purchase.price_sar} ريال • ${team.textContent} • ${dateText}`;
 
         main.append(name,meta);
+
+        const points = document.createElement('div');
+        points.className = 'purchase-points';
+        points.textContent =
+          `+${(Number(purchase.boost_points) || 0).toLocaleString('en-US')}`;
+
         row.append(main,points);
-        list.appendChild(row);
+        fragment.appendChild(row);
       });
+
+      list.replaceChildren(fragment);
     }
 
     function render() {
-      const totalBoys=state.serverBoys+state.pendingBoys;
-      const totalGirls=state.serverGirls+state.pendingGirls;
-      if(state.loaded){
-        document.getElementById('boysTotal').textContent=totalBoys.toLocaleString('en-US');
-        document.getElementById('girlsTotal').textContent=totalGirls.toLocaleString('en-US');
-      }
-      document.getElementById('myClicks').textContent=state.myClicks.toLocaleString('en-US');
-      const sum=Math.max(1,totalBoys+totalGirls);
-      const boysPct=Math.round((totalBoys/sum)*100);
-      const girlsPct=100-boysPct;
-      document.getElementById('barBoys').style.width=boysPct+'%';
-      document.getElementById('barGirls').style.width=girlsPct+'%';
-      document.getElementById('boysPercent').textContent=boysPct+'%';
-      document.getElementById('girlsPercent').textContent=girlsPct+'%';
+      const totalBoys = state.serverBoys + state.pendingBoys;
+      const totalGirls = state.serverGirls + state.pendingGirls;
 
-      const leadingTeam=document.getElementById('leadingTeam');
-      const teamDifference=document.getElementById('teamDifference');
-      const difference=Math.abs(totalBoys-totalGirls);
-      if(totalBoys===totalGirls){
-        leadingTeam.textContent='🤝 تعادل بين الفريقين';leadingTeam.style.color='#fbbf24';
-        teamDifference.textContent='المنافسة متساوية حتى الآن';
-      }else if(totalBoys>totalGirls){
-        leadingTeam.textContent='💙 الشباب في المقدمة';leadingTeam.style.color='#80bbff';
-        teamDifference.textContent=`يتقدم الشباب بفارق ${difference.toLocaleString('en-US')} ضغطة`;
-      }else{
-        leadingTeam.textContent='💗 البنات في المقدمة';leadingTeam.style.color='#ff9bc9';
-        teamDifference.textContent=`تتقدم البنات بفارق ${difference.toLocaleString('en-US')} ضغطة`;
+      if (state.loaded) {
+        document.getElementById('boysTotal').textContent =
+          totalBoys.toLocaleString('en-US');
+
+        document.getElementById('girlsTotal').textContent =
+          totalGirls.toLocaleString('en-US');
       }
+
+      document.getElementById('myClicks').textContent =
+        state.myClicks.toLocaleString('en-US');
+
+      const sum = Math.max(1,totalBoys + totalGirls);
+      const boysPct = Math.round((totalBoys / sum) * 100);
+      const girlsPct = 100 - boysPct;
+
+      document.getElementById('barBoys').style.width = boysPct + '%';
+      document.getElementById('barGirls').style.width = girlsPct + '%';
+
+      document.getElementById('boysPercent').textContent = boysPct + '%';
+      document.getElementById('girlsPercent').textContent = girlsPct + '%';
+
+      const leadingTeam = document.getElementById('leadingTeam');
+      const teamDifference = document.getElementById('teamDifference');
+      const difference = Math.abs(totalBoys - totalGirls);
+
+      if (totalBoys === totalGirls) {
+        leadingTeam.textContent = '🤝 تعادل بين الفريقين';
+        leadingTeam.style.color = '#fbbf24';
+        teamDifference.textContent = 'المنافسة متساوية حتى الآن';
+      } else if (totalBoys > totalGirls) {
+        leadingTeam.textContent = '💙 الشباب في المقدمة';
+        leadingTeam.style.color = '#80bbff';
+        teamDifference.textContent =
+          `يتقدم الشباب بفارق ${difference.toLocaleString('en-US')} ضغطة`;
+      } else {
+        leadingTeam.textContent = '💗 البنات في المقدمة';
+        leadingTeam.style.color = '#ff9bc9';
+        teamDifference.textContent =
+          `تتقدم البنات بفارق ${difference.toLocaleString('en-US')} ضغطة`;
+      }
+
       renderLeaderboard();
     }
 
     async function initRealtime() {
-      const {data,error}=await db.from('battle_scores').select('boys, girls').eq('id',1).single();
-      if(!error&&data){
-        state.serverBoys=Number(data.boys)||0;
-        state.serverGirls=Number(data.girls)||0;
-        state.loaded=true;render();
-      }else{
-        document.getElementById('liveStatus').textContent='يعمل بدون اتصال';
+      const { data,error } = await db
+        .from('battle_scores')
+        .select('boys, girls')
+        .eq('id',1)
+        .single();
+
+      if (!error && data) {
+        state.serverBoys = Number(data.boys) || 0;
+        state.serverGirls = Number(data.girls) || 0;
+        state.loaded = true;
+        render();
+      } else {
+        document.getElementById('liveStatus').textContent = 'يعمل بدون اتصال';
       }
 
-      await Promise.all([fetchLeaderboard(),fetchPurchases()]);
+      await fetchLeaderboard();
+      await fetchPurchases();
 
       db.channel('battle-live')
-        .on('postgres_changes',{
-          event:'UPDATE',schema:'public',table:'battle_scores',filter:'id=eq.1'
-        },payload=>{
-          if(payload.new){
-            state.serverBoys=Number(payload.new.boys)||0;
-            state.serverGirls=Number(payload.new.girls)||0;
-            state.loaded=true;render();
+        .on(
+          'postgres_changes',
+          {
+            event: 'UPDATE',
+            schema: 'public',
+            table: 'battle_scores',
+            filter: 'id=eq.1'
+          },
+          payload => {
+            if (payload.new) {
+              state.serverBoys = Number(payload.new.boys) || 0;
+              state.serverGirls = Number(payload.new.girls) || 0;
+              state.loaded = true;
+              render();
+            }
           }
-        })
-        .on('postgres_changes',{
-          event:'*',schema:'public',table:'player_stats'
-        },()=>{fetchLeaderboard()})
-        .on('postgres_changes',{
-          event:'*',schema:'public',table:'purchases'
-        },()=>{fetchPurchases()})
-        .subscribe(status=>{
-          const liveStatus=document.getElementById('liveStatus');
-          if(status==='SUBSCRIBED')liveStatus.textContent='مباشر • متصل';
-          else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')liveStatus.textContent='إعادة الاتصال...';
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'player_stats'
+          },
+          () => {
+            fetchLeaderboard();
+          }
+        )
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'purchases'
+          },
+          () => {
+            fetchPurchases();
+          }
+        )
+        .subscribe(status => {
+          const liveStatus = document.getElementById('liveStatus');
+
+          if (status === 'SUBSCRIBED') {
+            liveStatus.textContent = 'مباشر • متصل';
+          } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+            liveStatus.textContent = 'إعادة الاتصال...';
+          }
         });
     }
 
+    // نظام الضغطات الأصلي: لا تغيير على آلية المزامنة أو Edge Function.
     async function sendClickBatch(team,count,playerName) {
-      if(!Number.isInteger(count)||count<1||count>MAX_CLICK_BATCH)
-        return{success:false,error:'Invalid batch size'};
-      try{
-        const {data,error}=await db.functions.invoke(CLICK_FUNCTION_NAME,{
-          body:{action:'clicks',player_id:playerId,player_name:playerName,team,count}
+      if (!Number.isInteger(count) || count < 1 || count > MAX_CLICK_BATCH) {
+        return { success: false,error: 'Invalid batch size' };
+      }
+
+      try {
+        const { data,error } = await db.functions.invoke(CLICK_FUNCTION_NAME,{
+          body: {
+            action: 'clicks',
+            player_id: playerId,
+            player_name: playerName,
+            team,
+            count
+          }
         });
-        if(error){console.error('فشل إرسال دفعة الضغطات:',error);return{success:false,error}}
-        if(!data||data.ok!==true||!Number.isFinite(Number(data.boys))||!Number.isFinite(Number(data.girls))){
-          console.warn('رد غير مؤكد من hyper-worker:',data);
-          return{success:false,error:'Unconfirmed server response'};
+
+        if (error) {
+          console.error('فشل إرسال دفعة الضغطات:',error);
+          return { success: false,error };
         }
-        return{success:true,boys:Number(data.boys),girls:Number(data.girls)};
-      }catch(error){
+
+        if (
+          !data ||
+          data.ok !== true ||
+          !Number.isFinite(Number(data.boys)) ||
+          !Number.isFinite(Number(data.girls))
+        ) {
+          console.warn('رد غير مؤكد من hyper-worker:',data);
+          return { success: false,error: 'Unconfirmed server response' };
+        }
+
+        return {
+          success: true,
+          boys: Number(data.boys),
+          girls: Number(data.girls)
+        };
+      } catch (error) {
         console.error('تعذر الاتصال بـ hyper-worker:',error);
-        return{success:false,error};
+        return { success: false,error };
       }
     }
 
     async function flushTeamClicks(team,snapshotCount,playerName) {
-      let sent=0;
-      while(sent<snapshotCount){
-        const remaining=snapshotCount-sent;
-        const batchCount=Math.min(MAX_CLICK_BATCH,remaining);
-        const result=await sendClickBatch(team,batchCount,playerName);
-        if(!result.success)break;
-        state.serverBoys=Math.max(state.serverBoys,result.boys);
-        state.serverGirls=Math.max(state.serverGirls,result.girls);
-        if(team==='boys')state.pendingBoys=Math.max(0,state.pendingBoys-batchCount);
-        else state.pendingGirls=Math.max(0,state.pendingGirls-batchCount);
-        sent+=batchCount;render();
+      let sent = 0;
+
+      while (sent < snapshotCount) {
+        const remaining = snapshotCount - sent;
+        const batchCount = Math.min(MAX_CLICK_BATCH,remaining);
+
+        const result = await sendClickBatch(team,batchCount,playerName);
+
+        if (!result.success) {
+          break;
+        }
+
+        state.serverBoys = Math.max(state.serverBoys,result.boys);
+        state.serverGirls = Math.max(state.serverGirls,result.girls);
+
+        if (team === 'boys') {
+          state.pendingBoys = Math.max(0,state.pendingBoys - batchCount);
+        } else {
+          state.pendingGirls = Math.max(0,state.pendingGirls - batchCount);
+        }
+
+        sent += batchCount;
+        render();
       }
+
       return sent;
     }
 
     async function flushClicks() {
-      if(state.isSyncing)return;
-      const boysSnapshot=state.pendingBoys,girlsSnapshot=state.pendingGirls;
-      if(boysSnapshot===0&&girlsSnapshot===0)return;
-      state.isSyncing=true;
-      const nameToSend=buyerInput.value.trim()||'بطل التحدي';
-      try{
-        if(boysSnapshot>0)await flushTeamClicks('boys',boysSnapshot,nameToSend);
-        if(girlsSnapshot>0)await flushTeamClicks('girls',girlsSnapshot,nameToSend);
+      if (state.isSyncing) return;
+
+      const boysSnapshot = state.pendingBoys;
+      const girlsSnapshot = state.pendingGirls;
+
+      if (boysSnapshot === 0 && girlsSnapshot === 0) return;
+
+      state.isSyncing = true;
+      const nameToSend = buyerInput.value.trim() || 'بطل التحدي';
+
+      try {
+        if (boysSnapshot > 0) {
+          await flushTeamClicks('boys',boysSnapshot,nameToSend);
+        }
+
+        if (girlsSnapshot > 0) {
+          await flushTeamClicks('girls',girlsSnapshot,nameToSend);
+        }
+
         await fetchLeaderboard();
-      }catch(error){
+      } catch (error) {
         console.error('حدث خطأ أثناء مزامنة الضغطات:',error);
-      }finally{
-        state.isSyncing=false;render();
+      } finally {
+        state.isSyncing = false;
+        render();
       }
     }
 
-    setInterval(()=>{flushClicks()},2000);
-    document.addEventListener('visibilitychange',()=>{
-      if(document.visibilityState==='hidden')flushClicks();
+    setInterval(() => {
+      flushClicks();
+    },2000);
+
+    document.addEventListener('visibilitychange',() => {
+      if (document.visibilityState === 'hidden') {
+        flushClicks();
+      }
     });
 
-    const popBtn=document.getElementById('popBtn');
-    popBtn.addEventListener('pointerdown',e=>{
+    const popBtn = document.getElementById('popBtn');
+
+    popBtn.addEventListener('pointerdown',e => {
       e.preventDefault();
-      if(!e.isTrusted)return;
-      const now=performance.now();
-      if(now-state.lastTapTime<45)return;
-      state.lastTapTime=now;
+
+      if (!e.isTrusted) return;
+
+      const now = performance.now();
+      if (now - state.lastTapTime < 45) return;
+
+      state.lastTapTime = now;
       popBtn.classList.add('pressed');
       setMouthOpen(true);
-      state.myClicks+=1;
+
+      state.myClicks += 1;
       localStorage.setItem('pop_my_clicks',String(state.myClicks));
-      if(state.team==='boys'){
-        state.pendingBoys+=1;
+
+      if (state.team === 'boys') {
+        state.pendingBoys += 1;
         playModelDance(document.getElementById('boyModel'));
-      }else{
-        state.pendingGirls+=1;
+      } else {
+        state.pendingGirls += 1;
         playModelDance(document.getElementById('girlModel'));
       }
+
       spawnPlusOne(e);
       playPopSound();
       render();
     });
 
-    ['pointerup','pointerleave','pointercancel'].forEach(evt=>{
-      popBtn.addEventListener(evt,()=>{
-        popBtn.classList.remove('pressed');setMouthOpen(false);
+    ['pointerup','pointerleave','pointercancel'].forEach(evt => {
+      popBtn.addEventListener(evt,() => {
+        popBtn.classList.remove('pressed');
+        setMouthOpen(false);
       });
     });
 
     async function shareBattle() {
-      const totalBoys=(state.serverBoys+state.pendingBoys).toLocaleString('en-US');
-      const totalGirls=(state.serverGirls+state.pendingGirls).toLocaleString('en-US');
-      const teamLabel=state.team==='boys'?'💙 الشباب':'💗 البنات';
-      const text=`🔥 POP BATTLE: الشباب vs البنات!\nالنتيجة الآن:\n💙 الشباب: ${totalBoys}\n💗 البنات: ${totalGirls}\n\nأنا أدعم فريق ${teamLabel}، ادخل وشارك معنا الآن:\n${window.location.href}`;
+      const totalBoys =
+        (state.serverBoys + state.pendingBoys).toLocaleString('en-US');
 
-      if(navigator.share){
-        try{await navigator.share({title:'POP BATTLE | الشباب vs البنات',text,url:window.location.href});return}
-        catch(_){}
+      const totalGirls =
+        (state.serverGirls + state.pendingGirls).toLocaleString('en-US');
+
+      const teamLabel = state.team === 'boys' ? '💙 الشباب' : '💗 البنات';
+
+      const text =
+        `🔥 POP BATTLE: الشباب vs البنات!\n` +
+        `النتيجة الآن:\n` +
+        `💙 الشباب: ${totalBoys}\n` +
+        `💗 البنات: ${totalGirls}\n\n` +
+        `أنا أدعم فريق ${teamLabel}، ادخل وشارك معنا الآن:\n` +
+        `${window.location.href}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'POP BATTLE | الشباب vs البنات',
+            text,
+            url: window.location.href
+          });
+          return;
+        } catch (_) {}
       }
-      try{
+
+      try {
         await navigator.clipboard.writeText(text);
-        const msg=document.getElementById('statusMsg');
-        msg.textContent='تم نسخ رسالة التحدي والرابط، الصقها في واتساب أو سناب!';
-        setTimeout(()=>{msg.textContent=''},3500);
-      }catch(_){}
+
+        const msg = document.getElementById('statusMsg');
+        msg.textContent = 'تم نسخ رسالة التحدي والرابط، الصقها في واتساب أو سناب!';
+
+        setTimeout(() => {
+          msg.textContent = '';
+        },3500);
+      } catch (_) {}
     }
 
-    // تسجيل عملية شراء تجريبية مشتركة في Supabase.
+    // تسجيل عملية شحن تجريبية مشتركة في Supabase.
     async function triggerBoost(priceSar,clicksBonus) {
-      const allowed={
-        10:5000,
-        25:15000,
-        50:35000
-      };
+      const statusMsg = document.getElementById('statusMsg');
+      const expectedPoints = BOOST_PACKS[priceSar];
 
-      if(allowed[priceSar]!==clicksBonus)return;
-
-      const status=document.getElementById('statusMsg');
-      const buttons=document.querySelectorAll('.pack-btn');
-      const buyerName=buyerInput.value.trim()||'بطل التحدي';
-
-      status.textContent='جارٍ تسجيل العملية التجريبية...';
-      buttons.forEach(btn=>btn.disabled=true);
-
-      try{
-        const {data,error}=await db.from('purchases').insert({
-          player_id:playerId,
-          player_name:buyerName,
-          team:state.team,
-          price_sar:priceSar,
-          boost_points:clicksBonus
-        }).select('id').single();
-
-        if(error)throw error;
-
-        state.myBoosts+=clicksBonus;
-        showCenterBoostBanner(buyerName,state.team,priceSar,clicksBonus);
-        await fetchPurchases();
-
-        const teamName=state.team==='boys'?'الشباب':'البنات';
-        status.textContent=`تم تسجيل عملية المعاينة بنجاح: باقة ${priceSar} ريال (+${clicksBonus.toLocaleString('en-US')} نقطة شحن لفريق ${teamName}). لا يوجد دفع حقيقي.`;
-      }catch(error){
-        console.error('فشل تسجيل عملية الشراء التجريبية:',error);
-        status.textContent='تعذر تسجيل العملية. تحقق من الاتصال وإعدادات جدول purchases في Supabase ثم حاول مجدداً.';
-      }finally{
-        buttons.forEach(btn=>btn.disabled=false);
+      if (!expectedPoints || expectedPoints !== clicksBonus) {
+        statusMsg.textContent = 'الباقة غير صحيحة.';
+        statusMsg.style.color = '#f87171';
+        return;
       }
+
+      const buyerName = buyerInput.value.trim() || 'بطل التحدي';
+
+      if (buyerName.length > 24) {
+        statusMsg.textContent = 'الاسم يجب ألا يتجاوز 24 حرفاً.';
+        statusMsg.style.color = '#f87171';
+        return;
+      }
+
+      statusMsg.style.color = '#fbbf24';
+      statusMsg.textContent = 'جارٍ تسجيل عملية الشحن التجريبية...';
+
+      const { error } = await db
+        .from('purchases')
+        .insert({
+          player_id: playerId,
+          player_name: buyerName,
+          team: state.team,
+          price_sar: priceSar,
+          boost_points: clicksBonus
+        });
+
+      if (error) {
+        console.error('فشل حفظ عملية الشحن التجريبية:',error);
+        statusMsg.style.color = '#f87171';
+        statusMsg.textContent =
+          'لم يتم تسجيل العملية. تحقق من اتصال Supabase وجدول purchases والصلاحيات. لم تتم إضافة أي نقاط.';
+        return;
+      }
+
+      await fetchPurchases();
+
+      showCenterBoostBanner(
+        buyerName,
+        state.team,
+        priceSar,
+        clicksBonus
+      );
+
+      statusMsg.style.color = '#34d399';
+      statusMsg.textContent =
+        `تم تسجيل عملية تجريبية بقيمة ${priceSar} ريال وإضافة ${clicksBonus.toLocaleString('en-US')} نقطة إلى ترتيب الشحن المشترك. لا يوجد دفع أو خصم أموال حقيقي.`;
     }
 
     function openInfo(type) {
-      const dialog=document.getElementById('infoDialog');
-      const title=document.getElementById('dialogTitle');
-      const body=document.getElementById('dialogBody');
+      const dialog = document.getElementById('infoDialog');
+      const title = document.getElementById('dialogTitle');
+      const body = document.getElementById('dialogBody');
 
-      if(type==='terms'){
-        title.textContent='الشروط والأحكام';
-        body.textContent='الضغط العادي مجاني للجميع. يمنع استخدام أدوات الضغط الآلي أو التلاعب بالعداد. أزرار 10 و25 و50 ريال في النسخة الحالية للمعاينة والاختبار فقط، ولا تنفّذ أي عملية دفع أو خصم. سجل المشتريات المعروض هو سجل عمليات تجريبية وليس إثباتاً لعمليات دفع حقيقية.';
-      }else if(type==='privacy'){
-        title.textContent='سياسة الخصوصية';
-        body.textContent='يحفظ الموقع معرفاً عشوائياً للاعب واسمه واختيار فريقه وإحصاءات الضغط العادي في قاعدة بيانات Supabase بهدف تسجيل النتائج وعرض الترتيب المباشر. كما يتم حفظ عمليات الباقات التجريبية في جدول purchases لعرض سجل مشترك للمشتريات التجريبية وترتيب الشحن التجريبي. ويحفظ الموقع اختيار الفريق والعداد المحلي وبعض البيانات في متصفحك. لا تدخل معلومات دفع أو بيانات شخصية حساسة.';
-      }else{
-        title.textContent='تواصل معنا';
-        body.textContent='للاستفسارات والاقتراحات أو الدعم الفني، تواصل معنا عبر حساب المنصة الرسمي.';
+      if (type === 'terms') {
+        title.textContent = 'الشروط والأحكام';
+        body.textContent =
+          'الضغط العادي مجاني للجميع. يمنع استخدام أدوات الضغط الآلي أو التلاعب بالعداد. أزرار 10 و25 و50 ريال في النسخة الحالية للتجربة فقط، ولا تنفّذ أي عملية دفع أو خصم. عمليات الشحن التجريبية تسجل في قاعدة البيانات لأغراض العرض والاختبار.';
+      } else if (type === 'privacy') {
+        title.textContent = 'سياسة الخصوصية';
+        body.textContent =
+          'يحفظ الموقع معرفاً عشوائياً للاعب واسمه واختيار فريقه وإحصاءات الضغط العادي في قاعدة بيانات Supabase بهدف تسجيل النتائج وعرض الترتيب المباشر. كما يحفظ اختيار الفريق والعداد المحلي وبعض البيانات في متصفحك. سجل المشتريات التجريبية وأسماء المشترين والفرق والباقات ونقاط الشحن تحفظ في Supabase وتظهر لجميع زوار الموقع. نقاط الباقات لا تدخل في عداد الضغطات العادية. لا تدخل معلومات دفع أو بيانات شخصية حساسة. عمليات الشحن في هذه النسخة تجريبية ولا يوجد دفع حقيقي.';
+      } else {
+        title.textContent = 'تواصل معنا';
+        body.textContent =
+          'للاستفسارات والاقتراحات أو الدعم الفني، تواصل معنا عبر حساب المنصة الرسمي.';
       }
+
       dialog.showModal();
     }
 
