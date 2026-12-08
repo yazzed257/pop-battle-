@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>تحدي الضغط | الشباب vs البنات</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --bg: #0b0f17;
@@ -49,11 +50,38 @@
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 12px 16px;
+      position: relative;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      margin-bottom: 6px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseDot 1.4s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
     }
 
     .header h1 {
       margin: 0 0 4px;
-      font-size: 1.3rem;
+      font-size: 1.28rem;
     }
 
     .header p {
@@ -189,7 +217,6 @@
       transform-origin: 50% 85%;
     }
 
-    /* حركة حماسية للولد عند الضغط */
     .boy-pop {
       animation: boyBounce 0.16s ease;
     }
@@ -200,21 +227,14 @@
       100% { transform: scale(1) translateY(0); }
     }
 
-    /* رقصة البنت التفاعلية عند الضغط */
     .girl-dancing {
       animation: girlDance 0.34s ease-in-out infinite alternate;
     }
 
     @keyframes girlDance {
-      0% {
-        transform: rotate(-7deg) translateY(0px) scale(1.03);
-      }
-      50% {
-        transform: rotate(0deg) translateY(-6px) scale(1.06);
-      }
-      100% {
-        transform: rotate(7deg) translateY(0px) scale(1.03);
-      }
+      0% { transform: rotate(-7deg) translateY(0px) scale(1.03); }
+      50% { transform: rotate(0deg) translateY(-6px) scale(1.06); }
+      100% { transform: rotate(7deg) translateY(0px) scale(1.03); }
     }
 
     .girl-dancing .arm-left {
@@ -247,8 +267,18 @@
       color: #f9a8d4;
     }
 
+    .stats-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
     .my-stats {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
@@ -257,7 +287,21 @@
       font-weight: 800;
     }
 
-    /* رقم +1 الطائر */
+    .share-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .share-btn:active {
+      transform: scale(0.96);
+    }
+
     .float-plus {
       position: absolute;
       font-weight: 900;
@@ -269,14 +313,8 @@
     }
 
     @keyframes floatUp {
-      0% {
-        opacity: 1;
-        transform: translate(-50%, 0) scale(0.8);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(-50%, -65px) scale(1.25);
-      }
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.8); }
+      100% { opacity: 0; transform: translate(-50%, -65px) scale(1.25); }
     }
 
     .boost-card {
@@ -392,6 +430,7 @@
 <body>
   <div class="container">
     <div class="header">
+      <div class="live-pill"><span class="live-dot"></span><span id="liveStatus">مباشر • متصل</span></div>
       <h1>🔥 تحدي الضغط: الشباب vs البنات</h1>
       <p>اختر فريقك واضغط بأسرع ما عندك</p>
     </div>
@@ -399,11 +438,11 @@
     <div class="scoreboard">
       <div class="team-box boys">
         <div class="team-title">💙 الشباب</div>
-        <div class="team-count" id="boysTotal">0</div>
+        <div class="team-count" id="boysTotal">...</div>
       </div>
       <div class="team-box girls">
         <div class="team-title">💗 البنات</div>
-        <div class="team-count" id="girlsTotal">0</div>
+        <div class="team-count" id="girlsTotal">...</div>
       </div>
     </div>
 
@@ -421,86 +460,68 @@
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
         <!-- شخصية الولد (الشباب) -->
         <svg id="boySvg" class="avatar-svg" viewBox="0 0 200 200">
-          <!-- الثوب -->
           <path d="M52 185 C55 142, 145 142, 148 185 Z" fill="#f8fafc" />
           <path d="M94 146 L100 172 L106 146 Z" fill="#e2e8f0" />
-          <!-- الرقبة -->
           <rect x="89" y="124" width="22" height="24" rx="8" fill="#f1c29b" />
-          <!-- شماغ خلفي -->
           <path d="M50 68 L36 165 L66 155 L70 95 Z" fill="#dc2626" />
           <path d="M150 68 L164 165 L134 155 L130 95 Z" fill="#dc2626" />
           <path d="M50 68 L42 158 L56 153 Z" fill="#ffffff" opacity="0.35" />
           <path d="M150 68 L158 158 L144 153 Z" fill="#ffffff" opacity="0.35" />
-          <!-- الوجه -->
           <rect x="64" y="56" width="72" height="76" rx="34" fill="#f6cbb0" />
-          <!-- الشماغ العلوي -->
           <path d="M54 68 C54 34, 146 34, 146 68 C130 56, 70 56, 54 68 Z" fill="#ef4444" />
           <path d="M62 63 C82 52, 118 52, 138 63" stroke="#ffffff" stroke-width="3" stroke-dasharray="5 4" fill="none" />
-          <!-- العقال -->
           <rect x="58" y="45" width="84" height="10" rx="5" fill="#1e293b" />
           <rect x="60" y="52" width="80" height="7" rx="3.5" fill="#0f172a" />
-          <!-- الحواجب -->
           <path d="M75 82 Q83 77 91 81" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none" />
           <path d="M109 81 Q117 77 125 82" stroke="#1e293b" stroke-width="3.5" stroke-linecap="round" fill="none" />
-          <!-- العيون -->
           <circle cx="83" cy="92" r="5" fill="#0f172a" />
           <circle cx="117" cy="92" r="5" fill="#0f172a" />
           <circle cx="84.5" cy="90.5" r="1.6" fill="#ffffff" />
           <circle cx="118.5" cy="90.5" r="1.6" fill="#ffffff" />
-          <!-- الفم المغلق -->
           <path id="boyMouthClosed" d="M88 112 Q100 120 112 112" stroke="#7c2d12" stroke-width="3.5" stroke-linecap="round" fill="none" />
-          <!-- الفم المفتوح عند الضغط -->
           <ellipse id="boyMouthOpen" cx="100" cy="113" rx="11" ry="12" fill="#7f1d1d" style="display:none;" />
           <ellipse id="boyTongue" cx="100" cy="119" rx="6" ry="4" fill="#fb7185" style="display:none;" />
         </svg>
 
         <!-- شخصية البنت مع الرقصة (البنات) -->
         <svg id="girlSvg" class="avatar-svg" viewBox="0 0 200 200" style="display:none;">
-          <!-- الشعر الخلفي الطويل -->
           <path d="M46 72 C34 115, 38 158, 56 175 L144 175 C162 158, 166 115, 154 72 Z" fill="#271713" />
-          <!-- الذراع اليسرى واليمنى للرقص -->
           <path class="arm-left" d="M68 134 Q44 116 40 94" stroke="#f6cbb0" stroke-width="11" stroke-linecap="round" fill="none" />
           <path class="arm-right" d="M132 134 Q156 116 160 94" stroke="#f6cbb0" stroke-width="11" stroke-linecap="round" fill="none" />
-          <!-- الفستان -->
           <path d="M62 185 L72 132 L128 132 L138 185 Z" fill="#ec4899" />
           <path d="M82 132 L100 148 L118 132 Z" fill="#fbcfe8" />
-          <!-- الرقبة -->
           <rect x="90" y="116" width="20" height="20" rx="8" fill="#f1c29b" />
-          <!-- الوجه -->
           <rect x="64" y="52" width="72" height="72" rx="35" fill="#fbd3b8" />
-          <!-- الغرة والشعر الأمامي -->
           <path d="M56 76 C56 36, 144 36, 144 76 C132 56, 108 58, 98 68 C86 56, 66 60, 56 76 Z" fill="#3b231d" />
-          <!-- فيونكة وردية -->
           <path d="M126 46 L142 38 L138 54 Z" fill="#f472b6" />
           <path d="M148 56 L142 38 L138 54 Z" fill="#f472b6" />
           <circle cx="141" cy="48" r="3.5" fill="#fdf2f8" />
-          <!-- خدود -->
           <ellipse cx="75" cy="99" rx="7" ry="4" fill="#fb7185" opacity="0.45" />
           <ellipse cx="125" cy="99" rx="7" ry="4" fill="#fb7185" opacity="0.45" />
-          <!-- العيون -->
           <circle cx="83" cy="87" r="5.2" fill="#1e1b18" />
           <circle cx="117" cy="87" r="5.2" fill="#1e1b18" />
           <circle cx="84.5" cy="85.2" r="1.8" fill="#ffffff" />
           <circle cx="118.5" cy="85.2" r="1.8" fill="#ffffff" />
-          <!-- رموش خفيفة -->
           <path d="M77 84 L74 81" stroke="#1e1b18" stroke-width="2" stroke-linecap="round" />
           <path d="M123 84 L126 81" stroke="#1e1b18" stroke-width="2" stroke-linecap="round" />
-          <!-- الفم المغلق -->
           <path id="girlMouthClosed" d="M90 106 Q100 114 110 106" stroke="#be185d" stroke-width="3.2" stroke-linecap="round" fill="none" />
-          <!-- الفم المفتوح عند الضغط والرقص -->
           <ellipse id="girlMouthOpen" cx="100" cy="107" rx="9.5" ry="10.5" fill="#9d174d" style="display:none;" />
           <ellipse id="girlTongue" cx="100" cy="112" rx="5.5" ry="3.5" fill="#fda4af" style="display:none;" />
         </svg>
       </button>
 
       <div class="pop-hint" id="popHint">اضغط على الولد لدعم الشباب!</div>
-      <div class="my-stats">ضغطاتك اليوم: <span id="myClicks">0</span></div>
+
+      <div class="stats-row">
+        <div class="my-stats">ضغطاتك المحفوظة: <span id="myClicks">0</span></div>
+        <button class="share-btn" onclick="shareBattle()">📤 مشاركة التحدي</button>
+      </div>
     </div>
 
     <div class="boost-card">
       <div class="boost-head">
         <span>⚡ شحنة ضغط سريعة (Boost)</span>
-        <span class="boost-badge">دعم تنافسي</span>
+        <span class="boost-badge">قريباً</span>
       </div>
       <p class="boost-desc">
         ادعم فريقك بشحنة ضغط فورية (الرسوم مقابل ميزة الشحنة التنافسية في المنصة وفق الشروط والأحكام).
@@ -536,13 +557,25 @@
   </dialog>
 
   <script>
+    // إعدادات Supabase
+    const SUPABASE_URL = 'https://cszttukzmakpjiicbfmr.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Ym8ytcGMTxrekrr4yTqgLg_ay9yv8_7';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // استرجاع البيانات المحفوظة محلياً
+    const savedTeam = localStorage.getItem('pop_team') || 'boys';
+    const savedClicks = parseInt(localStorage.getItem('pop_my_clicks') || '0', 10);
+
     let state = {
-      team: 'boys',
-      boysTotal: 12450,
-      girlsTotal: 12380,
-      myClicks: 0,
+      team: savedTeam,
+      serverBoys: 0,
+      serverGirls: 0,
       pendingBoys: 0,
-      pendingGirls: 0
+      pendingGirls: 0,
+      myClicks: isNaN(savedClicks) ? 0 : savedClicks,
+      loaded: false,
+      lastTapTime: 0,
+      isSyncing: false
     };
 
     let audioCtx = null;
@@ -579,6 +612,8 @@
 
     function selectTeam(team) {
       state.team = team;
+      localStorage.setItem('pop_team', team);
+
       const pickBoys = document.getElementById('pickBoys');
       const pickGirls = document.getElementById('pickGirls');
       const popBtn = document.getElementById('popBtn');
@@ -626,35 +661,125 @@
     }
 
     function render() {
-      document.getElementById('boysTotal').textContent = state.boysTotal.toLocaleString('en-US');
-      document.getElementById('girlsTotal').textContent = state.girlsTotal.toLocaleString('en-US');
+      const totalBoys = state.serverBoys + state.pendingBoys;
+      const totalGirls = state.serverGirls + state.pendingGirls;
+
+      if (state.loaded) {
+        document.getElementById('boysTotal').textContent = totalBoys.toLocaleString('en-US');
+        document.getElementById('girlsTotal').textContent = totalGirls.toLocaleString('en-US');
+      }
+
       document.getElementById('myClicks').textContent = state.myClicks.toLocaleString('en-US');
 
-      const sum = Math.max(1, state.boysTotal + state.girlsTotal);
-      const boysPct = Math.round((state.boysTotal / sum) * 100);
+      const sum = Math.max(1, totalBoys + totalGirls);
+      const boysPct = Math.round((totalBoys / sum) * 100);
       const girlsPct = 100 - boysPct;
 
       document.getElementById('barBoys').style.width = boysPct + '%';
       document.getElementById('barGirls').style.width = girlsPct + '%';
     }
 
+    // جلب الأرقام الأولية من Supabase والاشتراك في التحديثات المباشرة
+    async function initRealtime() {
+      const { data, error } = await db
+        .from('battle_scores')
+        .select('boys, girls')
+        .eq('id', 1)
+        .single();
+
+      if (!error && data) {
+        state.serverBoys = Number(data.boys) || 0;
+        state.serverGirls = Number(data.girls) || 0;
+        state.loaded = true;
+        render();
+      } else {
+        document.getElementById('liveStatus').textContent = 'يعمل بدون اتصال';
+      }
+
+      db.channel('battle-live')
+        .on(
+          'postgres_changes',
+          { event: 'UPDATE', schema: 'public', table: 'battle_scores', filter: 'id=eq.1' },
+          (payload) => {
+            if (payload.new) {
+              state.serverBoys = Number(payload.new.boys) || 0;
+              state.serverGirls = Number(payload.new.girls) || 0;
+              state.loaded = true;
+              render();
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    // إرسال الضغطات المجمعة إلى السيرفر كل ثانيتين
+    async function flushClicks() {
+      if (state.isSyncing) return;
+      const b = state.pendingBoys;
+      const g = state.pendingGirls;
+      if (b === 0 && g === 0) return;
+
+      state.isSyncing = true;
+      state.pendingBoys = 0;
+      state.pendingGirls = 0;
+
+      try {
+        if (b > 0) {
+          const { data, error } = await db.rpc('add_clicks', { p_team: 'boys', p_count: b });
+          if (!error && data && data[0]) {
+            state.serverBoys = Number(data[0].boys);
+            state.serverGirls = Number(data[0].girls);
+          } else {
+            state.pendingBoys += b;
+          }
+        }
+        if (g > 0) {
+          const { data, error } = await db.rpc('add_clicks', { p_team: 'girls', p_count: g });
+          if (!error && data && data[0]) {
+            state.serverBoys = Number(data[0].boys);
+            state.serverGirls = Number(data[0].girls);
+          } else {
+            state.pendingGirls += g;
+          }
+        }
+      } catch (_) {
+        state.pendingBoys += b;
+        state.pendingGirls += g;
+      } finally {
+        state.isSyncing = false;
+        render();
+      }
+    }
+
+    setInterval(flushClicks, 2000);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushClicks();
+    });
+
     const popBtn = document.getElementById('popBtn');
 
     popBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault();
+
+      // حماية ضد النقرات الوهمية وبرامج الضغط التلقائي (Anti-Cheat)
+      if (!e.isTrusted) return;
+      const now = performance.now();
+      if (now - state.lastTapTime < 45) return; // بحد أقصى ~22 ضغطة في الثانية
+      state.lastTapTime = now;
+
       popBtn.classList.add('pressed');
       setMouthOpen(true);
+
       state.myClicks += 1;
+      localStorage.setItem('pop_my_clicks', String(state.myClicks));
 
       if (state.team === 'boys') {
-        state.boysTotal += 1;
         state.pendingBoys += 1;
         const boySvg = document.getElementById('boySvg');
         boySvg.classList.remove('boy-pop');
         void boySvg.offsetWidth;
         boySvg.classList.add('boy-pop');
       } else {
-        state.girlsTotal += 1;
         state.pendingGirls += 1;
         const girlSvg = document.getElementById('girlSvg');
         girlSvg.classList.add('girl-dancing');
@@ -676,17 +801,31 @@
       });
     });
 
-    setInterval(() => {
-      if (state.pendingBoys > 0 || state.pendingGirls > 0) {
-        state.pendingBoys = 0;
-        state.pendingGirls = 0;
+    async function shareBattle() {
+      const totalBoys = (state.serverBoys + state.pendingBoys).toLocaleString('en-US');
+      const totalGirls = (state.serverGirls + state.pendingGirls).toLocaleString('en-US');
+      const teamLabel = state.team === 'boys' ? '💙 الشباب' : '💗 البنات';
+      const text = `🔥 تحدي الضغط: الشباب vs البنات!\nالنتيجة الآن:\n💙 الشباب: ${totalBoys}\n💗 البنات: ${totalGirls}\n\nأنا أدعم فريق ${teamLabel}، ادخل وشارك معنا الآن:\n${window.location.href}`;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'تحدي الضغط | الشباب vs البنات', text, url: window.location.href });
+          return;
+        } catch (_) {}
       }
-    }, 2000);
+
+      try {
+        await navigator.clipboard.writeText(text);
+        const msg = document.getElementById('statusMsg');
+        msg.textContent = 'تم نسخ رسالة التحدي والرابط، الصقها في واتساب أو سناب!';
+        setTimeout(() => { msg.textContent = ''; }, 3500);
+      } catch (_) {}
+    }
 
     function triggerBoost(priceSar, clicksBonus) {
       const teamName = state.team === 'boys' ? 'الشباب' : 'البنات';
       document.getElementById('statusMsg').textContent =
-        `جاهز لربط بوابة الدفع: باقة ${priceSar} ريال (+${clicksBonus.toLocaleString('en-US')} ضغطة لفريق ${teamName}).`;
+        `قريباً: باقة ${priceSar} ريال (+${clicksBonus.toLocaleString('en-US')} ضغطة لفريق ${teamName}) فور ربط بوابة الدفع.`;
     }
 
     function openInfo(type) {
@@ -696,18 +835,19 @@
 
       if (type === 'terms') {
         title.textContent = 'الشروط والأحكام';
-        body.textContent = 'الضغط العادي مجاني للجميع، وشحنات الضغط التنافسية اختيارية وتُضاف للفريق المحدد بعد إتمام عملية الدفع وفق الضوابط المعلنة.';
+        body.textContent = 'الضغط العادي مجاني للجميع، ويُمنع استخدام أدوات الضغط الآلي أو التلاعب بالعداد. شحنات الضغط التنافسية اختيارية وتُضاف للفريق المحدد بعد إتمام الدفع وفق الضوابط المعلنة.';
       } else if (type === 'privacy') {
         title.textContent = 'سياسة الخصوصية';
-        body.textContent = 'لا نجمع بيانات حساسة من الزوار، وتُستخدم البيانات الفنية الأساسية فقط لضمان سلامة العداد ومنع التلاعب.';
+        body.textContent = 'نحترم خصوصيتك؛ يُحفظ اختيار فريقك وعدد ضغطاتك محلياً في متصفحك فقط، ولا نجمع بيانات شخصية حساسة من الزوار.';
       } else {
         title.textContent = 'تواصل معنا';
-        body.textContent = 'للاستفسارات والدعم الفني يمكن التواصل عبر البريد الرسمي المعتمد للمنصة.';
+        body.textContent = 'للاستفسارات والاقتراحات أو الدعم الفني، تواصل معنا عبر حساب المنصة الرسمي.';
       }
       dialog.showModal();
     }
 
-    render();
+    selectTeam(state.team);
+    initRealtime();
   </script>
 </body>
 </html>
