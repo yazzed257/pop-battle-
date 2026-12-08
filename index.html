@@ -118,6 +118,25 @@
       font-size: .84rem;
     }
 
+    /* زر قائمة VIP */
+    .vip-btn {
+      margin-top: 14px;
+      padding: 11px 22px;
+      border-radius: 14px;
+      border: 1px solid #e8b84f;
+      background: linear-gradient(135deg,#755018,#d6a43c);
+      color: #fff;
+      font-family: inherit;
+      font-size: .88rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 18px rgba(214,164,60,.2);
+    }
+
+    .vip-btn:active {
+      transform: scale(.96);
+    }
+
     .scoreboard {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -785,66 +804,78 @@
       line-height: 1.6;
     }
 
-    /* سجل المشتريات المشترك */
-    .purchase-card {
-      overflow: hidden;
+    /* تنسيق نافذة وقائمة VIP */
+    .vip-dialog {
+      max-height: 82dvh;
+      overflow-y: auto;
     }
 
-    .purchase-list {
+    .vip-dialog h3 {
+      text-align: center;
+      color: #ffd16b;
+      margin: 0 0 6px;
+    }
+
+    .vip-dialog-desc {
+      color: var(--muted);
+      font-size: .78rem;
+      text-align: center;
+      margin: 0 0 14px;
+    }
+
+    .vip-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .purchase-row {
+    .vip-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       padding: 11px;
       border-radius: 13px;
-      background: linear-gradient(100deg,#18243a,#101827);
-      border: 1px solid rgba(255,255,255,.08);
+      background: linear-gradient(100deg,#28243a,#111827);
+      border: 1px solid rgba(255,200,87,.18);
     }
 
-    .purchase-main {
-      min-width: 0;
+    .vip-player-info {
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
     }
 
-    .purchase-name {
-      font-size: .86rem;
-      font-weight: 900;
+    .vip-rank {
+      width: 27px;
+      flex-shrink: 0;
+      text-align: center;
+      color: #ffd16b;
+      font-weight: 950;
+    }
+
+    .vip-player-name {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 190px;
+      font-size: .84rem;
+      font-weight: 900;
     }
 
-    .purchase-meta {
-      font-size: .7rem;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-
-    .purchase-points {
+    .vip-total {
       flex-shrink: 0;
       color: #ffd16b;
-      font-size: .82rem;
+      font-size: .84rem;
       font-weight: 950;
-      text-align: left;
+      direction: ltr;
     }
 
-    .purchase-team-boys { color: #80bbff; }
-    .purchase-team-girls { color: #ff9bc9; }
-
-    .purchase-empty {
-      padding: 18px 10px;
+    .vip-empty {
+      padding: 20px 10px;
       text-align: center;
       color: var(--muted);
-      font-size: .82rem;
+      font-size: .84rem;
       border: 1px dashed rgba(255,255,255,.15);
       border-radius: 13px;
     }
@@ -909,7 +940,6 @@
       .leader-name { max-width: 105px; }
       .achievement-grid { gap: 5px; }
       .achievement-item { padding: 10px 3px; }
-      .purchase-name { max-width: 135px; }
       .sound-btn { padding: 9px 8px; }
       .share-btn { padding: 9px 10px; }
     }
@@ -940,6 +970,10 @@
       </div>
       <h1>🔥 POP BATTLE</h1>
       <p>الشباب ضد البنات • اختر فريقك واضغط بأسرع ما عندك</p>
+
+      <button class="vip-btn" type="button" onclick="openVipList()">
+        👑 قائمة VIP
+      </button>
     </div>
 
     <div class="scoreboard">
@@ -1091,17 +1125,6 @@
       </div>
     </section>
 
-    <!-- سجل المشتريات التجريبية المشترك -->
-    <section class="purchase-card">
-      <div class="section-heading">
-        <span>🛍️ سجل المشترين</span>
-        <span class="section-kicker">آخر العمليات التجريبية</span>
-      </div>
-      <div class="purchase-list" id="purchaseList">
-        <div class="purchase-empty">جارٍ تحميل سجل المشتريات...</div>
-      </div>
-    </section>
-
     <div class="boost-card">
       <div class="boost-head">
         <span>⚡ شحنة ضغط سريعة (Boost)</span>
@@ -1118,7 +1141,7 @@
 
       <p class="boost-desc">
         أزرار الشحن هنا للتجربة فقط؛ لا يوجد دفع أو خصم أموال حقيقي.
-        عند التجربة ستظهر العملية في سجل المشتريات المشترك للجميع.
+        عند التجربة سيظهر إشعار الشراء للجميع، ويُضاف إجمالي شحنك إلى قائمة VIP.
       </p>
 
       <div class="packs">
@@ -1153,6 +1176,22 @@
       </div>
     </footer>
   </div>
+
+  <dialog id="vipDialog" class="vip-dialog">
+    <h3>👑 قائمة كبار الشاحنين VIP</h3>
+    <p class="vip-dialog-desc">
+      الترتيب حسب إجمالي مبالغ الشحن المسجلة لكل لاعب
+    </p>
+
+    <div class="vip-list" id="vipList">
+      <div class="vip-empty">جارٍ تحميل قائمة VIP...</div>
+    </div>
+
+    <button class="close-btn" type="button"
+      onclick="document.getElementById('vipDialog').close()">
+      إغلاق
+    </button>
+  </dialog>
 
   <dialog id="infoDialog">
     <h3 id="dialogTitle" style="margin-top:0;"></h3>
@@ -1205,6 +1244,7 @@
       boardTab: 'clicks',
       players: [],
       purchases: [],
+      vipPlayers: [],
       top10EntranceShown: false
     };
 
@@ -1221,6 +1261,9 @@
     let audioCtx = null;
     let bannerTimer = null;
     let purchaseFetchInProgress = false;
+    let purchaseFetchQueued = false;
+    let purchasesInitialized = false;
+    const knownPurchaseIds = new Set();
 
     function getAudioContext() {
       if (!audioCtx) {
@@ -1396,18 +1439,16 @@
         ? buyerName.trim()
         : 'بطل التحدي';
 
-      const teamLabel = team === 'boys' ? '💙 فريق الشباب' : '💗 فريق البنات';
+      const teamLabel = team === 'boys'
+        ? '💙 فريق الشباب'
+        : '💗 فريق البنات';
 
       animateCenterBanner({
         team,
         isVip: false,
-        tagText: clicksBonus >= 35000
-          ? '🔥 محاكاة شحنة أسطورية'
-          : clicksBonus >= 15000
-            ? '⚡ محاكاة شحنة خارقة'
-            : '🚀 محاكاة شحنة سريعة',
-        titleText: `جرّب ${displayName} باقة ${priceSar} ريال`,
-        subText: `+${clicksBonus.toLocaleString('en-US')} نقطة شحن لصالح ${teamLabel}`,
+        tagText: '🛍️ عملية شراء جديدة',
+        titleText: `${displayName} اشترى باقة بقيمة ${Number(priceSar).toLocaleString('en-US')} ريال`,
+        subText: `${teamLabel} • +${Number(clicksBonus).toLocaleString('en-US')} نقطة شحن`,
         soundType: 'boost'
       });
     }
@@ -1867,102 +1908,166 @@
       renderLeaderboard();
     }
 
-    // جلب سجل المشتريات من Supabase.
+    // جلب سجل المشتريات لاكتشاف العمليات الجديدة فقط.
+    // أول تحميل يسجل المعرفات الموجودة دون عرض إشعارات قديمة.
     async function fetchPurchases() {
-      if (purchaseFetchInProgress) return;
+      if (purchaseFetchInProgress) {
+        purchaseFetchQueued = true;
+        return;
+      }
 
       purchaseFetchInProgress = true;
 
       try {
-        const { data,error } = await db
-          .from('purchases')
-          .select('id, player_id, player_name, team, price_sar, boost_points, created_at')
-          .order('created_at',{ ascending: false })
-          .limit(100);
+        do {
+          purchaseFetchQueued = false;
 
-        if (error) {
-          console.error('تعذر تحميل سجل المشتريات:',error);
+          const { data,error } = await db
+            .from('purchases')
+            .select('id, player_id, player_name, team, price_sar, boost_points, created_at')
+            .order('created_at',{ ascending: false })
+            .limit(100);
 
-          const list = document.getElementById('purchaseList');
-          if (!state.purchases.length) {
-            const message = document.createElement('div');
-            message.className = 'purchase-empty';
-            message.textContent = 'تعذر تحميل سجل المشتريات. تحقق من إعداد جدول purchases في Supabase.';
-            list.replaceChildren(message);
+          if (error) {
+            console.error('تعذر تحميل سجل المشتريات:',error);
+            break;
           }
 
-          return;
-        }
+          const incomingPurchases = Array.isArray(data) ? data : [];
+          const newPurchases = [];
 
-        state.purchases = Array.isArray(data) ? data : [];
+          if (!purchasesInitialized) {
+            incomingPurchases.forEach(purchase => {
+              if (purchase.id !== null && purchase.id !== undefined) {
+                knownPurchaseIds.add(String(purchase.id));
+              }
+            });
 
-        renderPurchaseList();
-        renderLeaderboard();
-        checkTop10EntranceBanner();
+            purchasesInitialized = true;
+          } else {
+            incomingPurchases.forEach(purchase => {
+              if (purchase.id === null || purchase.id === undefined) return;
+
+              const purchaseId = String(purchase.id);
+
+              if (!knownPurchaseIds.has(purchaseId)) {
+                newPurchases.push(purchase);
+                knownPurchaseIds.add(purchaseId);
+              }
+            });
+          }
+
+          state.purchases = incomingPurchases;
+
+          renderLeaderboard();
+          checkTop10EntranceBanner();
+
+          if (newPurchases.length > 0) {
+            newPurchases.sort((a,b) => {
+              return new Date(a.created_at || 0) - new Date(b.created_at || 0);
+            });
+
+            const latestPurchase = newPurchases[newPurchases.length - 1];
+
+            showCenterBoostBanner(
+              latestPurchase.player_name,
+              latestPurchase.team,
+              latestPurchase.price_sar,
+              latestPurchase.boost_points
+            );
+          }
+        } while (purchaseFetchQueued);
       } catch (error) {
         console.error('حدث خطأ أثناء قراءة المشتريات:',error);
       } finally {
         purchaseFetchInProgress = false;
+
+        if (purchaseFetchQueued) {
+          purchaseFetchQueued = false;
+          fetchPurchases();
+        }
       }
     }
 
-    function renderPurchaseList() {
-      const list = document.getElementById('purchaseList');
-      const recentPurchases = state.purchases.slice(0,20);
+    // تحميل إجمالي الشحن لكل لاعب من عرض VIP في Supabase.
+    async function fetchVipLeaderboard() {
+      const { data,error } = await db
+        .from('vip_spenders')
+        .select('player_id, player_name, team, total_spent_sar, total_boost_points, purchase_count')
+        .order('total_spent_sar',{ ascending: false })
+        .limit(100);
 
-      if (!recentPurchases.length) {
+      if (error) {
+        console.error('تعذر تحميل قائمة VIP:',error);
+
+        const list = document.getElementById('vipList');
+
+        if (list) {
+          const message = document.createElement('div');
+          message.className = 'vip-empty';
+          message.textContent = 'تعذر تحميل قائمة VIP. تحقق من إنشاء vip_spenders وصلاحيات القراءة.';
+          list.replaceChildren(message);
+        }
+
+        return;
+      }
+
+      state.vipPlayers = Array.isArray(data) ? data : [];
+      renderVipList();
+    }
+
+    function renderVipList() {
+      const list = document.getElementById('vipList');
+      if (!list) return;
+
+      if (!state.vipPlayers.length) {
         const empty = document.createElement('div');
-        empty.className = 'purchase-empty';
-        empty.textContent = 'لا توجد عمليات شحن تجريبية حتى الآن.';
+        empty.className = 'vip-empty';
+        empty.textContent = 'لا توجد عمليات شحن مسجلة حتى الآن.';
         list.replaceChildren(empty);
         return;
       }
 
       const fragment = document.createDocumentFragment();
+      const medals = ['🥇','🥈','🥉'];
 
-      recentPurchases.forEach(purchase => {
+      state.vipPlayers.forEach((player,index) => {
         const row = document.createElement('div');
-        row.className = 'purchase-row';
+        row.className = 'vip-row';
 
-        const main = document.createElement('div');
-        main.className = 'purchase-main';
+        const info = document.createElement('div');
+        info.className = 'vip-player-info';
 
-        const name = document.createElement('div');
-        name.className = 'purchase-name';
-        name.textContent = purchase.player_name || 'بطل التحدي';
+        const rank = document.createElement('span');
+        rank.className = 'vip-rank';
+        rank.textContent = medals[index] || `#${index + 1}`;
 
-        const team = document.createElement('span');
-        team.className = purchase.team === 'girls'
-          ? 'purchase-team-girls'
-          : 'purchase-team-boys';
-        team.textContent = purchase.team === 'girls' ? '💗 فريق البنات' : '💙 فريق الشباب';
+        const name = document.createElement('span');
+        name.className = 'vip-player-name';
+        name.textContent = player.player_name || 'بطل التحدي';
 
-        const meta = document.createElement('div');
-        meta.className = 'purchase-meta';
+        info.append(rank,name);
 
-        let dateText = 'وقت غير معروف';
+        const total = document.createElement('div');
+        total.className = 'vip-total';
+        total.textContent =
+          `${Number(player.total_spent_sar || 0).toLocaleString('en-US')} ريال`;
 
-        try {
-          if (purchase.created_at) {
-            dateText = new Date(purchase.created_at).toLocaleString('ar-SA');
-          }
-        } catch (_) {}
-
-        meta.textContent =
-          `${purchase.price_sar} ريال • ${team.textContent} • ${dateText}`;
-
-        main.append(name,meta);
-
-        const points = document.createElement('div');
-        points.className = 'purchase-points';
-        points.textContent =
-          `+${(Number(purchase.boost_points) || 0).toLocaleString('en-US')}`;
-
-        row.append(main,points);
+        row.append(info,total);
         fragment.appendChild(row);
       });
 
       list.replaceChildren(fragment);
+    }
+
+    async function openVipList() {
+      const dialog = document.getElementById('vipDialog');
+
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+
+      await fetchVipLeaderboard();
     }
 
     function render() {
@@ -2031,6 +2136,7 @@
 
       await fetchLeaderboard();
       await fetchPurchases();
+      await fetchVipLeaderboard();
 
       db.channel('battle-live')
         .on(
@@ -2070,6 +2176,7 @@
           },
           () => {
             fetchPurchases();
+            fetchVipLeaderboard();
           }
         )
         .subscribe(status => {
@@ -2312,13 +2419,7 @@
       }
 
       await fetchPurchases();
-
-      showCenterBoostBanner(
-        buyerName,
-        state.team,
-        priceSar,
-        clicksBonus
-      );
+      await fetchVipLeaderboard();
 
       statusMsg.style.color = '#34d399';
       statusMsg.textContent =
@@ -2337,7 +2438,7 @@
       } else if (type === 'privacy') {
         title.textContent = 'سياسة الخصوصية';
         body.textContent =
-          'يحفظ الموقع معرفاً عشوائياً للاعب واسمه واختيار فريقه وإحصاءات الضغط العادي في قاعدة بيانات Supabase بهدف تسجيل النتائج وعرض الترتيب المباشر. كما يحفظ اختيار الفريق والعداد المحلي وبعض البيانات في متصفحك. سجل المشتريات التجريبية وأسماء المشترين والفرق والباقات ونقاط الشحن تحفظ في Supabase وتظهر لجميع زوار الموقع. نقاط الباقات لا تدخل في عداد الضغطات العادية. لا تدخل معلومات دفع أو بيانات شخصية حساسة. عمليات الشحن في هذه النسخة تجريبية ولا يوجد دفع حقيقي.';
+          'يحفظ الموقع معرفاً عشوائياً للاعب واسمه واختيار فريقه وإحصاءات الضغط العادي في قاعدة بيانات Supabase بهدف تسجيل النتائج وعرض الترتيب المباشر. كما يحفظ اختيار الفريق والعداد المحلي وبعض البيانات في متصفحك. سجل عمليات الشحن التجريبية وأسماء المشترين ومبالغ الشحن الإجمالية تظهر في قائمة VIP للزوار. نقاط الباقات لا تدخل في عداد الضغطات العادية. لا تدخل معلومات دفع أو بيانات شخصية حساسة. عمليات الشحن في هذه النسخة تجريبية ولا يوجد دفع حقيقي.';
       } else {
         title.textContent = 'تواصل معنا';
         body.textContent =
