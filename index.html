@@ -36,6 +36,7 @@
     .achievements-btn { background: linear-gradient(135deg,#57318a,#9257d6); }
     .restore-btn { background: linear-gradient(135deg,#0d9488,#14b8a6); }
 
+    /* شريط الكود السري */
     .recovery-box { background: rgba(255,255,255,.05); border: 1px dashed #ffc857; border-radius: 10px; padding: 8px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: .8rem; }
     .recovery-code { font-family: monospace; font-size: 1.1rem; font-weight: 900; letter-spacing: 2px; color: #ffc857; }
     .recovery-actions { display: flex; gap: 4px; }
@@ -219,19 +220,20 @@
 
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <model-viewer id="boyModel" class="avatar-3d" src="./boy.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan></model-viewer>
-        <model-viewer id="girlModel" class="avatar-3d" src="./girl.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden></model-viewer>
+        <!-- هنا مسارات مجسماتك الأصلية -->
+        <model-viewer id="boyModel" class="avatar-3d" src="./mannequin-man.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan></model-viewer>
+        <model-viewer id="girlModel" class="avatar-3d" src="./mannequin-woman.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden></model-viewer>
       </button>
       <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص!</div>
       <div class="stats-row">
         <div class="my-stats">ضغطاتك: <span id="myClicks">0</span></div>
-        <!-- تم إخفاء زر الموسيقى من هنا -->
+        <!-- تم إخفاء زر الموسيقى -->
         <button class="sound-btn" id="soundToggleBtn" type="button" onclick="togglePopSound()">🔊 الصوت</button>
         <button class="share-btn" onclick="shareBattle()">📤 مشاركة</button>
       </div>
     </div>
 
-    <!-- قسم الشحن المعدل -->
+    <!-- قسم الشحن المعطل -->
     <div class="boost-card">
       <div class="boost-head"><span>⚡ شحنة سريعة (Boost)</span><span class="boost-badge">قريباً</span></div>
       <p class="boost-desc" style="text-align:center; color:#ffc857; margin-bottom: 5px;">سيتم تفعيل شحن الباقات قريباً جداً!</p>
@@ -300,7 +302,6 @@
     <button class="close-btn" type="button" onclick="document.getElementById('achievementsDialog').close()">إغلاق</button>
   </dialog>
 
-  <!-- تم إخفاء نافذة VIP لأنها تعتمد على الشحن -->
   <dialog id="vipDialog" class="vip-dialog">
     <h3>👑 كبار الشاحنين VIP</h3>
     <p class="vip-dialog-desc">سيتم تفعيل قائمة VIP قريباً بعد إطلاق الشحن.</p>
@@ -419,7 +420,6 @@
 
     let soundEnabled = localStorage.getItem('pop_sound_enabled') !== 'false';
     const buyerInput = document.getElementById('buyerNameInput');
-    // تم إخفاء اسم المشتري لأنه لا يوجد شحن حالياً
     if(buyerInput) buyerInput.value = savedBuyerName;
 
     let saveNameTimeout;
