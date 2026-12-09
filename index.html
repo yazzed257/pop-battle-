@@ -104,8 +104,13 @@
       bottom: -30px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(320px, calc(100vw - 48px));
-      height: 420px;
+      /* Wider transparent viewport: the model can move sideways without being cut at the old 320px edge. */
+      width: min(520px, calc(100vw - 8px));
+      height: 500px;
+      overflow: visible;
+      border: 0;
+      outline: 0;
+      background: transparent;
       pointer-events: none;
       filter: drop-shadow(0 12px 18px rgba(0,0,0,0.65));
       z-index: 2;
@@ -251,13 +256,13 @@
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
         <model-viewer id="boyModel" class="avatar-3d" src="./boy.glb"
-          scale="0.01 0.01 0.01" camera-target="0m 0.95m 0m" camera-orbit="0deg 82deg 3m" field-of-view="50deg"
+          scale="0.01 0.01 0.01" camera-target="0m 0.95m 0m" camera-orbit="0deg 82deg 4.5m" field-of-view="50deg"
           shadow-intensity="1" exposure="1.15" environment-image="neutral"
           interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan>
         </model-viewer>
 
         <model-viewer id="girlModel" class="avatar-3d" src="./girl.glb"
-          scale="0.01 0.01 0.01" camera-target="0m 0.95m 0m" camera-orbit="0deg 82deg 3m" field-of-view="50deg"
+          scale="0.01 0.01 0.01" camera-target="0m 0.95m 0m" camera-orbit="0deg 82deg 4.5m" field-of-view="50deg"
           shadow-intensity="1" exposure="1.15" environment-image="neutral"
           interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden>
         </model-viewer>
