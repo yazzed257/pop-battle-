@@ -13,7 +13,7 @@
       --boys: #398cff; --girls: #ff4fa3; --accent: #ffc857; --border: rgba(255,255,255,.12);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: radial-gradient(ellipse at 10% 5%, #142b55 0%, transparent 38%), radial-gradient(ellipse at 90% 15%, #481b43 0%, transparent 35%), linear-gradient(145deg,#080b16,#101426 55%,#090d19); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 10px; overflow-x: hidden; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: radial-gradient(ellipse at 10% 5%, #142b55 0%, transparent 38%), radial-gradient(ellipse at 90% 15%, #481b43 0%, transparent 35%), linear-gradient(145deg,#080b16,#101426 55%,#090d19); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 10px; overflow-x: hidden; transition: direction 0.3s; }
     .container { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 10px; }
     
     .header, .team-box, .click-stage, .board-card, .boost-card, .advantage-card, .achievements-card, .purchase-card { background: linear-gradient(145deg,rgba(27,37,60,.96),rgba(13,19,34,.98)); border: 1px solid rgba(255,255,255,.13); border-radius: 18px; box-shadow: 0 10px 25px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06); }
@@ -35,8 +35,8 @@
     .board-btn { background: linear-gradient(135deg,#174c91,#287cf0); }
     .achievements-btn { background: linear-gradient(135deg,#57318a,#9257d6); }
     .restore-btn { background: linear-gradient(135deg,#0d9488,#14b8a6); }
+    .lang-btn { background: linear-gradient(135deg,#475569,#334155); border: 1px solid #64748b; }
 
-    /* شريط الكود السري */
     .recovery-box { background: rgba(255,255,255,.05); border: 1px dashed #ffc857; border-radius: 10px; padding: 8px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; font-size: .8rem; }
     .recovery-code { font-family: monospace; font-size: 1.1rem; font-weight: 900; letter-spacing: 2px; color: #ffc857; }
     .recovery-actions { display: flex; gap: 4px; }
@@ -76,7 +76,7 @@
     .avatar-3d { width: 170px; height: 170px; pointer-events: none; transform-origin: 50% 82%; }
     .avatar-3d[hidden] { display: none; }
 
-    .pop-hint { font-size: .85rem; font-weight: 900; color: #8fc5ff; margin-top: 5px; }
+    .pop-hint { font-size: .85rem; font-weight: 900; color: #8fc5ff; margin-top: 5px; text-align: center; }
     .pop-hint.girls-text { color: #ff9bc9; }
 
     .stats-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 10px; border-top: 1px solid var(--border); }
@@ -91,12 +91,10 @@
     .boost-desc { margin: 0; font-size: .72rem; color: var(--muted); }
     .packs { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; margin-top: 5px; }
     
-    /* تعديل أزرار الشحن لتكون معطلة */
     .pack-btn { border-radius: 10px; border: 1px solid rgba(255,255,255,.05); background: #151b2b; padding: 10px 4px; color: #555; cursor: not-allowed; text-align: center; position: relative; }
     .pack-btn strong { display: block; color: #6b7280; font-size: .9rem; }
     .pack-btn small { display: block; color: #4b5563; font-size: .65rem; }
     
-    /* شارة قريباً */
     .coming-soon-badge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.4); border-radius: 10px; color: #ffc857; font-weight: 900; font-size: 1rem; transform: rotate(-10deg); border: 2px solid #ffc857; }
 
     .status-msg { font-size: .75rem; color: #fbbf24; min-height: 16px; text-align: center; font-weight: bold; }
@@ -151,10 +149,18 @@
     .banner-title { font-size: 1rem; font-weight: 900; margin: 0 0 4px; }
     .banner-sub { font-size: .85rem; font-weight: 700; color: #fde68a; margin: 0; }
     @keyframes bannerLifecycle { 0% { opacity: 0; transform: scale(.55); } 14% { opacity: 1; transform: scale(1.05); } 22% { transform: scale(1); } 82% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(.9); } }
+
+    /* تنسيقات اللغة الإنجليزية */
+    body[dir="ltr"] .header-actions { direction: ltr; }
+    body[dir="ltr"] .recovery-box { flex-direction: row-reverse; }
+    body[dir="ltr"] .leader-left { flex-direction: row-reverse; }
+    body[dir="ltr"] .percentage-item { flex-direction: row-reverse; }
+    body[dir="ltr"] .vip-row { flex-direction: row-reverse; }
+    body[dir="ltr"] .recovery-actions { flex-direction: row-reverse; }
   </style>
 </head>
 
-<body>
+<body dir="rtl">
   <div class="center-banner" id="centerBanner" aria-live="polite">
     <div class="banner-card" id="bannerCard">
       <div class="banner-tag" id="bannerTag">⚡ شحنة نارية!</div>
@@ -167,34 +173,36 @@
     <div class="header">
       <div class="live-pill">
         <span class="live-dot"></span>
-        <span id="liveStatus">مباشر • متصل</span>
+        <span id="liveStatus" data-ar="مباشر • متصل" data-en="Live • Connected">مباشر • متصل</span>
       </div>
       <h1>🔥 POP BATTLE</h1>
-      <p>الشباب ضد البنات • اختر فريقك واضغط</p>
+      <p id="subtitle" data-ar="الشباب ضد البنات • اختر فريقك واضغط" data-en="Boys vs Girls • Choose your team & tap">الشباب ضد البنات • اختر فريقك واضغط</p>
 
       <div class="header-actions">
-        <button class="vip-btn" type="button" onclick="openVipList()">👑 VIP</button>
-        <button class="board-btn" type="button" onclick="openLeaderboard()">🏆 المتصدرون</button>
-        <button class="achievements-btn" type="button" onclick="openAchievements()">🏅 الإنجازات</button>
-        <button class="restore-btn" type="button" onclick="openRestoreDialog()">🔑 استعادة</button>
+        <button class="vip-btn" type="button" onclick="openVipList()" data-ar="👑 VIP" data-en="👑 VIP">👑 VIP</button>
+        <button class="board-btn" type="button" onclick="openLeaderboard()" data-ar="🏆 المتصدرون" data-en="🏆 Leaderboard">🏆 المتصدرون</button>
+        <button class="achievements-btn" type="button" onclick="openAchievements()" data-ar="🏅 الإنجازات" data-en="🏅 Achievements">🏅 الإنجازات</button>
+        <button class="restore-btn" type="button" onclick="openRestoreDialog()" data-ar="🔑 استعادة" data-en="🔑 Restore">🔑 استعادة</button>
+        <button class="lang-btn" type="button" onclick="toggleLanguage()" id="langBtn">English</button>
       </div>
 
       <div class="recovery-box">
-        <span>كودك السري: <strong class="recovery-code" id="myRecoveryCode">••••••</strong></span>
+        <span id="codeLabel" data-ar="كودك السري:" data-en="Secret Code:">كودك السري:</span> 
+        <strong class="recovery-code" id="myRecoveryCode">••••••</strong>
         <div class="recovery-actions">
           <button class="icon-btn" onclick="toggleRecoveryCode()" id="toggleCodeBtn">👁️</button>
-          <button class="copy-btn" onclick="copyRecoveryCode()">نسخ</button>
+          <button class="copy-btn" onclick="copyRecoveryCode()" data-ar="نسخ" data-en="Copy">نسخ</button>
         </div>
       </div>
     </div>
 
     <div class="scoreboard">
       <div class="team-box boys">
-        <div class="team-title">💙 الشباب</div>
+        <div class="team-title" data-ar="💙 الشباب" data-en="💙 Boys">💙 الشباب</div>
         <div class="team-count" id="boysTotal">...</div>
       </div>
       <div class="team-box girls">
-        <div class="team-title">💗 البنات</div>
+        <div class="team-title" data-ar="💗 البنات" data-en="💗 Girls">💗 البنات</div>
         <div class="team-count" id="girlsTotal">...</div>
       </div>
     </div>
@@ -202,10 +210,13 @@
     <div class="bar-wrap"><div class="bar-boys" id="barBoys"></div><div class="bar-girls" id="barGirls"></div></div>
 
     <section class="advantage-card">
-      <div class="section-heading"><span>⚔️ مؤشر التفوق</span><span class="section-kicker">تحديث مباشر</span></div>
+      <div class="section-heading">
+        <span data-ar="⚔️ مؤشر التفوق" data-en="⚔️ Advantage">⚔️ مؤشر التفوق</span>
+        <span class="section-kicker" data-ar="تحديث مباشر" data-en="Live Update">تحديث مباشر</span>
+      </div>
       <div class="advantage-result">
-        <div class="advantage-team" id="leadingTeam">بانتظار النتائج</div>
-        <div class="advantage-difference" id="teamDifference">ستظهر الأفضلية عند بدء الضغط</div>
+        <div class="advantage-team" id="leadingTeam" data-ar="بانتظار النتائج" data-en="Waiting for results">بانتظار النتائج</div>
+        <div class="advantage-difference" id="teamDifference" data-ar="ستظهر الأفضلية عند بدء الضغط" data-en="Advantage will appear after tapping">ستظهر الأفضلية عند بدء الضغط</div>
       </div>
       <div class="advantage-percentages">
         <div class="percentage-item boys"><span>💙</span><span id="boysPercent">50%</span></div>
@@ -214,105 +225,122 @@
     </section>
 
     <div class="selector">
-      <button class="pick-btn boys active" id="pickBoys" onclick="selectTeam('boys')">💙 الشباب</button>
-      <button class="pick-btn girls" id="pickGirls" onclick="selectTeam('girls')">💗 البنات</button>
+      <button class="pick-btn boys active" id="pickBoys" onclick="selectTeam('boys')" data-ar="💙 الشباب" data-en="💙 Boys">💙 الشباب</button>
+      <button class="pick-btn girls" id="pickGirls" onclick="selectTeam('girls')" data-ar="💗 البنات" data-en="💗 Girls">💗 البنات</button>
     </div>
 
     <div class="click-stage" id="clickStage">
-      <button class="character-btn" id="popBtn" aria-label="زر الضغط">
-        <!-- هنا مسارات مجسماتك الأصلية -->
+      <button class="character-btn" id="popBtn" aria-label="Tap">
         <model-viewer id="boyModel" class="avatar-3d" src="./mannequin-man.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan></model-viewer>
         <model-viewer id="girlModel" class="avatar-3d" src="./mannequin-woman.glb" camera-target="0m 0.95m 0m" camera-orbit="0deg 75deg 3.35m" field-of-view="36deg" shadow-intensity="1" exposure="1.15" environment-image="neutral" interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden></model-viewer>
       </button>
-      <div class="pop-hint" id="popHint">اضغط على الولد وخله يرقص!</div>
+      <div class="pop-hint" id="popHint" data-ar="اضغط على الولد وخله يرقص!" data-en="Tap the boy and make him dance!">اضغط على الولد وخله يرقص!</div>
       <div class="stats-row">
-        <div class="my-stats">ضغطاتك: <span id="myClicks">0</span></div>
-        <!-- تم إخفاء زر الموسيقى -->
-        <button class="sound-btn" id="soundToggleBtn" type="button" onclick="togglePopSound()">🔊 الصوت</button>
-        <button class="share-btn" onclick="shareBattle()">📤 مشاركة</button>
+        <div class="my-stats"><span id="tapLabel" data-ar="ضغطاتك:" data-en="Your taps:">ضغطاتك:</span> <span id="myClicks">0</span></div>
+        <button class="sound-btn" id="soundToggleBtn" type="button" onclick="togglePopSound()" data-ar="🔊 الصوت" data-en="🔊 Sound">🔊 الصوت</button>
+        <button class="share-btn" onclick="shareBattle()" data-ar="📤 مشاركة" data-en="📤 Share">📤 مشاركة</button>
       </div>
     </div>
 
-    <!-- قسم الشحن المعطل -->
     <div class="boost-card">
-      <div class="boost-head"><span>⚡ شحنة سريعة (Boost)</span><span class="boost-badge">قريباً</span></div>
-      <p class="boost-desc" style="text-align:center; color:#ffc857; margin-bottom: 5px;">سيتم تفعيل شحن الباقات قريباً جداً!</p>
+      <div class="boost-head">
+        <span data-ar="⚡ شحنة سريعة (Boost)" data-en="⚡ Quick Boost">⚡ شحنة سريعة (Boost)</span>
+        <span class="boost-badge" data-ar="قريباً" data-en="Soon">قريباً</span>
+      </div>
+      <p class="boost-desc" id="boostDesc" style="text-align:center; color:#ffc857; margin-bottom: 5px;" data-ar="سيتم تفعيل شحن الباقات قريباً جداً!" data-en="Boost packs will be available soon!">سيتم تفعيل شحن الباقات قريباً جداً!</p>
       
       <div class="packs">
         <div class="pack-btn">
-          <div class="coming-soon-badge">قريباً</div>
-          <strong>10 ريال</strong><small>+5,000</small>
+          <div class="coming-soon-badge" data-ar="قريباً" data-en="Soon">قريباً</div>
+          <strong data-ar="10 ريال" data-en="10 SAR">10 ريال</strong><small>+5,000</small>
         </div>
         <div class="pack-btn">
-          <div class="coming-soon-badge">قريباً</div>
-          <strong>25 ريال</strong><small>+15,000</small>
+          <div class="coming-soon-badge" data-ar="قريباً" data-en="Soon">قريباً</div>
+          <strong data-ar="25 ريال" data-en="25 SAR">25 ريال</strong><small>+15,000</small>
         </div>
         <div class="pack-btn">
-          <div class="coming-soon-badge">قريباً</div>
-          <strong>50 ريال</strong><small>+35,000</small>
+          <div class="coming-soon-badge" data-ar="قريباً" data-en="Soon">قريباً</div>
+          <strong data-ar="50 ريال" data-en="50 SAR">50 ريال</strong><small>+35,000</small>
         </div>
       </div>
-      <div class="status-msg">ترقبوا التحديثات القادمة!</div>
+      <div class="status-msg" id="statusMsg" data-ar="ترقبوا التحديثات القادمة!" data-en="Stay tuned for updates!">ترقبوا التحديثات القادمة!</div>
     </div>
 
     <footer>
-      <a href="#" onclick="openInfo('terms');return false;">الشروط</a> |
-      <a href="#" onclick="openInfo('privacy');return false;">الخصوصية</a> |
-      <a href="#" onclick="openInfo('contact');return false;">تواصل</a>
+      <a href="#" onclick="openInfo('terms');return false;" data-ar="الشروط" data-en="Terms">الشروط</a> |
+      <a href="#" onclick="openInfo('privacy');return false;" data-ar="الخصوصية" data-en="Privacy">الخصوصية</a> |
+      <a href="#" onclick="openInfo('contact');return false;" data-ar="تواصل" data-en="Contact">تواصل</a>
     </footer>
   </div>
 
   <!-- نافذة استعادة الحساب -->
   <dialog id="restoreDialog" class="vip-dialog">
-    <h3>🔑 استعادة الحساب</h3>
-    <p class="vip-dialog-desc">أدخل كود الاستعادة المكون من 6 أحرف/أرقام لاسترجاع ترتيبك ونقاطك.</p>
-    <input type="text" id="restoreInput" class="name-input" placeholder="مثال: A1B2C3" style="text-align:center; font-size:1.2rem; letter-spacing:2px; text-transform:uppercase;" maxlength="6" />
+    <h3 id="restoreTitle" data-ar="🔑 استعادة الحساب" data-en="🔑 Restore Account">🔑 استعادة الحساب</h3>
+    <p class="vip-dialog-desc" id="restoreDesc" data-ar="أدخل كود الاستعادة المكون من 6 أحرف/أرقام لاسترجاع ترتيبك ونقاطك." data-en="Enter your 6-character code to restore your rank and points.">أدخل كود الاستعادة المكون من 6 أحرف/أرقام لاسترجاع ترتيبك ونقاطك.</p>
+    <input type="text" id="restoreInput" class="name-input" placeholder="A1B2C3" style="text-align:center; font-size:1.2rem; letter-spacing:2px; text-transform:uppercase;" maxlength="6" />
     <div class="status-msg" id="restoreMsg"></div>
-    <button class="close-btn" onclick="restoreAccount()">استعادة الحساب</button>
-    <button class="close-btn" style="background:#333; margin-top:5px;" onclick="document.getElementById('restoreDialog').close()">إلغاء</button>
+    <button class="close-btn" onclick="restoreAccount()" data-ar="استعادة الحساب" data-en="Restore Account">استعادة الحساب</button>
+    <button class="close-btn" style="background:#333; margin-top:5px;" onclick="document.getElementById('restoreDialog').close()" data-ar="إلغاء" data-en="Cancel">إلغاء</button>
   </dialog>
 
   <!-- نافذة المتصدرين -->
   <dialog id="leaderboardDialog" class="vip-dialog">
     <div class="board-card">
-      <div class="section-heading"><span>🏆 المتصدرون</span></div>
+      <div class="section-heading"><span id="leaderTitle" data-ar="🏆 المتصدرون" data-en="🏆 Leaderboard">🏆 المتصدرون</span></div>
       <div class="board-tabs">
-        <button class="tab-btn active" id="tabClicks" onclick="switchBoardTab('clicks')">🏆 الأكثر ضغطاً</button>
-        <!-- تم تعطيل زر الشحن هنا مؤقتاً -->
+        <button class="tab-btn active" id="tabClicks" onclick="switchBoardTab('clicks')" data-ar="🏆 الأكثر ضغطاً" data-en="🏆 Most Taps">🏆 الأكثر ضغطاً</button>
       </div>
       <div class="my-rank-box">
-        <div class="my-rank-top"><span id="myRankLabel">ترتيبك: --</span><span class="rank-badge" id="myScoreBadge">0</span></div>
-        <div class="next-target" id="nextRankTarget">ابدأ الضغط لتسجيل ترتيبك</div>
+        <div class="my-rank-top">
+          <span id="myRankLabel" data-ar="ترتيبك: --" data-en="Your rank: --">ترتيبك: --</span>
+          <span class="rank-badge" id="myScoreBadge">0</span>
+        </div>
+        <div class="next-target" id="nextRankTarget" data-ar="ابدأ الضغط لتسجيل ترتيبك" data-en="Start tapping to record your rank">ابدأ الضغط لتسجيل ترتيبك</div>
       </div>
       <div class="leader-list" id="leaderList"></div>
     </div>
-    <button class="close-btn" type="button" onclick="document.getElementById('leaderboardDialog').close()">إغلاق</button>
+    <button class="close-btn" type="button" onclick="document.getElementById('leaderboardDialog').close()" data-ar="إغلاق" data-en="Close">إغلاق</button>
   </dialog>
 
   <!-- نافذة الإنجازات -->
   <dialog id="achievementsDialog" class="vip-dialog">
     <section class="achievements-card">
-      <div class="section-heading"><span>🏅 إنجازاتك</span></div>
+      <div class="section-heading"><span id="achieveTitle" data-ar="🏅 إنجازاتك" data-en="🏅 Achievements">🏅 إنجازاتك</span></div>
       <div class="achievement-grid">
-        <div class="achievement-item" id="achievement100"><span class="achievement-icon">🥉</span><div class="achievement-name">بداية البطل</div><span class="achievement-desc">100 ضغطة</span><div class="achievement-status" id="achievement100Status">مقفل</div></div>
-        <div class="achievement-item" id="achievement1000"><span class="achievement-icon">🥇</span><div class="achievement-name">أسطورة</div><span class="achievement-desc">1,000 ضغطة</span><div class="achievement-status" id="achievement1000Status">مقفل</div></div>
-        <div class="achievement-item" id="achievementTop"><span class="achievement-icon">👑</span><div class="achievement-name">الأكثر نشاطاً</div><span class="achievement-desc">المركز الأول</span><div class="achievement-status" id="achievementTopStatus">مقفل</div></div>
+        <div class="achievement-item" id="achievement100">
+          <span class="achievement-icon">🥉</span>
+          <div class="achievement-name" data-ar="بداية البطل" data-en="Rookie">بداية البطل</div>
+          <span class="achievement-desc" data-ar="100 ضغطة" data-en="100 Taps">100 ضغطة</span>
+          <div class="achievement-status" id="achievement100Status" data-ar="مقفل" data-en="Locked">مقفل</div>
+        </div>
+        <div class="achievement-item" id="achievement1000">
+          <span class="achievement-icon">🥇</span>
+          <div class="achievement-name" data-ar="أسطورة" data-en="Legend">أسطورة</div>
+          <span class="achievement-desc" data-ar="1,000 ضغطة" data-en="1,000 Taps">1,000 ضغطة</span>
+          <div class="achievement-status" id="achievement1000Status" data-ar="مقفل" data-en="Locked">مقفل</div>
+        </div>
+        <div class="achievement-item" id="achievementTop">
+          <span class="achievement-icon">👑</span>
+          <div class="achievement-name" data-ar="الأكثر نشاطاً" data-en="Most Active">الأكثر نشاطاً</div>
+          <span class="achievement-desc" data-ar="المركز الأول" data-en="Rank 1">المركز الأول</span>
+          <div class="achievement-status" id="achievementTopStatus" data-ar="مقفل" data-en="Locked">مقفل</div>
+        </div>
       </div>
     </section>
-    <button class="close-btn" type="button" onclick="document.getElementById('achievementsDialog').close()">إغلاق</button>
+    <button class="close-btn" type="button" onclick="document.getElementById('achievementsDialog').close()" data-ar="إغلاق" data-en="Close">إغلاق</button>
   </dialog>
 
   <dialog id="vipDialog" class="vip-dialog">
-    <h3>👑 كبار الشاحنين VIP</h3>
-    <p class="vip-dialog-desc">سيتم تفعيل قائمة VIP قريباً بعد إطلاق الشحن.</p>
-    <div class="vip-list" id="vipList"><div class="vip-empty">قريباً...</div></div>
-    <button class="close-btn" type="button" onclick="document.getElementById('vipDialog').close()">إغلاق</button>
+    <h3 id="vipTitle" data-ar="👑 كبار الشاحنين VIP" data-en="👑 VIP Spenders">👑 كبار الشاحنين VIP</h3>
+    <p class="vip-dialog-desc" id="vipDesc" data-ar="سيتم تفعيل قائمة VIP قريباً بعد إطلاق الشحن." data-en="VIP list will be available soon after launch.">سيتم تفعيل قائمة VIP قريباً بعد إطلاق الشحن.</p>
+    <div class="vip-list" id="vipList"><div class="vip-empty" data-ar="قريباً..." data-en="Soon...">قريباً...</div></div>
+    <button class="close-btn" type="button" onclick="document.getElementById('vipDialog').close()" data-ar="إغلاق" data-en="Close">إغلاق</button>
   </dialog>
 
   <dialog id="infoDialog" class="vip-dialog">
     <h3 id="dialogTitle" style="margin-top:0;"></h3>
     <p id="dialogBody" style="font-size:.88rem;line-height:1.6;color:#cbd5e1;"></p>
-    <button class="close-btn" onclick="document.getElementById('infoDialog').close()">إغلاق</button>
+    <button class="close-btn" onclick="document.getElementById('infoDialog').close()" data-ar="إغلاق" data-en="Close">إغلاق</button>
   </dialog>
 
   <script>
@@ -322,7 +350,34 @@
     const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
     const CLICK_FUNCTION_NAME = 'hyper-worker';
     const MAX_CLICK_BATCH = 10; 
-    const BOOST_PACKS = Object.freeze({ 10: 5000, 25: 15000, 50: 35000 });
+
+    // ---- نظام اللغة ----
+    let currentLang = localStorage.getItem('pop_lang') || 'ar';
+    
+    function applyLanguage(lang) {
+      document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.lang = lang;
+      
+      document.querySelectorAll('[data-ar]').forEach(el => {
+        el.textContent = el.getAttribute(`data-${lang}`);
+      });
+      
+      document.getElementById('langBtn').textContent = lang === 'ar' ? 'English' : 'عربي';
+      
+      if (lang === 'ar') {
+        document.getElementById('popHint').textContent = state.team === 'boys' ? 'اضغط على الولد وخله يرقص!' : 'اضغطي على البنت وخليها ترقص!';
+      } else {
+        document.getElementById('popHint').textContent = state.team === 'boys' ? 'Tap the boy and make him dance!' : 'Tap the girl and make her dance!';
+      }
+      
+      renderLeaderboard();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      localStorage.setItem('pop_lang', currentLang);
+      applyLanguage(currentLang);
+    }
 
     // ---- نظام الكود السري ----
     function generateRecoveryCode() {
@@ -360,7 +415,7 @@
 
     function copyRecoveryCode() {
       navigator.clipboard.writeText(recoveryCode);
-      alert('تم نسخ الكود! احتفظ به لاستعادة حسابك.');
+      alert(currentLang === 'ar' ? 'تم نسخ الكود! احتفظ به لاستعادة حسابك.' : 'Code copied! Keep it safe to restore your account.');
     }
 
     function openRestoreDialog() {
@@ -373,9 +428,9 @@
     async function restoreAccount() {
       const code = document.getElementById('restoreInput').value.trim().toUpperCase();
       const msg = document.getElementById('restoreMsg');
-      if (code.length !== 6) { msg.textContent = 'الكود يجب أن يكون 6 خانات'; msg.style.color = '#f87171'; return; }
+      if (code.length !== 6) { msg.textContent = currentLang === 'ar' ? 'الكود يجب أن يكون 6 خانات' : 'Code must be 6 characters'; msg.style.color = '#f87171'; return; }
       
-      msg.textContent = 'جارٍ التحقق...'; msg.style.color = '#fbbf24';
+      msg.textContent = currentLang === 'ar' ? 'جارٍ التحقق...' : 'Verifying...'; msg.style.color = '#fbbf24';
 
       try {
         const { data, error } = await db.functions.invoke(CLICK_FUNCTION_NAME, {
@@ -383,7 +438,7 @@
         });
 
         if (error || !data.success) {
-          msg.textContent = 'الكود غير صحيح أو غير موجود'; msg.style.color = '#f87171'; return;
+          msg.textContent = currentLang === 'ar' ? 'الكود غير صحيح أو غير موجود' : 'Invalid or missing code'; msg.style.color = '#f87171'; return;
         }
 
         localStorage.setItem('pop_player_id', data.player.player_id);
@@ -394,18 +449,17 @@
         playerId = data.player.player_id;
         recoveryCode = code;
         
-        alert('تم استعادة الحساب بنجاح! سيتم إعادة تحميل الصفحة.');
+        alert(currentLang === 'ar' ? 'تم استعادة الحساب بنجاح! سيتم إعادة تحميل الصفحة.' : 'Account restored successfully! Page will reload.');
         window.location.reload();
 
       } catch (err) {
-        msg.textContent = 'حدث خطأ في الاتصال'; msg.style.color = '#f87171';
+        msg.textContent = currentLang === 'ar' ? 'حدث خطأ في الاتصال' : 'Connection error'; msg.style.color = '#f87171';
       }
     }
 
     // ---- المتغيرات الأساسية ----
     const savedTeam = localStorage.getItem('pop_team') || 'boys';
     const savedClicks = parseInt(localStorage.getItem('pop_my_clicks') || '0',10);
-    const savedBuyerName = localStorage.getItem('pop_buyer_name') || '';
     const savedPendingBoys = parseInt(localStorage.getItem('pop_pending_boys') || '0', 10);
     const savedPendingGirls = parseInt(localStorage.getItem('pop_pending_girls') || '0', 10);
 
@@ -415,27 +469,13 @@
       pendingGirls: isNaN(savedPendingGirls) ? 0 : savedPendingGirls,
       myClicks: isNaN(savedClicks) ? 0 : savedClicks,
       loaded: false, lastTapTime: 0, isSyncing: false, boardTab: 'clicks',
-      players: [], purchases: [], vipPlayers: [], top10EntranceShown: false
+      players: [], vipPlayers: []
     };
 
     let soundEnabled = localStorage.getItem('pop_sound_enabled') !== 'false';
-    const buyerInput = document.getElementById('buyerNameInput');
-    if(buyerInput) buyerInput.value = savedBuyerName;
-
-    let saveNameTimeout;
-    if(buyerInput) {
-      buyerInput.addEventListener('input',() => {
-        clearTimeout(saveNameTimeout);
-        saveNameTimeout = setTimeout(() => {
-          localStorage.setItem('pop_buyer_name',buyerInput.value.trim());
-          renderLeaderboard();
-        }, 500);
-      });
-    }
-
+    
     // ---- الصوتيات ----
-    let audioCtx = null; let bannerTimer = null; let purchaseFetchInProgress = false; let purchaseFetchQueued = false; let purchasesInitialized = false;
-    const knownPurchaseIds = new Set();
+    let audioCtx = null;
 
     function getAudioContext() {
       if (!audioCtx) {
@@ -451,17 +491,9 @@
       if (ctx && ctx.state === 'suspended') ctx.resume().catch(()=>{});
     }
 
-    function runWhenAudioReady(callback) {
-      if (!soundEnabled) return;
-      const ctx = getAudioContext();
-      if (!ctx) return;
-      if (ctx.state === 'running') { callback(ctx); return; }
-      if (ctx.state === 'suspended') { ctx.resume().then(() => { if (soundEnabled && ctx.state === 'running') callback(ctx); }).catch(()=>{}); }
-    }
-
     function updateSoundButton() {
       const button = document.getElementById('soundToggleBtn');
-      button.textContent = soundEnabled ? '🔊 الصوت' : '🔇 صامت';
+      button.textContent = soundEnabled ? (currentLang === 'ar' ? '🔊 الصوت' : '🔊 Sound') : (currentLang === 'ar' ? '🔇 صامت' : '🔇 Muted');
       button.classList.toggle('muted',!soundEnabled);
     }
 
@@ -474,75 +506,14 @@
 
     function playPopSound() {
       if (!soundEnabled) return;
-      runWhenAudioReady(ctx => {
-        const now = ctx.currentTime; const osc = ctx.createOscillator(); const oscGain = ctx.createGain();
-        osc.type = 'sine'; osc.frequency.setValueAtTime(state.team === 'boys' ? 420 : 560,now); osc.frequency.exponentialRampToValueAtTime(105,now + .095);
-        oscGain.gain.setValueAtTime(.0001,now); oscGain.gain.exponentialRampToValueAtTime(.19,now + .008); oscGain.gain.exponentialRampToValueAtTime(.0001,now + .105);
-        osc.connect(oscGain); oscGain.connect(ctx.destination); osc.start(now); osc.stop(now + .11);
-      });
-    }
-
-    function playBoostEntranceSound(team) {
-      if (!soundEnabled) return;
-      runWhenAudioReady(ctx => {
-        const notes = team === 'boys' ? [392,523.25,659.25,783.99] : [440,554.37,659.25,880];
-        notes.forEach((freq,idx) => {
-          const osc = ctx.createOscillator(); const gain = ctx.createGain(); const startAt = ctx.currentTime + idx * .075;
-          osc.type = 'triangle'; osc.frequency.setValueAtTime(freq,startAt);
-          gain.gain.setValueAtTime(.001,startAt); gain.gain.linearRampToValueAtTime(.11,startAt + .02); gain.gain.exponentialRampToValueAtTime(.001,startAt + .16);
-          osc.connect(gain); gain.connect(ctx.destination); osc.start(startAt); osc.stop(startAt + .17);
-        });
-      });
-    }
-
-    function playTop10VipSound() {
-      if (!soundEnabled) return;
-      runWhenAudioReady(ctx => {
-        const chord = [523.25,659.25,783.99,1046.5];
-        chord.forEach((freq,idx) => {
-          const osc = ctx.createOscillator(); const gain = ctx.createGain(); const startAt = ctx.currentTime + idx * .08;
-          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq,startAt);
-          gain.gain.setValueAtTime(.001,startAt); gain.gain.linearRampToValueAtTime(.065,startAt + .025); gain.gain.exponentialRampToValueAtTime(.001,startAt + .24);
-          osc.connect(gain); gain.connect(ctx.destination); osc.start(startAt); osc.stop(startAt + .25);
-        });
-      });
-    }
-
-    function animateCenterBanner(options) {
-      const banner = document.getElementById('centerBanner'); const card = document.getElementById('bannerCard');
-      document.getElementById('bannerTag').textContent = options.tagText;
-      document.getElementById('bannerTitle').textContent = options.titleText;
-      document.getElementById('bannerSub').textContent = options.subText;
-
-      banner.classList.remove('active'); void banner.offsetWidth; banner.classList.add('active');
-
-      if (options.soundType === 'vip') playTop10VipSound(); else playBoostEntranceSound(options.team);
-      clearTimeout(bannerTimer); bannerTimer = setTimeout(() => banner.classList.remove('active'),3150);
-    }
-
-    function showCenterBoostBanner(buyerName,team,priceSar,clicksBonus) {
-      const displayName = buyerName && buyerName.trim() ? buyerName.trim() : 'بطل التحدي';
-      const teamLabel = team === 'boys' ? '💙 الشباب' : '💗 البنات';
-      animateCenterBanner({ team, isVip: false, tagText: '🛍️ عملية شراء جديدة', titleText: `${displayName} اشترى باقة ${Number(priceSar)} ريال`, subText: `${teamLabel} • +${Number(clicksBonus).toLocaleString('en-US')}`, soundType: 'boost' });
-    }
-
-    function checkTop10EntranceBanner() {
-      if (state.top10EntranceShown) return;
-      const totals = new Map();
-      for (const purchase of state.purchases) {
-        const id = purchase.player_id; if (!id) continue;
-        const existing = totals.get(id) || { player_id: id, player_name: purchase.player_name, team: purchase.team, boost_points: 0 };
-        existing.boost_points += Number(purchase.boost_points) || 0;
-        if (purchase.created_at && (!existing.latestDate || purchase.created_at > existing.latestDate)) {
-          existing.player_name = purchase.player_name || existing.player_name; existing.team = purchase.team || existing.team; existing.latestDate = purchase.created_at;
-        }
-        totals.set(id,existing);
-      }
-      const sortedBoosters = Array.from(totals.values()).sort((a,b) => b.boost_points - a.boost_points).slice(0,10);
-      const rankIdx = sortedBoosters.findIndex(p => p.player_id === playerId); if (rankIdx === -1) return;
-      state.top10EntranceShown = true;
-      const entry = sortedBoosters[rankIdx];
-      animateCenterBanner({ team: entry.team, isVip: true, tagText: `👑 دخولية VIP • #${rankIdx + 1}`, titleText: `أهلاً ${buyerInput?.value.trim() || entry.player_name}!`, subText: `رصيدك: ${entry.boost_points.toLocaleString('en-US')}`, soundType: 'vip' });
+      if (!audioCtx) unlockAudio();
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      
+      const now = audioCtx.currentTime; const osc = audioCtx.createOscillator(); const oscGain = audioCtx.createGain();
+      osc.type = 'sine'; osc.frequency.setValueAtTime(state.team === 'boys' ? 420 : 560,now); osc.frequency.exponentialRampToValueAtTime(105,now + .095);
+      oscGain.gain.setValueAtTime(.0001,now); oscGain.gain.exponentialRampToValueAtTime(.19,now + .008); oscGain.gain.exponentialRampToValueAtTime(.0001,now + .105);
+      osc.connect(oscGain); oscGain.connect(audioCtx.destination); osc.start(now); osc.stop(now + .11);
     }
 
     // ---- إدارة الشخصيات ----
@@ -582,9 +553,13 @@
       document.getElementById('pickBoys').classList.toggle('active', team === 'boys'); document.getElementById('pickGirls').classList.toggle('active', team === 'girls');
       resetModelAnimation(boyModel); resetModelAnimation(girlModel);
       if (team === 'boys') {
-        popBtn.classList.remove('girls-mode'); boyModel.hidden = false; girlModel.hidden = true; popHint.textContent = 'اضغط على الولد وخله يرقص!'; popHint.classList.remove('girls-text');
+        popBtn.classList.remove('girls-mode'); boyModel.hidden = false; girlModel.hidden = true; 
+        popHint.textContent = currentLang === 'ar' ? 'اضغط على الولد وخله يرقص!' : 'Tap the boy and make him dance!'; 
+        popHint.classList.remove('girls-text');
       } else {
-        popBtn.classList.add('girls-mode'); boyModel.hidden = true; girlModel.hidden = false; popHint.textContent = 'اضغطي على البنت وخليها ترقص!'; popHint.classList.add('girls-text');
+        popBtn.classList.add('girls-mode'); boyModel.hidden = true; girlModel.hidden = false; 
+        popHint.textContent = currentLang === 'ar' ? 'اضغطي على البنت وخليها ترقص!' : 'Tap the girl and make her dance!'; 
+        popHint.classList.add('girls-text');
       }
       render();
     }
@@ -603,38 +578,44 @@
     }
 
     function getMergedPlayers() {
-      const isBoost = state.boardTab === 'boosts'; const currentName = buyerInput?.value.trim() || 'بطل التحدي'; const map = new Map();
-      if (isBoost) {
-        // ... (تم إيقافها مؤقتاً)
-      } else {
-        for (const p of state.players) map.set(p.player_id,{ player_id: p.player_id, player_name: p.player_name, team: p.team, score: Number(p.clicks) || 0, isMe: p.player_id === playerId });
-        const existingMe = map.get(playerId); const myLiveVal = Math.max(state.myClicks, Number(existingMe?.score) || 0);
-        map.set(playerId,{ player_id: playerId, player_name: currentName, team: state.team, score: myLiveVal, isMe: true });
-      }
+      const currentName = currentLang === 'ar' ? 'بطل التحدي' : 'Challenge Hero';
+      const map = new Map();
+      for (const p of state.players) map.set(p.player_id,{ player_id: p.player_id, player_name: p.player_name, team: p.team, score: Number(p.clicks) || 0, isMe: p.player_id === playerId });
+      const existingMe = map.get(playerId); const myLiveVal = Math.max(state.myClicks, Number(existingMe?.score) || 0);
+      map.set(playerId,{ player_id: playerId, player_name: currentName, team: state.team, score: myLiveVal, isMe: true });
       return Array.from(map.values()).filter(item => item.score > 0 || item.isMe).sort((a,b) => b.score - a.score);
     }
 
     function renderLeaderboard() {
-      const isBoost = state.boardTab === 'boosts'; const unitLabel = isBoost ? 'نقطة' : 'ضغطة'; const sorted = getMergedPlayers();
+      const unitLabel = currentLang === 'ar' ? 'ضغطة' : 'Taps'; const sorted = getMergedPlayers();
       const myIndex = sorted.findIndex(p => p.isMe); const myEntry = myIndex >= 0 ? sorted[myIndex] : null;
       
-      if (!myEntry || myEntry.score === 0) { document.getElementById('myRankLabel').textContent = 'ترتيبك: --'; document.getElementById('myScoreBadge').textContent = `0 ${unitLabel}`; document.getElementById('nextRankTarget').textContent = 'ابدأ الضغط لتسجيل ترتيبك'; } 
-      else {
-        const rankNum = myIndex + 1; document.getElementById('myRankLabel').textContent = `ترتيبك: #${rankNum}`; document.getElementById('myScoreBadge').textContent = `${myEntry.score.toLocaleString('en-US')} ${unitLabel}`;
-        if (rankNum === 1) document.getElementById('nextRankTarget').textContent = '👑 أنت الأول!'; 
-        else { const aboveEntry = sorted[myIndex - 1]; document.getElementById('nextRankTarget').textContent = `باقي لك ${Math.max(1,aboveEntry.score - myEntry.score + 1)} لتصعد #${rankNum - 1}`; }
+      if (!myEntry || myEntry.score === 0) { 
+        document.getElementById('myRankLabel').textContent = currentLang === 'ar' ? 'ترتيبك: --' : 'Your rank: --'; 
+        document.getElementById('myScoreBadge').textContent = `0 ${unitLabel}`; 
+        document.getElementById('nextRankTarget').textContent = currentLang === 'ar' ? 'ابدأ الضغط لتسجيل ترتيبك' : 'Start tapping to record your rank'; 
+      } else {
+        const rankNum = myIndex + 1; 
+        document.getElementById('myRankLabel').textContent = currentLang === 'ar' ? `ترتيبك: #${rankNum}` : `Your rank: #${rankNum}`; 
+        document.getElementById('myScoreBadge').textContent = `${myEntry.score.toLocaleString('en-US')} ${unitLabel}`;
+        if (rankNum === 1) {
+          document.getElementById('nextRankTarget').textContent = currentLang === 'ar' ? '👑 أنت الأول!' : '👑 You are #1!'; 
+        } else { 
+          const aboveEntry = sorted[myIndex - 1]; 
+          document.getElementById('nextRankTarget').textContent = currentLang === 'ar' ? `باقي لك ${Math.max(1,aboveEntry.score - myEntry.score + 1)} لتصعد #${rankNum - 1}` : `${Math.max(1,aboveEntry.score - myEntry.score + 1)} taps to rank #${rankNum - 1}`; 
+        }
       }
 
       const listEl = document.getElementById('leaderList'); const topList = sorted.filter(p => p.score > 0).slice(0,10);
-      if (topList.length === 0) { listEl.innerHTML = '<div style="text-align:center;padding:10px;color:#a6b2c9">لا توجد أرقام بعد</div>'; renderAchievements(); return; }
+      if (topList.length === 0) { listEl.innerHTML = `<div style="text-align:center;padding:10px;color:#a6b2c9">${currentLang === 'ar' ? 'لا توجد أرقام بعد' : 'No records yet'}</div>`; renderAchievements(); return; }
       
       listEl.replaceChildren(); const medals = ['🥇','🥈','🥉'];
       topList.forEach((item,idx) => {
         const row = document.createElement('div'); row.className = `leader-row${item.isMe ? ' is-me' : ''}`;
         const left = document.createElement('div'); left.className = 'leader-left';
         const rank = document.createElement('span'); rank.className = 'leader-medal'; rank.textContent = medals[idx] || `#${idx + 1}`;
-        const avatar = document.createElement('span'); avatar.className = `player-avatar ${item.team === 'girls' ? 'girls' : 'boys'}`; avatar.textContent = (item.player_name || 'ب').charAt(0);
-        const name = document.createElement('span'); name.className = 'leader-name'; name.textContent = `${item.player_name}${item.isMe ? ' (أنت)' : ''}`;
+        const avatar = document.createElement('span'); avatar.className = `player-avatar ${item.team === 'girls' ? 'girls' : 'boys'}`; avatar.textContent = (item.player_name || 'H').charAt(0);
+        const name = document.createElement('span'); name.className = 'leader-name'; name.textContent = `${item.player_name}${item.isMe ? (currentLang === 'ar' ? ' (أنت)' : ' (You)') : ''}`;
         const score = document.createElement('div'); score.className = 'leader-score'; score.textContent = Number(item.score).toLocaleString('en-US');
         left.append(rank,avatar,name); row.append(left,score); listEl.appendChild(row);
       });
@@ -644,14 +625,14 @@
     function renderAchievements() {
       const myClicks = state.myClicks;
       document.getElementById('achievement100').classList.toggle('unlocked', myClicks >= 100);
-      document.getElementById('achievement100Status').textContent = myClicks >= 100 ? '✓ تم' : 'مقفل';
+      document.getElementById('achievement100Status').textContent = myClicks >= 100 ? (currentLang === 'ar' ? '✓ تم' : '✓ Unlocked') : (currentLang === 'ar' ? 'مقفل' : 'Locked');
       document.getElementById('achievement1000').classList.toggle('unlocked', myClicks >= 1000);
-      document.getElementById('achievement1000Status').textContent = myClicks >= 1000 ? '✓ تم' : 'مقفل';
+      document.getElementById('achievement1000Status').textContent = myClicks >= 1000 ? (currentLang === 'ar' ? '✓ تم' : '✓ Unlocked') : (currentLang === 'ar' ? 'مقفل' : 'Locked');
       
       const clickPlayers = [...state.players].sort((a,b) => b.clicks - a.clicks);
       const isMostActive = myClicks > 0 && clickPlayers.length > 0 && clickPlayers[0].player_id === playerId;
       document.getElementById('achievementTop').classList.toggle('unlocked', isMostActive);
-      document.getElementById('achievementTopStatus').textContent = isMostActive ? '✓ تم' : 'مقفل';
+      document.getElementById('achievementTopStatus').textContent = isMostActive ? (currentLang === 'ar' ? '✓ تم' : '✓ Unlocked') : (currentLang === 'ar' ? 'مقفل' : 'Locked');
     }
 
     async function fetchLeaderboard() {
@@ -666,14 +647,14 @@
 
     function renderVipList() {
       const list = document.getElementById('vipList'); if (!list) return;
-      if (!state.vipPlayers.length) { list.innerHTML = '<div class="vip-empty">لا توجد عمليات شحن (قريباً)</div>'; return; }
+      if (!state.vipPlayers.length) { list.innerHTML = `<div class="vip-empty">${currentLang === 'ar' ? 'لا توجد عمليات شحن (قريباً)' : 'No purchases yet (Soon)'}</div>`; return; }
       const fragment = document.createDocumentFragment(); const medals = ['🥇','🥈','🥉'];
       state.vipPlayers.forEach((player,index) => {
         const row = document.createElement('div'); row.className = 'vip-row';
         const info = document.createElement('div'); info.className = 'vip-player-info';
         const rank = document.createElement('span'); rank.className = 'vip-rank'; rank.textContent = medals[index] || `#${index + 1}`;
-        const name = document.createElement('span'); name.className = 'vip-player-name'; name.textContent = player.player_name || 'بطل';
-        info.append(rank,name); const total = document.createElement('div'); total.className = 'vip-total'; total.textContent = `${Number(player.total_spent_sar || 0)} ريال`;
+        const name = document.createElement('span'); name.className = 'vip-player-name'; name.textContent = player.player_name || 'Hero';
+        info.append(rank,name); const total = document.createElement('div'); total.className = 'vip-total'; total.textContent = `${Number(player.total_spent_sar || 0)} SAR`;
         row.append(info,total); fragment.appendChild(row);
       });
       list.replaceChildren(fragment);
@@ -692,9 +673,16 @@
       document.getElementById('boysPercent').textContent = boysPct + '%'; document.getElementById('girlsPercent').textContent = girlsPct + '%';
 
       const leadingTeam = document.getElementById('leadingTeam'); const teamDifference = document.getElementById('teamDifference'); const difference = Math.abs(totalBoys - totalGirls);
-      if (totalBoys === totalGirls) { leadingTeam.textContent = '🤝 تعادل'; leadingTeam.style.color = '#fbbf24'; teamDifference.textContent = 'المنافسة متساوية'; } 
-      else if (totalBoys > totalGirls) { leadingTeam.textContent = '💙 الشباب متقدم'; leadingTeam.style.color = '#80bbff'; teamDifference.textContent = `بفارق ${difference.toLocaleString('en-US')}`; } 
-      else { leadingTeam.textContent = '💗 البنات متقدم'; leadingTeam.style.color = '#ff9bc9'; teamDifference.textContent = `بفارق ${difference.toLocaleString('en-US')}`; }
+      if (totalBoys === totalGirls) { 
+        leadingTeam.textContent = currentLang === 'ar' ? '🤝 تعادل' : '🤝 Tie'; leadingTeam.style.color = '#fbbf24'; 
+        teamDifference.textContent = currentLang === 'ar' ? 'المنافسة متساوية' : 'Competition is equal'; 
+      } else if (totalBoys > totalGirls) { 
+        leadingTeam.textContent = currentLang === 'ar' ? '💙 الشباب متقدم' : '💙 Boys are winning'; leadingTeam.style.color = '#80bbff'; 
+        teamDifference.textContent = currentLang === 'ar' ? `بفارق ${difference.toLocaleString('en-US')}` : `By ${difference.toLocaleString('en-US')} taps`; 
+      } else { 
+        leadingTeam.textContent = currentLang === 'ar' ? '💗 البنات متقدم' : '💗 Girls are winning'; leadingTeam.style.color = '#ff9bc9'; 
+        teamDifference.textContent = currentLang === 'ar' ? `بفارق ${difference.toLocaleString('en-US')}` : `By ${difference.toLocaleString('en-US')} taps`; 
+      }
       renderLeaderboard();
     }
 
@@ -718,7 +706,7 @@
 
     async function flushClicks() {
       if (state.isSyncing) return; const boysSnapshot = state.pendingBoys; const girlsSnapshot = state.pendingGirls;
-      if (boysSnapshot === 0 && girlsSnapshot === 0) return; state.isSyncing = true; const nameToSend = buyerInput?.value.trim() || 'بطل التحدي';
+      if (boysSnapshot === 0 && girlsSnapshot === 0) return; state.isSyncing = true; const nameToSend = currentLang === 'ar' ? 'بطل التحدي' : 'Challenge Hero';
       try {
         if (boysSnapshot > 0) { const r = await sendClickBatch('boys', Math.min(MAX_CLICK_BATCH, boysSnapshot), nameToSend); if (r.success) { state.serverBoys = r.boys; state.pendingBoys -= Math.min(MAX_CLICK_BATCH, boysSnapshot); localStorage.setItem('pop_pending_boys', state.pendingBoys); } }
         if (girlsSnapshot > 0) { const r = await sendClickBatch('girls', Math.min(MAX_CLICK_BATCH, girlsSnapshot), nameToSend); if (r.success) { state.serverGirls = r.girls; state.pendingGirls -= Math.min(MAX_CLICK_BATCH, girlsSnapshot); localStorage.setItem('pop_pending_girls', state.pendingGirls); } }
@@ -742,20 +730,27 @@
     ['pointerup','pointerleave','pointercancel'].forEach(evt => { popBtn.addEventListener(evt,() => popBtn.classList.remove('pressed')); });
 
     async function shareBattle() {
-      const text = `🔥 POP BATTLE!\n💙 الشباب: ${(state.serverBoys + state.pendingBoys).toLocaleString()}\n💗 البنات: ${(state.serverGirls + state.pendingGirls).toLocaleString()}\nادخل وشارك: ${window.location.href}`;
+      const tB = (state.serverBoys + state.pendingBoys).toLocaleString(); const tG = (state.serverGirls + state.pendingGirls).toLocaleString();
+      const text = currentLang === 'ar' 
+        ? `🔥 POP BATTLE!\n💙 الشباب: ${tB}\n💗 البنات: ${tG}\nادخل وشارك: ${window.location.href}`
+        : `🔥 POP BATTLE!\n💙 Boys: ${tB}\n💗 Girls: ${tG}\nJoin now: ${window.location.href}`;
       if (navigator.share) { try { await navigator.share({ title: 'POP BATTLE', text, url: window.location.href }); return; } catch (_) {} }
-      navigator.clipboard.writeText(text); alert('تم النسخ!');
+      navigator.clipboard.writeText(text); alert(currentLang === 'ar' ? 'تم النسخ!' : 'Copied!');
     }
 
     function openInfo(type) {
       const d = document.getElementById('infoDialog'); const t = document.getElementById('dialogTitle'); const b = document.getElementById('dialogBody');
-      if (type === 'terms') { t.textContent = 'الشروط'; b.textContent = 'الضغط مجاني. الشحن سيتم تفعيله قريباً.'; }
-      else if (type === 'privacy') { t.textContent = 'الخصوصية'; b.textContent = 'نحفظ معرفك واسمك في قاعدة البيانات.'; }
-      else { t.textContent = 'تواصل'; b.textContent = 'للدعم الفني، تواصل معنا.'; }
+      if (type === 'terms') { t.textContent = currentLang === 'ar' ? 'الشروط' : 'Terms'; b.textContent = currentLang === 'ar' ? 'الضغط مجاني. الشحن سيتم تفعيله قريباً.' : 'Tapping is free. Boosts will be available soon.'; }
+      else if (type === 'privacy') { t.textContent = currentLang === 'ar' ? 'الخصوصية' : 'Privacy'; b.textContent = currentLang === 'ar' ? 'نحفظ معرفك واسمك في قاعدة البيانات.' : 'We save your ID and name in the database.'; }
+      else { t.textContent = currentLang === 'ar' ? 'تواصل' : 'Contact'; b.textContent = currentLang === 'ar' ? 'للدعم الفني، تواصل معنا.' : 'For support, contact us.'; }
       d.showModal();
     }
 
-    updateSoundButton(); selectTeam(state.team); initRealtime();
+    // التهيئة الأولية
+    applyLanguage(currentLang);
+    updateSoundButton(); 
+    selectTeam(state.team); 
+    initRealtime();
   </script>
 </body>
 </html>
