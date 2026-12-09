@@ -101,11 +101,11 @@
 
     .avatar-3d {
       position: absolute;
-      bottom: -45px;
+      bottom: -30px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(440px, calc(100vw - 12px));
-      height: 480px;
+      width: min(320px, calc(100vw - 48px));
+      height: 420px;
       pointer-events: none;
       filter: drop-shadow(0 12px 18px rgba(0,0,0,0.65));
       z-index: 2;
@@ -251,13 +251,13 @@
     <div class="click-stage" id="clickStage">
       <button class="character-btn" id="popBtn" aria-label="زر الضغط">
         <model-viewer id="boyModel" class="avatar-3d" src="./boy.glb"
-          camera-target="-0.64m 2.13m 0.24m" camera-orbit="0deg 82deg 5.8m" field-of-view="50deg"
+          camera-target="0m 1.13m 0m" camera-orbit="0deg 82deg 7m" field-of-view="50deg"
           shadow-intensity="1" exposure="1.15" environment-image="neutral"
           interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan>
         </model-viewer>
 
         <model-viewer id="girlModel" class="avatar-3d" src="./girl.glb"
-          camera-target="-0.08m 1.78m 0.22m" camera-orbit="0deg 82deg 4.8m" field-of-view="50deg"
+          camera-target="0m 0.88m 0m" camera-orbit="0deg 82deg 5.8m" field-of-view="50deg"
           shadow-intensity="1" exposure="1.15" environment-image="neutral"
           interaction-prompt="none" animation-name="Idle" autoplay loading="eager" disable-zoom disable-pan hidden>
         </model-viewer>
