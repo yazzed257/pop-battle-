@@ -105,13 +105,12 @@
 
     .avatar-3d {
       position: absolute;
-      /* Extend the model-viewer viewport downward while keeping its top edge in place. */
-      bottom: -60px;
+      /* Keep the upper edge fixed and extend the actual viewport farther down. */
+      bottom: -180px;
       left: 50%;
       transform: translateX(-50%);
-      /* Keep the same width; extend only the lower viewport boundary to prevent foot clipping. */
       width: min(520px, calc(100vw - 8px));
-      height: 580px;
+      height: 700px;
       overflow: visible !important;
       clip-path: none;
       contain: none;
